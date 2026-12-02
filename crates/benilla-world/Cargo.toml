@@ -21,6 +21,9 @@ dev = ["benilla-formats/dev", "benilla-assets/dev", "bevy/debug"]
 # Mutually exclusive — bevy asserts if both are on.
 webgl2 = ["bevy/webgl2"]
 webgpu = ["bevy/webgpu"]
+# `test_support`: what other crates' tests seed a world with (`world_point::index_spawned_liquids`).
+# Only their dev-dependencies enable it: the player build has none.
+test-support = []
 
 [dependencies]
 avian3d = "0.6"

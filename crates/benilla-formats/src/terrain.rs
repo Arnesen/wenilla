@@ -69,6 +69,9 @@ pub struct ChunkMesh {
     pub impassable: bool,
     /// The chunk's MCLQ liquid surfaces, one per block; a river mouth has a stream and a sea.
     pub liquids: Vec<crate::liquid::LiquidMesh>,
+    /// The unique ids of the doodads the chunk lists (MCRF, `+0xdc`), the defs the world query's
+    /// doodad leg waits on (`0x6abc40`).
+    pub doodad_uids: Vec<u32>,
 }
 
 impl ChunkMesh {
@@ -267,6 +270,25 @@ pub struct WmoInstance {
     pub doodad_set: u16,
     /// MODF name-set index, the placement's `WMOAreaTable.NameSetID`.
     pub name_set: u16,
+    /// The world box `(min, max)` the reference gives the placement from MODF's extents
+    /// (`0x695650`, [`modf_world_box`]), the box a world query tests it by (`0x6aaab0`).
+    pub bounds: [[f32; 3]; 2],
+}
+
+/// The map's centre on x and y (yd), the origin an ADT's placements are made from (`0x6b0100`
+/// passes `(17066.666, 17066.666, 0)`).
+pub const MAP_CENTER: f32 = 32.0 * TILE_SIZE;
+
+/// A MODF entry's world box `(min, max)` from its file-axis extents, as `0x695650` builds it from
+/// the origin it is given (`0x695854`-`0x6958b9`): min `(o − hi.z, o − hi.x, lo.y)`, max
+/// `(o − lo.z, o − lo.x, hi.y)`. The axis remap negates x and y, so each takes the other corner's
+/// value. An ADT's origin is [`MAP_CENTER`]; a WDT's map-global entry is made from origin 0
+/// (`0x6948a6`-`0x6948c5`).
+pub fn modf_world_box([lo, hi]: [[f32; 3]; 2], origin: f32) -> [[f32; 3]; 2] {
+    [
+        [origin - hi[2], origin - hi[0], lo[1]],
+        [origin - lo[2], origin - lo[0], hi[1]],
+    ]
 }
 
 /// One ADT tile: its chunk meshes, placed doodads and buildings.
@@ -394,10 +416,13 @@ pub fn adt_to_tile_mesh(adt_bytes: &[u8]) -> Result<TileMesh> {
         let layer_effect_ids: Vec<u32> = layers.iter().map(|(_, e)| *e).collect();
         let base_texture = layer_textures.first().cloned();
 
-        // Layers 1..3 into one RGBA map; 1.12 alpha is 4-bit, last row and column duplicated.
+        // Layers 1..3 into one RGBA map; 1.12 alpha is 4-bit. A map is stored 63 × 63 with its last
+        // column and row copied, unless the chunk's flag bit 15 says 64 × 64 (`0x6b0a60`).
         let alpha_map = (layer_textures.len() > 1).then(|| {
             CombinedAlphaMap::new(
-                mcnk, /* has_big_alpha */ false, /* fix_alpha */ true,
+                mcnk,
+                /* has_big_alpha */ false,
+                /* fix_alpha */ !mcnk.header.alpha_maps_whole(),
             )
             .as_slice()
             .to_vec()
@@ -454,6 +479,7 @@ pub fn adt_to_tile_mesh(adt_bytes: &[u8]) -> Result<TileMesh> {
             area_id: h.area_id,
             impassable: h.impassable(),
             liquids,
+            doodad_uids: mcnk.doodad_uids.clone(),
         });
     }
 
@@ -462,7 +488,6 @@ pub fn adt_to_tile_mesh(adt_bytes: &[u8]) -> Result<TileMesh> {
     }
 
     // MDDF positions are corner-origin: X = 32·TILE − mddf.z, Y = 32·TILE − mddf.x, Z = mddf.y.
-    const MAP_CENTER: f32 = 32.0 * TILE_SIZE;
     let doodads = root
         .doodad_placements
         .iter()
@@ -499,6 +524,7 @@ pub fn adt_to_tile_mesh(adt_bytes: &[u8]) -> Result<TileMesh> {
                 unique_id: w.unique_id,
                 doodad_set: w.doodad_set,
                 name_set: w.name_set,
+                bounds: modf_world_box(w.extents, MAP_CENTER),
             })
         })
         .collect();
@@ -650,6 +676,26 @@ pub fn load_tiles_around(
 mod tests {
     use super::*;
 
+    /// The box comes out ordered on every axis, each world axis from its file axis as the
+    /// placement's position is (`0x695650`).
+    #[test]
+    fn a_modf_box_maps_its_corners_into_world_axes() {
+        let o = MAP_CENTER;
+        let extents = [[10.0, -5.0, 20.0], [30.0, 15.0, 50.0]];
+        let [min, max] = modf_world_box(extents, o);
+        assert_eq!(min, [o - 50.0, o - 30.0, -5.0]);
+        assert_eq!(max, [o - 20.0, o - 10.0, 15.0]);
+        assert!((0..3).all(|i| min[i] <= max[i]));
+        // A WDT's entry, from origin 0.
+        let [min, max] = modf_world_box(extents, 0.0);
+        assert_eq!((min, max), ([-50.0, -30.0, -5.0], [-20.0, -10.0, 15.0]));
+        assert_eq!(
+            MAP_CENTER.to_bits(),
+            0x4685_5555,
+            "the origin 0x6b0100 passes"
+        );
+    }
+
     /// A chunk with only `positions` and `indices` set.
     fn chunk(positions: Vec<[f32; 3]>, indices: Vec<u32>) -> ChunkMesh {
         ChunkMesh {
@@ -670,22 +716,102 @@ mod tests {
             area_id: 0,
             impassable: false,
             liquids: Vec::new(),
+            doodad_uids: Vec::new(),
         }
+    }
+
+    fn chunk_record(magic: &[u8; 4], payload: &[u8]) -> Vec<u8> {
+        [&magic[..], &(payload.len() as u32).to_le_bytes(), payload].concat()
+    }
+
+    /// A tile as the files lay one out: MVER, MHDR, MCIN with entry 0 pointing at the one MCNK
+    /// `mcnk` (its sub-record offsets counted from its magic), MTEX naming `a.blp` and `b.blp`.
+    fn one_chunk_tile(mcnk: &[u8]) -> Vec<u8> {
+        let mut out = chunk_record(b"REVM", &18u32.to_le_bytes());
+        out.extend(chunk_record(b"RDHM", &[0u8; 64]));
+        let mhdr_data = 20;
+        let mcin = out.len() - mhdr_data;
+        out.extend(chunk_record(b"NICM", &[0u8; 4096]));
+        let mtex = out.len() - mhdr_data;
+        out.extend(chunk_record(b"XETM", b"a.blp\0b.blp\0"));
+        out[mhdr_data + 0x04..mhdr_data + 0x08].copy_from_slice(&(mcin as u32).to_le_bytes());
+        out[mhdr_data + 0x08..mhdr_data + 0x0c].copy_from_slice(&(mtex as u32).to_le_bytes());
+        let mcin_entry = mhdr_data + mcin + 8;
+        let record = out.len() as u32;
+        out[mcin_entry..mcin_entry + 4].copy_from_slice(&record.to_le_bytes());
+        out.extend(chunk_record(b"KNCM", mcnk));
+        out
     }
 
     /// One tile of a single flat MCNK (heights 0 over a base of 50) whose every MCNR normal is the
     /// bytes `n`.
     fn flat_tile(n: [u8; 3]) -> Vec<u8> {
-        let chunk = |magic: &[u8; 4], payload: &[u8]| {
-            [&magic[..], &(payload.len() as u32).to_le_bytes(), payload].concat()
-        };
-        let mcvt = chunk(b"TVCM", &[0u8; 145 * 4]);
-        let mcnr = chunk(b"RNCM", &[n.repeat(145), vec![0; 13]].concat());
+        let mcvt = chunk_record(b"TVCM", &[0u8; 145 * 4]);
+        let mcnr = chunk_record(b"RNCM", &[n.repeat(145), vec![0; 13]].concat());
         let mut h = vec![0u8; 128];
         h[0x14..0x18].copy_from_slice(&(8u32 + 128).to_le_bytes()); // MCVT, from the MCNK's magic
         h[0x18..0x1c].copy_from_slice(&(8 + 128 + mcvt.len() as u32).to_le_bytes()); // MCNR
         h[0x70..0x74].copy_from_slice(&50f32.to_le_bytes()); // base height
-        chunk(b"KNCM", &[h, mcvt, mcnr].concat())
+        one_chunk_tile(&[h, mcvt, mcnr].concat())
+    }
+
+    /// A tile of one flat MCNK with MCNK `flags`, a base layer and one alpha layer: nibble 15 in
+    /// column 63 and row 63, 0 elsewhere.
+    fn alpha_edge_tile(flags: u32) -> Vec<u8> {
+        let alpha: Vec<u8> = (0..64)
+            .flat_map(|y| {
+                (0..32).map(move |k| {
+                    if y == 63 {
+                        0xff
+                    } else if k == 31 {
+                        0xf0
+                    } else {
+                        0
+                    }
+                })
+            })
+            .collect();
+        let mut layers = vec![0u8; 32];
+        layers[16..20].copy_from_slice(&1u32.to_le_bytes()); // layer 1: texture 1
+        layers[20..24].copy_from_slice(&0x100u32.to_le_bytes()); // …with an alpha map at MCAL offset 0
+        let mcvt = chunk_record(b"TVCM", &[0u8; 145 * 4]);
+        let mcly = chunk_record(b"YLCM", &layers);
+        let mcal = chunk_record(b"LACM", &alpha);
+        let mut h = vec![0u8; 128];
+        let at = |len: usize| (8 + 128 + len) as u32;
+        let mut put = |o: usize, v: u32| h[o..o + 4].copy_from_slice(&v.to_le_bytes());
+        put(0x00, flags);
+        put(0x14, at(0)); // MCVT
+        put(0x1c, at(mcvt.len())); // MCLY
+        put(0x24, at(mcvt.len() + mcly.len())); // MCAL
+        put(0x28, mcal.len() as u32); // its size
+        one_chunk_tile(&[h, mcvt, mcly, mcal].concat())
+    }
+
+    /// Layer 1's weight at `(x, y)` in the map handed to the terrain shader.
+    fn alpha_weight(flags: u32, x: usize, y: usize) -> u8 {
+        adt_to_tile_mesh(&alpha_edge_tile(flags)).unwrap().chunks[0]
+            .alpha_map
+            .as_ref()
+            .unwrap()[(y * 64 + x) * 4]
+    }
+
+    /// MCNK flag bit 15 set: the map is stored whole at 64 × 64 (`0x6b0ac0`), so the authored
+    /// column 63 and row 63 stand. Clear: 63 × 63, column 62 and row 62 copied over them
+    /// (`0x6b0bf0`); the dispatcher `0x6b0a60` picks on the bit.
+    #[test]
+    fn alpha_edge_follows_mcnk_flag_bit_15() {
+        // nibble 15 is full coverage, read as n / 15.
+        for (x, y) in [(63, 10), (10, 63), (63, 63)] {
+            assert_eq!(alpha_weight(0x8000, x, y), 255, "whole map, ({x}, {y})");
+            assert_eq!(
+                alpha_weight(0, x, y),
+                0,
+                "63 x 63 map, ({x}, {y}) copied from 62"
+            );
+        }
+        assert_eq!(alpha_weight(0x8000, 62, 10), 0);
+        assert_eq!(alpha_weight(0, 62, 10), 0);
     }
 
     /// `CMapChunk::LoadNormals` (`0x6aff10`) keeps the MCNR bytes in file order, X, Y, Z, so the
