@@ -2,7 +2,7 @@
 # The land gate chain: every gate in order, stopping at the first failure.
 #
 # fmt, clippy, reference, test, test-no-install, vm-parity, doc-links, message-catalog,
-# pass-span-lint, player-clippy, player-tests, enforcer, enforcer-no-install. A failure prints the
+# pass-span-lint, player-clippy, player-tests, enforcer, enforcer-no-install, frame. A failure prints the
 # gate's log tail and exits nonzero; a green run stamps the tree, which then re-greens without
 # running. GATES_FORCE=1 runs the chain anyway,
 # WOW_DATA picks the install (set and empty: none) and TMPDIR holds the scratch files; the script
@@ -44,10 +44,24 @@ tree_key() {
 resolve_wow() { cargo run -q -p benilla-formats --example where 2>/dev/null || true; }
 # A delta only under docs/, in top-level *.md files or in the issue and PR templates keeps the
 # stamped verdict, since no gate reads those paths; a gate that starts to read one must narrow
-# this pattern.
+# this pattern. So does a release bump beside them: a change of only `[workspace.package]
+# version` in Cargo.toml and the lock's entries for the workspace's own crates (those without a
+# `source`), since the version reaches only the launchers' `env!("CARGO_PKG_VERSION")`.
+version_blind() { # $1 = Cargo.toml | Cargo.lock; stdin -> the file with the workspace's own versions blanked
+    case "$1" in
+        Cargo.toml) sed -E '/^\[workspace\.package\]/,/^\[/ s/^version = "[^"]*"$/version = ""/' ;;
+        Cargo.lock) awk 'BEGIN { RS = ""; ORS = "\n\n" } /^\[\[package\]\]/ && !/\nsource = / { sub(/\nversion = "[^"]*"/, "\nversion = \"\"") } { print }' ;;
+    esac
+}
 docs_only_delta() { # $1 = stamped tree, $2 = current tree
     git cat-file -e "$1^{tree}" 2>/dev/null && git cat-file -e "$2^{tree}" 2>/dev/null || return 1
-    [ -z "$(git diff-tree -r --name-only "$1" "$2" 2>/dev/null | grep -vE '^(docs/|[^/]*\.md$|\.github/(ISSUE_TEMPLATE/|pull_request_template\.md$))' || true)" ]
+    local paths p
+    paths="$(git diff-tree -r --name-only "$1" "$2" 2>/dev/null)" || return 1
+    [ -z "$(printf '%s\n' "$paths" | grep -vxE 'Cargo\.(toml|lock)' | grep -vE '^(docs/|[^/]*\.md$|\.github/(ISSUE_TEMPLATE/|pull_request_template\.md$))' || true)" ] || return 1
+    for p in Cargo.toml Cargo.lock; do
+        printf '%s\n' "$paths" | grep -qx "$p" || continue
+        [ "$(git show "$1:$p" | version_blind "$p")" = "$(git show "$2:$p" | version_blind "$p")" ] || return 1
+    done
 }
 key_start="$(tree_key || true)"
 if [ "${GATES_FORCE:-}" != "1" ] && [ -n "$key_start" ] && [ -f "$stamp" ]; then
@@ -57,7 +71,7 @@ if [ "${GATES_FORCE:-}" != "1" ] && [ -n "$key_start" ] && [ -f "$stamp" ]; then
     if [ "$old_key" = "$key_start" ]; then
         memo="this exact tree already passed"
     elif [ "${old_key#*|}" = "${key_start#*|}" ] && docs_only_delta "${old_key%%|*}" "${key_start%%|*}"; then
-        memo="this tree differs from one that passed only under docs/ or in top-level *.md, which no gate reads"
+        memo="this tree differs from one that passed only in docs or the workspace version, which no gate reads"
     fi
     if [ -n "$memo" ] && [ "${old##*|}" = "$(resolve_wow)$corpus" ]; then
         echo "ALL GATES GREEN (memoized — $memo; GATES_FORCE=1 re-runs)"
@@ -206,6 +220,28 @@ fi
 # `WOW_DATA=`; refuses a system that needs a resource inserted only when there is client data.
 # Five seconds suffice: with nothing to stream, every system validates in the first frames.
 run enforcer-no-install env WOW_DATA= WOW_WORLDVIEW_CHECK=5 cargo run -q -p benilla-worldview
+
+# frame: the dev client renders a real frame, the UI-only glue lane (glue-login) and the world
+# camera (water-night), each a capture into target/frame-gate/; a capture exits nonzero on
+# an all-black settled image or a missing file. Needs the install, so it skips where the enforcer
+# does, unless data is required.
+frame_captures() {
+    local scene
+    for scene in glue-login water-night; do
+        echo "frame: $scene"
+        env WOW_CAPTURE="$scene" WOW_CAPTURE_OUT="$root/target/frame-gate/$scene.png" \
+            WOW_UNATTENDED=1 WOW_NOSOUND=1 cargo run -q -p benilla || return 1
+    done
+}
+if cargo run -q -p benilla-formats --example where >/dev/null 2>&1; then
+    run frame frame_captures
+elif [ -n "$require_data" ] || [ "${BENILLA_REQUIRE_DATA:-}" = "1" ]; then
+    echo "GATE FAILED: frame (no WoW install found, and data is required)"
+    exit 1
+else
+    echo "gate SKIPPED: frame (no WoW install found — a capture needs one)"
+    note_timing frame 0 SKIPPED
+fi
 
 echo "ALL GATES GREEN ($((SECONDS - chain_t0)) s; per-gate seconds in $timing)"
 note_timing chain "$((SECONDS - chain_t0))" ok

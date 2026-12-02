@@ -24,6 +24,17 @@ pub(crate) enum ModelHandle {
     None,
 }
 
+impl ModelHandle {
+    /// Whether the model's file failed to load, so it never builds.
+    pub(crate) fn failed(&self, server: &AssetServer) -> bool {
+        match self {
+            Self::M2(h) => server.load_state(h).is_failed(),
+            Self::Wmo(h) => server.load_state(h).is_failed(),
+            Self::None => false,
+        }
+    }
+}
+
 /// One spawn part of a display model: a submesh's render forms and built materials.
 #[derive(Clone)]
 pub(super) struct EntityPart {
@@ -405,8 +416,8 @@ pub(super) fn build_parts(
                         dm.object_texture.as_deref(),
                         asset_server,
                     );
-                    // The authored batch order (index + 1) biases the transparent sort, so coplanar
-                    // transparent batches draw in file order instead of flipping a tie each frame.
+                    // The authored batch order (index + 1) keys the batch's own material; the
+                    // transparent order sorts it (`benilla_world::model_render::order`).
                     let order = u16::try_from(pi + 1).unwrap_or(u16::MAX);
                     let v = mats.entity_variants(sub, texture, order, uv);
                     let v = v.expect("light buffer checked at entry");
@@ -616,7 +627,8 @@ mod tests {
             })
         };
         let mut got = None;
-        for _ in 0..3000 {
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(120);
+        while std::time::Instant::now() < deadline {
             app.update();
             if let (Some(a), Some(b)) = (shape(&app, &handle), shape(&app, &cube)) {
                 got = Some((a, b));

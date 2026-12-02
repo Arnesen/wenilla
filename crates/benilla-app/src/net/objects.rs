@@ -122,6 +122,8 @@ pub(crate) struct Scene<'w, 's> {
     death_net: ResMut<'w, crate::death::DeathNet>,
     group: ResMut<'w, crate::ui_party::GroupState>,
     pet_bar: Option<Res<'w, crate::ui_pet::PetBar>>,
+    /// The display catalog that says whether a transport's model is a doodad or a map object.
+    gameobjects: Option<Res<'w, crate::entities::GameObjects>>,
     /// The selection, whose aura state the usable refresh watches (`0x6048a6`), and which a
     /// unit's release ends and a create or a reactivation holds again ([`crate::target`]).
     selection: Option<ResMut<'w, crate::target::Selection>>,
@@ -1164,6 +1166,7 @@ fn object_create(
             // stands.
             if matches!(kind, EntityKind::Unit | EntityKind::Player) {
                 write_pose(commands, &mut sc.transforms, e, position, placement);
+                commands.entity(e).insert(super::motion::spline::FromBlock);
             }
             e
         }
@@ -1200,6 +1203,18 @@ fn object_create(
             if let Some(seed) = elevator_seed {
                 entity.insert(seed);
             }
+            // A transport's doodad def, owned by its GUID, holds the world query where it stands
+            // until its model is built: `0x5f4970` gives types 11 and 15 one, and `0x6707c0`
+            // builds a doodad def for a model that is not a `.wmo` (the shipped lifts' `.mdx`);
+            // a `.wmo` (the ships and zeppelins) becomes a map object def instead, with no owner
+            // pair. It is filed from the create's pose, where the reference files it at the
+            // transport tick's placement (`0x6709a0`).
+            let doodad_model = display_id
+                .and_then(|d| sc.gameobjects.as_deref()?.is_wmo(d))
+                .is_some_and(|wmo| !wmo);
+            if matches!(go_type, Some(11 | 15)) && doodad_model {
+                entity.insert(benilla_world::terrain_stream::UnloadedObjectDef);
+            }
             if let Some(r) = rider {
                 entity.insert(r);
             }
@@ -1211,6 +1226,9 @@ fn object_create(
             }
             if let Some(motion) = motion {
                 entity.insert(motion);
+            }
+            if matches!(kind, EntityKind::Unit | EntityKind::Player) {
+                entity.insert(super::motion::spline::FromBlock);
             }
             // Our own player is the active one from its write: the reference finds it by its guid
             // (`0x468550`), here by the tag, given in the same commands as the entity.
@@ -1243,7 +1261,12 @@ pub(super) fn object_move(
         if movers.contains(e) {
             return;
         }
-        commands.entity(e).remove::<Spline>();
+        // The block's status: its pose, and for an idle mover a fall from it (`0x467110` →
+        // `0x5ff030` → `0x619320`).
+        commands
+            .entity(e)
+            .remove::<Spline>()
+            .insert(super::motion::spline::FromBlock);
         // A yaw only: the GameObjects that get one are transports, which their tick then owns.
         write_pose(commands, transforms, e, position, wire_yaw(orientation));
         // A unit's mover stands there too, its dead-reckoning going on from the block's pose.
@@ -1407,12 +1430,15 @@ fn unit_move(
         // The server's pose supersedes a stale spline, and takes the unit's Z back from the
         // clamp a path handed it to ([`super::motion::spline::ground_derived`]), and its swim
         // state from the water-at-feet mark: the relay's word carries it (`0x618de7`). The mark's
-        // stamp goes too, so a body the mark still derives asks again.
+        // stamp goes too, so a body the mark still derives asks again. The pose stands, starting
+        // no fall (`0x618c30`): only a create or movement block does (`0x619320`).
         commands
             .entity(e)
             .remove::<Spline>()
             .remove::<HeldSpline>()
             .remove::<super::motion::spline::GroundClamped>()
+            // A block's fall start not yet taken: the relay's status replaces it and starts none.
+            .remove::<super::motion::spline::FromBlock>()
             .remove::<super::motion::CreatureSwimming>()
             .remove::<super::motion::spline::SwimEvaluated>();
         if let Ok(mut rm) = remote_motion.get_mut(e) {
