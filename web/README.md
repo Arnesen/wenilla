@@ -75,6 +75,13 @@ own accounts (a second login on one account kicks the first, as in the real clie
   — which live in the ordinary HTTP cache, warmed by `boot.js` — are **not** protected by it;
   holding those across eviction would mean rehosting them in the Cache API, which nothing here
   does today.
+- **Third-party addons** — on a realm deployment, the operator can upload addon ZIPs in the
+  admin panel and signed-in players choose packages at `/addons`. New browser profiles select
+  every catalog package by default. The page stores selected files in IndexedDB and hydrates a
+  read-only in-memory view before wasm starts; the client still applies its per-character AddOns
+  screen. These packages are separate from game data and are not included in the repository or
+  image. Clearing site data removes them. The operator is responsible for addon licenses, sources
+  and compatibility; a successful upload only validates archive structure, not addon code.
 - **Performance** — the client is CPU-bound on its single wasm thread (Bevy's task pools are
   single-threaded on `wasm32`): ~11 ms/frame in an outdoor scene on a laptop iGPU, scaling
   with visible objects, not pixels. `scripts/web-build.sh` builds with wasm SIMD and runs `wasm-opt -O3` (+6 %); `WEB_PROFILE=ship` adds fat LTO on a machine with more than 16 GB; see docs/PERFORMANCE.md for what each measured. Any CVar

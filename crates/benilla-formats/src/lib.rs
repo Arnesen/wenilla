@@ -13,6 +13,8 @@ pub use benilla_blp::{full_mip_count, BlpTexels};
 
 mod chain;
 pub use chain::{Chain, ChainEntry};
+mod web_addons;
+pub use web_addons::{browser_addon_directories, browser_addon_read};
 /// Loose `.tga` art, as addon folders ship it.
 mod tga;
 pub use tga::{tga_texture_size, tga_to_rgba, TGA_GATE_PREFIX};

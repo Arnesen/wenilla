@@ -13,7 +13,7 @@ benilla-formats = { path = "../benilla-formats", default-features = false }
 # The headless player that builds a preset group's characters: logon, create, GM chat, equip.
 benilla-protocol = { path = "../benilla-protocol" }
 toml = "0.8"
-axum = { version = "0.8", features = ["ws", "macros", "form", "json"] }
+axum = { version = "0.8", features = ["ws", "macros", "form", "json", "multipart"] }
 axum-extra = { version = "0.10", features = ["cookie"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "fs", "sync", "time"] }
 tower = "0.5"
@@ -37,6 +37,7 @@ url = "2"
 subtle = "2"
 hex = "0.4"
 time = "0.3"
+zip = { version = "2", default-features = false, features = ["deflate"] }
 
 [dev-dependencies]
 tempfile = "3"

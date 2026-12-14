@@ -185,6 +185,7 @@ pub fn app(state: Arc<AppState>, chain: Option<Arc<Chain>>, www: &Path) -> Route
     // deployment (realmd and mangosd are separate services).
     let locked = api::router()
         .merge(web::play::router())
+        .merge(web::addons::player_router())
         .merge(auth::local::account_router())
         .route_layer(session_layer.clone());
     let data = match chain {
@@ -207,6 +208,7 @@ pub fn app(state: Arc<AppState>, chain: Option<Arc<Chain>>, www: &Path) -> Route
         .merge(wenilla_host::static_site::router(www))
         .layer(session_layer.clone());
     let admin = web::admin::router()
+        .merge(web::addons::admin_router())
         .merge(web::presets::admin_router())
         .route_layer(admin_layer)
         .route_layer(session_layer);
