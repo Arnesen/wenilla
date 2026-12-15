@@ -2,6 +2,7 @@
 //! player logs in → `/api/play` hands out hidden game credentials; the game routes are locked
 //! without a session; CSRF and cross-site posts are refused.
 
+use std::io::{Cursor, Write};
 use std::sync::{Arc, Mutex};
 
 use axum::body::Body;
@@ -9,6 +10,7 @@ use axum::http::{header, Request, StatusCode};
 use axum::response::IntoResponse;
 use axum::routing::post;
 use http_body_util::BodyExt;
+use sha2::Digest;
 use tower::ServiceExt;
 use wenilla_realm::{db, mangos_conf, ratelimit, realmdb, secrets, soap, AppState, Config};
 
@@ -526,6 +528,154 @@ async fn game_routes_are_locked_without_a_session() {
     assert_eq!(r.status, StatusCode::OK);
     assert!(r.body.contains("fetch('/api/play'"));
     assert!(r.body.contains("__wenilla_env"));
+}
+
+#[tokio::test]
+async fn addon_catalog_and_packages_require_a_signed_in_session() {
+    let h = harness().await;
+    let admin = run_setup(&h).await;
+    assert_eq!(
+        send(&h.app, get("/api/addons/catalog", None)).await.status,
+        StatusCode::UNAUTHORIZED
+    );
+
+    let page = send(&h.app, get("/admin/addons", Some(&admin))).await;
+    assert_eq!(page.status, StatusCode::OK, "{}", page.body);
+    assert!(page.body.contains("Install package"));
+    let page = send(&h.app, get("/addons", Some(&admin))).await;
+    assert_eq!(page.status, StatusCode::OK, "{}", page.body);
+    assert!(page.body.contains("Choose AddOns"));
+
+    let response = send(
+        &h.app,
+        Request::get("/api/addons/catalog")
+            .header(header::COOKIE, &admin)
+            .body(Body::empty())
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(response.status, StatusCode::OK, "{}", response.body);
+    assert_eq!(
+        response.headers.get(header::CACHE_CONTROL).unwrap(),
+        "private, no-store"
+    );
+    let catalog: serde_json::Value = serde_json::from_str(&response.body).unwrap();
+    assert!(catalog["packages"].as_array().unwrap().is_empty());
+    assert!(catalog["user_id"].as_i64().is_some());
+
+    let response = send(
+        &h.app,
+        Request::get("/api/addons/not-a-valid-id/bundle")
+            .header(header::COOKIE, &admin)
+            .body(Body::empty())
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(response.status, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn admin_addon_upload_publishes_a_checksumming_browser_bundle() {
+    let h = harness().await;
+    let admin = run_setup(&h).await;
+    let page = send(&h.app, get("/admin/addons", Some(&admin))).await;
+    let csrf = csrf_of(&page.body);
+
+    let mut zip = zip::ZipWriter::new(Cursor::new(Vec::new()));
+    zip.start_file(
+        "repo/pfUI/pfUI.toc",
+        zip::write::SimpleFileOptions::default(),
+    )
+    .unwrap();
+    zip.write_all(b"## Interface: 11200\n").unwrap();
+    zip.start_file(
+        "repo/pfUI/pfUI.lua",
+        zip::write::SimpleFileOptions::default(),
+    )
+    .unwrap();
+    zip.write_all(b"-- test addon\n").unwrap();
+    let archive = zip.finish().unwrap().into_inner();
+
+    let boundary = "addon-test-boundary";
+    let mut body = Vec::new();
+    for (name, value) in [
+        ("_csrf", csrf.as_str()),
+        ("name", "Test pfUI"),
+        ("version", "1.12.1 test build"),
+        ("source_url", "https://example.invalid/pfui"),
+        ("license", "MIT"),
+    ] {
+        body.extend_from_slice(
+            format!(
+                "--{boundary}\r\nContent-Disposition: form-data; name=\"{name}\"\r\n\r\n{value}\r\n"
+            )
+            .as_bytes(),
+        );
+    }
+    body.extend_from_slice(
+        format!(
+            "--{boundary}\r\nContent-Disposition: form-data; name=\"archive\"; filename=\"pfui.zip\"\r\nContent-Type: application/zip\r\n\r\n"
+        )
+        .as_bytes(),
+    );
+    body.extend_from_slice(&archive);
+    body.extend_from_slice(format!("\r\n--{boundary}--\r\n").as_bytes());
+    let upload = Request::post("/admin/addons")
+        .header(header::COOKIE, &admin)
+        .header(
+            header::CONTENT_TYPE,
+            format!("multipart/form-data; boundary={boundary}"),
+        )
+        .body(Body::from(body))
+        .unwrap();
+    let response = send(&h.app, upload).await;
+    assert_eq!(response.status, StatusCode::SEE_OTHER, "{}", response.body);
+
+    let response = send(
+        &h.app,
+        Request::get("/api/addons/catalog")
+            .header(header::COOKIE, &admin)
+            .body(Body::empty())
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(response.status, StatusCode::OK);
+    let catalog: serde_json::Value = serde_json::from_str(&response.body).unwrap();
+    let package = &catalog["packages"][0];
+    assert_eq!(package["name"], "Test pfUI");
+    assert_eq!(package["folders"][0], "pfUI");
+    assert_eq!(package["files"].as_array().unwrap().len(), 2);
+
+    let id = package["id"].as_str().unwrap();
+    let response = send(
+        &h.app,
+        Request::get(format!("/api/addons/{id}/bundle"))
+            .header(header::COOKIE, &admin)
+            .body(Body::empty())
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(response.status, StatusCode::OK);
+    assert!(response.body.as_bytes().starts_with(b"WADDON1\0"));
+    assert_eq!(u32::from_le_bytes(response.body.as_bytes()[8..12].try_into().unwrap()), 2);
+    let bytes = response.body.as_bytes();
+    let mut offset = 12;
+    for metadata in catalog["packages"][0]["files"].as_array().unwrap() {
+        let path_len = u16::from_le_bytes(bytes[offset..offset + 2].try_into().unwrap()) as usize;
+        let data_len = u32::from_le_bytes(bytes[offset + 2..offset + 6].try_into().unwrap()) as usize;
+        offset += 6;
+        let path = std::str::from_utf8(&bytes[offset..offset + path_len]).unwrap();
+        assert_eq!(path, metadata["path"]);
+        offset += path_len;
+        let data = &bytes[offset..offset + data_len];
+        assert_eq!(data_len, metadata["size"].as_u64().unwrap() as usize);
+        assert_eq!(
+            hex::encode(sha2::Sha256::digest(data)),
+            metadata["sha256"].as_str().unwrap()
+        );
+        offset += data_len;
+    }
+    assert_eq!(offset, bytes.len());
 }
 
 #[tokio::test]

@@ -114,6 +114,8 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 pub enum LooseFile {
     /// Kind 0: the file itself, opened with `fopen(path, "rb")` (`0x647844`).
     Plain(PathBuf),
+    /// An addon file hydrated from the browser's persistent store; `path` is its virtual path.
+    Browser { path: PathBuf, bytes: Vec<u8> },
     /// Kind 2: a `<name>.MPQ`, keyed without the suffix, opened as an archive from which the
     /// name's last component is read (`0x647a30`).
     Archive {
@@ -128,7 +130,8 @@ impl LooseFile {
     /// The file on disk the entry opens.
     pub fn path(&self) -> &Path {
         match self {
-            LooseFile::Plain(path) | LooseFile::Archive { archive: path, .. } => path,
+            LooseFile::Plain(path) | LooseFile::Browser { path, .. } => path,
+            LooseFile::Archive { archive: path, .. } => path,
         }
     }
 
@@ -137,6 +140,7 @@ impl LooseFile {
     pub fn read(&self) -> Option<Vec<u8>> {
         match self {
             LooseFile::Plain(path) => std::fs::read(path).ok(),
+            LooseFile::Browser { bytes, .. } => Some(bytes.clone()),
             LooseFile::Archive { archive, member } => benilla_mpq::Archive::open(archive)
                 .ok()?
                 .read_file(member)
@@ -157,6 +161,7 @@ impl LooseFile {
                 .ok()?;
                 Some(bytes)
             }
+            LooseFile::Browser { bytes, .. } => Some(bytes.iter().copied().take(max).collect()),
             LooseFile::Archive { .. } => {
                 let mut bytes = self.read()?;
                 bytes.truncate(max);

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}AddOns — {{ realm_name }}{% endblock %}
+{% block page %}
+<header class="top">
+  {% include "wordmark.html" %}
+  <div class="top-title">AddOns</div>
+  <div class="top-right"><span class="pill">{{ user.display_name }}</span><a class="ibtn" href="/">Back to play</a><form class="inline" method="post" action="/logout"><button class="ibtn" type="submit">Sign out</button></form></div>
+</header>
+<main class="main" style="max-width:900px;margin:0 auto;padding:32px 20px">
+  <div class="head"><span class="eyebrow">This browser profile</span><h1 class="headline" style="text-transform:none">Choose AddOns</h1><p class="deck">Selected packages are downloaded to this browser and loaded by the 1.12.1 client. You can also enable or disable installed addons per character in the in-game AddOns screen.</p></div>
+  <div id="status" class="flash" hidden></div>
+  <div id="packages" style="display:flex;flex-direction:column;gap:12px"></div>
+  <div class="wrap" style="gap:14px;margin-top:20px"><button id="apply" class="btn-gold" type="button" disabled>Save choices and play</button><a class="ibtn" href="/">Cancel</a></div>
+</main>
+<script type="module">
+  import { loadAddonSettings, applyAddonSelection } from './addons.js';
+  const list = document.getElementById('packages');
+  const status = document.getElementById('status');
+  const apply = document.getElementById('apply');
+  let data;
+  let selected;
+  function show(message, error = false) {
+    status.hidden = !message;
+    status.className = `flash ${error ? 'error' : 'notice'}`;
+    status.textContent = message;
+  }
+  try {
+    ({ data, selected } = await loadAddonSettings());
+    if (!data.packages.length) show('No packages are available yet. Ask the realm admin to add compatible addons.');
+    for (const pkg of data.packages) {
+      const card = document.createElement('label');
+      card.className = 'card';
+      card.style.cssText = 'display:flex;gap:14px;align-items:flex-start;cursor:pointer';
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox'; checkbox.checked = selected.includes(pkg.id);
+      checkbox.addEventListener('change', () => {
+        selected = checkbox.checked ? [...new Set([...selected, pkg.id])] : selected.filter((id) => id !== pkg.id);
+      });
+      const text = document.createElement('span');
+      const title = document.createElement('strong'); title.textContent = `${pkg.name} · ${pkg.version}`;
+      const details = document.createElement('div'); details.className = 'hint';
+      const bytes = pkg.files.reduce((sum, file) => sum + file.size, 0);
+      details.textContent = `${pkg.folders.join(', ')} · ${pkg.files.length} files · ${(bytes / 1048576).toFixed(1)} MiB · ${pkg.license}`;
+      const source = document.createElement('a'); source.href = pkg.source_url; source.target = '_blank'; source.rel = 'noreferrer'; source.textContent = 'Source';
+      source.addEventListener('click', (event) => event.stopPropagation());
+      text.append(title, details, source); card.append(checkbox, text); list.append(card);
+    }
+    apply.disabled = false;
+  } catch (error) {
+    show(error?.message || String(error), true);
+  }
+  apply.addEventListener('click', async () => {
+    apply.disabled = true; show('Saving and downloading selected addons…');
+    try { await applyAddonSelection(data, selected); location.href = '/'; }
+    catch (error) { show(error?.message || String(error), true); apply.disabled = false; }
+  });
+</script>
+{% endblock %}

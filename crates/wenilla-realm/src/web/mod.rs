@@ -1,3 +1,4 @@
+pub mod addons;
 pub mod admin;
 pub mod pages;
 pub mod play;

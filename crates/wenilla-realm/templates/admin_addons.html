@@ -1,0 +1,40 @@
+{% extends "admin_base.html" %}
+{% import "icons.html" as ic %}
+{% block title %}AddOns — {{ realm_name }}{% endblock %}
+{% block top_title %}AddOns{% endblock %}
+{% block flash %}
+{% if let Some(n) = notice %}<div class="flash notice">{% call ic::icon("check") %}<span>{{ n }}</span></div>{% endif %}
+{% if let Some(e) = error %}<div class="flash error">{% call ic::icon("alert") %}<span>{{ e }}</span></div>{% endif %}
+{% endblock %}
+{% block content %}
+<div class="head"><span class="eyebrow">Browser catalog</span><h1 class="headline" style="text-transform:none">AddOns</h1><p class="deck">Upload a ZIP containing one or more 1.12.1 addon folders. Players choose which packages to keep in their browser profile; newly available packages are selected by default.</p></div>
+<div class="flash warn"><span>Only upload packages you are entitled to share with realm members. Addon Lua/XML runs in each player's client. The server validates archive paths and checksums, but does not audit addon code or guarantee compatibility.</span></div>
+<p class="hint">Check each release against client build 1.12.1 before uploading. Current Mapster releases target newer clients and are not included as a compatible default.</p>
+<form method="post" action="/admin/addons" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:14px;max-width:760px">
+  <input type="hidden" name="_csrf" value="{{ csrf }}">
+  <div class="card">
+    <div class="card-head"><span class="card-title">Install package</span><span class="hint">ZIP · max 32 MiB compressed / 96 MiB unpacked · catalog max 32 packages / 128 MiB</span></div>
+    <div class="grid-2">
+      <div class="field"><span class="label">Display name</span><div class="input-shell plain"><input class="input" name="name" required maxlength="80" placeholder="pfUI"></div></div>
+      <div class="field"><span class="label">Version or release</span><div class="input-shell plain"><input class="input" name="version" required maxlength="80" placeholder="Vanilla 1.12.1 release"></div></div>
+      <div class="field"><span class="label">Author/source URL</span><div class="input-shell plain"><input class="input" name="source_url" type="url" required maxlength="500" placeholder="https://…"></div></div>
+      <div class="field"><span class="label">License</span><div class="input-shell plain"><input class="input" name="license" required maxlength="120" placeholder="MIT / GPL-3.0 / author terms"></div></div>
+    </div>
+    <div class="field" style="margin-top:14px"><span class="label">Addon ZIP</span><input class="input" style="padding:.7rem 0" type="file" name="archive" accept=".zip,application/zip" required></div>
+  </div>
+  <button class="btn-gold" type="submit">{% call ic::icon("check") %}Install in catalog</button>
+</form>
+<div class="card" style="margin-top:22px">
+  <div class="card-head"><span class="card-title">Available packages</span><span class="hint">{{ packages.len() }} installed</span></div>
+  {% if packages.is_empty() %}<p class="hint">No addon packages are installed yet.</p>{% else %}
+  <div style="display:flex;flex-direction:column;gap:12px">
+  {% for p in packages %}
+    <div class="field-row" style="align-items:flex-start;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding-top:12px">
+      <div><strong>{{ p.name }}</strong> <span class="hint">{{ p.version }}</span><div class="hint">{{ p.folders|join(", ") }} · {{ p.files.len() }} files · {{ p.license }}</div><a class="hint" href="{{ p.source_url }}" rel="noreferrer" target="_blank">Source</a></div>
+      <form method="post" action="/admin/addons/{{ p.id }}/delete" onsubmit="return confirm('Remove this package from the catalog? Players will lose it on their next sync.')"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="ibtn" type="submit">Remove</button></form>
+    </div>
+  {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

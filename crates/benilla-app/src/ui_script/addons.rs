@@ -252,10 +252,8 @@ fn is_lua(entry: &str) -> bool {
 /// ([`super::reference_ui::read`]), as does one the root lacks. A loose file that will not read is a
 /// miss (`0x647865`).
 pub(crate) fn read_addon_file(root: &Path, req: &str) -> Option<Vec<u8>> {
-    match benilla_assets::loose_addon_file(root, &benilla_assets::normalize_path(req)) {
-        Some(file) => std::fs::read(file).ok(),
-        None => super::reference_ui::read(&req.replace('/', "\\")),
-    }
+    benilla_assets::read_loose_addon_file(root, &benilla_assets::normalize_path(req))
+        .or_else(|| super::reference_ui::read(&req.replace('/', "\\")))
 }
 
 /// A `Dir` addon's base before its folder name ([`Addon::prefix`]), `/`-separated as `join_ref` is.
@@ -369,6 +367,7 @@ pub(super) fn sweep_loose_interface() {
         .into_iter()
         .map(str::to_string)
         .collect();
+    #[cfg(not(target_arch = "wasm32"))]
     if let Some(root) = root() {
         if let Ok(entries) = std::fs::read_dir(&root) {
             for e in entries.flatten() {
@@ -378,6 +377,16 @@ pub(super) fn sweep_loose_interface() {
                     }
                 }
             }
+        }
+    }
+    #[cfg(target_arch = "wasm32")]
+    for name in benilla_formats::browser_addon_directories() {
+        if name
+            .get(..8)
+            .is_some_and(|p| p.eq_ignore_ascii_case("blizzard"))
+            && benilla_formats::browser_addon_read(&format!("{name}/{name}.toc")).is_some()
+        {
+            now.insert(format!("Interface\\AddOns\\{name}"));
         }
     }
     let mut last = LAST
@@ -408,47 +417,84 @@ fn discover_folder() -> Vec<Addon> {
 /// [`discover_folder`] under `root`. A `Blizzard*` folder holding its own `.toc` is one the glue
 /// build moves aside before the scan ([`benilla_assets::moved_aside`]), so it is not registered.
 fn discover_in(root: &Path) -> Vec<Addon> {
-    let Ok(entries) = std::fs::read_dir(root) else {
-        return Vec::new(); // no addon folder is the normal case, not an error
-    };
-    let mut names: Vec<String> = entries
-        .flatten()
-        .filter(|e| e.path().is_dir())
-        .filter_map(|e| e.file_name().to_str().map(str::to_owned))
-        .collect();
-    sort_by_directory_order(&mut names);
-    names
-        .into_iter()
-        .filter_map(|name| {
-            let dir = root.join(&name);
-            if benilla_assets::moved_aside(&dir, &name) {
-                info!("ui_script: {name} is a loose copy of a Blizzard add-on — not loaded");
-                return None;
-            }
-            // A folder with no `<Name>.toc` is not an addon; the reference skips it silently too.
-            let text = manifest_in(&dir, &name)?;
-            Some(Addon {
-                name,
-                toc: Toc::parse(&text),
-                // The root, not `dir`, so a sibling library addon is reachable.
-                source: Source::Dir(root.to_path_buf()),
+    #[cfg(target_arch = "wasm32")]
+    {
+        let mut names = benilla_formats::browser_addon_directories();
+        sort_by_directory_order(&mut names);
+        return names
+            .into_iter()
+            .filter_map(|name| {
+                if name
+                    .get(..8)
+                    .is_some_and(|p| p.eq_ignore_ascii_case("blizzard"))
+                    && benilla_formats::browser_addon_read(&format!("{name}/{name}.toc"))
+                        .is_some()
+                {
+                    info!("ui_script: {name} is a loose copy of a Blizzard add-on — not loaded");
+                    return None;
+                }
+                let toc = manifest_in(root, &name)?;
+                Some(Addon {
+                    name,
+                    toc: Toc::parse(&toc),
+                    source: Source::Dir(root.to_path_buf()),
+                })
             })
-        })
-        .collect()
+            .collect();
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let Ok(entries) = std::fs::read_dir(root) else {
+            return Vec::new(); // no addon folder is the normal case, not an error
+        };
+        let mut names: Vec<String> = entries
+            .flatten()
+            .filter(|e| e.path().is_dir())
+            .filter_map(|e| e.file_name().to_str().map(str::to_owned))
+            .collect();
+        sort_by_directory_order(&mut names);
+        names
+            .into_iter()
+            .filter_map(|name| {
+                let dir = root.join(&name);
+                if benilla_assets::moved_aside(&dir, &name) {
+                    info!("ui_script: {name} is a loose copy of a Blizzard add-on — not loaded");
+                    return None;
+                }
+                // A folder with no `<Name>.toc` is not an addon; the reference skips it silently too.
+                let text = manifest_in(&dir, &name)?;
+                Some(Addon {
+                    name,
+                    toc: Toc::parse(&text),
+                    // The root, not `dir`, so a sibling library addon is reachable.
+                    source: Source::Dir(root.to_path_buf()),
+                })
+            })
+            .collect()
+    }
 }
 
 /// `<dir>/<name>.toc`, matched case-insensitively as on the reference's Windows filesystem
 /// (`MyAddon/myaddon.toc` is an addon there). Decoded, not read as UTF-8: one cp1252 byte in a
 /// `## Notes:` line must not make the addon vanish.
 fn manifest_in(dir: &Path, name: &str) -> Option<String> {
-    let want = format!("{name}.toc");
-    let entry = std::fs::read_dir(dir).ok()?.flatten().find(|e| {
-        e.file_name()
-            .to_str()
-            .is_some_and(|f| f.eq_ignore_ascii_case(&want))
-    })?;
-    let bytes = std::fs::read(entry.path()).ok()?;
-    Some(benilla_ui::source::decode(&bytes).into_owned())
+    #[cfg(target_arch = "wasm32")]
+    {
+        let _ = dir;
+        let bytes = benilla_formats::browser_addon_read(&format!("{name}/{name}.toc"))?;
+        return Some(benilla_ui::source::decode(&bytes).into_owned());
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let want = format!("{name}.toc");
+        let entry = std::fs::read_dir(dir).ok()?.flatten().find(|e| {
+            e.file_name()
+                .to_str()
+                .is_some_and(|f| f.eq_ignore_ascii_case(&want))
+        })?;
+        let bytes = std::fs::read(entry.path()).ok()?;
+        Some(benilla_ui::source::decode(&bytes).into_owned())
+    }
 }
 
 /// The AddOn API's registry row for one discovered addon.

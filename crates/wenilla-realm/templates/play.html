@@ -13,6 +13,7 @@
      dimmed until the browser has actually granted the permission. */
   #bar #bell { font-size: 14px; text-decoration: none; opacity: .55; }
   #bar #bell.on { opacity: 1; }
+  #addon-status { color: #e0b56d; margin-left: .6rem; }
   #msg { position: fixed; inset: 0; display: grid; place-items: center; color: #ccc; font: 16px system-ui, sans-serif; background: #000; }
   #msg.hidden { display: none; }
 </style>
@@ -35,7 +36,7 @@
 <script type="importmap">{"imports":{"wasi_snapshot_preview1":"./wasi_stubs.js"}}</script>
 </head>
 <body>
-<div id="bar">{{ user.display_name }} {% if user.is_admin() %}<a href="/admin">admin</a>{% endif %}<a href="/account/password">password</a><button type="button" id="bell" title="Desktop notifications while this tab is in the background: level-ups, death, whispers, invites, mail, combat. Asks the browser once.">🔔</button><button type="button" id="fs" title="Full screen. Captures Esc, Tab and Ctrl+W for the game — press and hold Esc to leave.">full screen</button><form style="display:inline" method="post" action="/logout"><button type="submit">sign out</button></form></div>
+<div id="bar">{{ user.display_name }} <a href="/addons">AddOns</a> {% if user.is_admin() %}<a href="/admin">admin</a>{% endif %}<a href="/account/password">password</a><span id="addon-status" hidden></span><button type="button" id="bell" title="Desktop notifications while this tab is in the background: level-ups, death, whispers, invites, mail, combat. Asks the browser once.">🔔</button><button type="button" id="fs" title="Full screen. Captures Esc, Tab and Ctrl+W for the game — press and hold Esc to leave.">full screen</button><form style="display:inline" method="post" action="/logout"><button type="submit">sign out</button></form></div>
 <div id="msg">Loading the realm…</div>
 <canvas id="benilla"></canvas>
 <script type="module">
@@ -86,6 +87,18 @@
   if (r.status === 401) { location.href = '/login'; throw new Error('not signed in'); }
   if (!r.ok) { msg.textContent = 'Could not fetch your realm credentials (' + r.status + '). Try again in a minute.'; throw new Error('play ' + r.status); }
   const env = await r.json();
+  // The page hydrates selected addon files from IndexedDB before the wasm client scans AddOns.
+  // The native client reads its local folder; wasm uses the same path contract through a memory view.
+  try {
+    msg.textContent = 'Preparing selected AddOns…';
+    const { prepareAddons } = await import('./addons.js');
+    await prepareAddons();
+  } catch (e) {
+    console.warn('addon sync:', e);
+    const status = document.getElementById('addon-status');
+    status.hidden = false;
+    status.textContent = 'AddOns not synced — open AddOns to retry';
+  }
   // `realm` skips the realm list (a name the list lacks falls through to it); `char` is set for a
   // dungeon-preset character, which the client then enters the world as directly.
   window.__wenilla_env = { user: env.user, pass: env.pass, host: env.host, realm: env.realm, ...(env.char ? { char: env.char } : {}), ...(env.dev_query_creds ? { dev_query_creds: '1' } : {}) };

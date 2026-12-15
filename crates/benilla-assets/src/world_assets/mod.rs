@@ -269,7 +269,7 @@ impl SpriteProbe {
 /// The file an entry opens, as a key: the path on disk, and an archive's member.
 fn source_key(file: &LooseFile) -> String {
     match file {
-        LooseFile::Plain(path) => path.display().to_string(),
+        LooseFile::Plain(path) | LooseFile::Browser { path, .. } => path.display().to_string(),
         LooseFile::Archive { archive, member } => format!("{}!{member}", archive.display()),
     }
 }
@@ -470,6 +470,16 @@ impl LooseFiles {
         }
         let norm = normalize_path(path);
         if norm.starts_with(ADDONS_PREFIX) {
+            #[cfg(target_arch = "wasm32")]
+            {
+                let relative = norm.strip_prefix(ADDONS_PREFIX)?;
+                let bytes = benilla_formats::browser_addon_read(relative)?;
+                return Some(LooseFile::Browser {
+                    path: PathBuf::from(format!("/benilla-config/AddOns/{relative}")),
+                    bytes,
+                });
+            }
+            #[cfg(not(target_arch = "wasm32"))]
             return self
                 .addons
                 .as_deref()
@@ -518,6 +528,22 @@ pub fn loose_addon_file(root: &Path, candidate: &str) -> Option<PathBuf> {
         }
     }
     at.is_file().then_some(at)
+}
+
+/// Read a loose addon file from the native AddOns directory or the browser's hydrated store.
+pub fn read_loose_addon_file(root: &Path, candidate: &str) -> Option<Vec<u8>> {
+    let norm = normalize_path(candidate);
+    #[cfg(target_arch = "wasm32")]
+    {
+        let _ = root;
+        let relative = norm.strip_prefix(ADDONS_PREFIX)?;
+        benilla_formats::browser_addon_read(relative)
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let path = loose_addon_file(root, &norm)?;
+        std::fs::read(path).ok()
+    }
 }
 
 /// `dir`'s entry named `name` without regard to case, as on the reference's Windows filesystem.

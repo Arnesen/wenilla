@@ -27,6 +27,25 @@ pub struct Play {
 }
 
 #[derive(Template)]
+#[template(path = "player_addons.html")]
+pub struct PlayerAddons {
+    pub realm_name: String,
+    pub user: User,
+}
+
+#[derive(Template)]
+#[template(path = "admin_addons.html")]
+pub struct AdminAddons {
+    pub realm_name: String,
+    pub nav: &'static str,
+    pub csrf: String,
+    pub me: User,
+    pub packages: Vec<crate::web::addons::AddonPackage>,
+    pub notice: Option<String>,
+    pub error: Option<String>,
+}
+
+#[derive(Template)]
 #[template(path = "about.html")]
 pub struct About {
     pub realm_name: String,
