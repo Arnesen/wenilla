@@ -496,6 +496,7 @@ pub(super) fn follow_moons(
 /// Anchor the star dome and fade it by the model-global byte `trunc(curve·254 + 1)`, the draw
 /// skipped below 2 (`0x6d1b50`/`0x7e6120`), times each patch's [`StarDome::weight`].
 pub(super) fn follow_stars(
+    time: Res<Time>,
     cam: Query<(&GlobalTransform, &Projection), With<WorldCamera>>,
     light: Res<WowLighting>,
     debug: Res<DebugState>,
@@ -541,6 +542,19 @@ pub(super) fn follow_stars(
             |m| m.base.base_color != color,
             |m| m.base.base_color = color,
         );
+        // A scrolling patch's texture-transform translation, added to the UVs as the reference
+        // adds it (`uv + t`, `benilla_formats::uv_transform`), on the scene clock like the skybox
+        // spin.
+        if let Some(uv) = &dome.uv {
+            let [x, y] = uv.sample(time.elapsed_secs());
+            let offset = bevy::math::Affine2::from_translation(Vec2::new(x, y));
+            benilla_assets::write_gated(
+                &mut star_mats,
+                &mat.0,
+                |m| m.base.uv_transform != offset,
+                |m| m.base.uv_transform = offset,
+            );
+        }
     }
 }
 
