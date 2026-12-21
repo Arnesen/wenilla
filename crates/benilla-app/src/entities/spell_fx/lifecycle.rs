@@ -238,4 +238,109 @@ mod tests {
             pose: Default::default(),
         }
     }
+
+    /// Arms `model` as a missile does, with no kit stage, and returns the instance root.
+    fn arm_missile(app: &mut App, model: &super::super::DisplayModel) -> Entity {
+        let root = app.world_mut().spawn_empty().id();
+        let mut commands = app.world_mut().commands();
+        let (_, armed) = super::super::arm_effect_rig(&mut commands, root, model, Some(144), None);
+        app.world_mut().flush();
+        assert!(armed, "the model arms a rig");
+        root
+    }
+
+    /// The anim id a trail's gate reads off `root`: its player and clips together.
+    fn gate_anim(app: &App, root: Entity) -> Option<u16> {
+        let root = app.world().entity(root);
+        let (player, anims) = (
+            root.get::<AnimationPlayer>()?,
+            root.get::<ModelAnimations>()?,
+        );
+        let (slot, _) = benilla_world::doodad_anim::playing_seq(player, anims)?;
+        Some(anims.clips.iter().find(|c| c.seq_index == slot)?.anim_id)
+    }
+
+    /// A missile plays InFlight (`0x61d110`-`0x61d1d0`) where its trail's gate can read it, and
+    /// has no `CEffect` lifecycle.
+    #[test]
+    fn a_missile_shows_its_trail_the_sequence_it_plays() {
+        let mut app = App::new();
+        let model = super::super::DisplayModel {
+            skeleton: benilla_assets::ModelSkeleton {
+                joints: vec![benilla_assets::ModelJoint {
+                    parent: -1,
+                    local_translation: Vec3::ZERO,
+                    billboard: None,
+                    parent_arm: None,
+                }],
+                spine_bone: None,
+                head_bone: None,
+            },
+            animations: Some(test_anims(&[clip(0, 1, true), clip(144, 2, true)])),
+            ..crate::entities::empty_shell()
+        };
+        let root = arm_missile(&mut app, &model);
+        assert_eq!(gate_anim(&app, root), Some(144));
+        assert!(!app.world().entity(root).contains::<FxAnimLife>());
+    }
+
+    /// The shipped arrows, thrown weapons and shots light a trail in flight that Stand keeps dark.
+    #[test]
+    fn real_missile_trails_are_lit_in_flight() {
+        use benilla_assets::{m2_url, M2Model};
+        let data = benilla_formats::wow_data_or_skip!();
+        let paths = [
+            "Item\\ObjectComponents\\Ammo\\ArrowFlight_01.m2",
+            "Item\\ObjectComponents\\Ammo\\ArrowFireFlight_01.m2",
+            "Item\\ObjectComponents\\Weapon\\Thrown_1H_Dagger_A_01.m2",
+            "Spells\\ArcaneShot_Missile.m2",
+            "Spells\\MultiShot_Missile.m2",
+            "Spells\\holy_hammer_missile.m2",
+        ];
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins);
+        benilla_assets::register_mpq_source(&mut app, &data).expect("register mpq source");
+        app.add_plugins(bevy::asset::AssetPlugin::default());
+        app.init_asset::<Image>()
+            .init_asset::<Mesh>()
+            .init_asset::<bevy::mesh::skinning::SkinnedMeshInverseBindposes>()
+            .init_asset::<bevy::animation::AnimationClip>()
+            .init_asset::<bevy::animation::graph::AnimationGraph>();
+        benilla_assets::register_asset_loaders(&mut app);
+        let server = app.world().resource::<AssetServer>().clone();
+        let handles = paths.map(|p| server.load::<M2Model>(m2_url(p)));
+        let loaded = |app: &App| {
+            let models = app.world().resource::<Assets<M2Model>>();
+            handles.iter().all(|h| models.contains(h))
+        };
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(120);
+        while !loaded(&app) && std::time::Instant::now() < deadline {
+            app.update();
+            std::thread::sleep(std::time::Duration::from_millis(2));
+        }
+        for (path, handle) in paths.iter().zip(&handles) {
+            let (model, ribbons) = {
+                let models = app.world().resource::<Assets<M2Model>>();
+                let m2 = models
+                    .get(handle)
+                    .unwrap_or_else(|| panic!("{path} did not load"));
+                let model = super::super::DisplayModel {
+                    skeleton: m2.skeleton.clone(),
+                    animations: m2.animations.clone(),
+                    ..crate::entities::empty_shell()
+                };
+                (model, m2.ribbons.clone())
+            };
+            let root = arm_missile(&mut app, &model);
+            let anim = gate_anim(&app, root).unwrap_or_else(|| panic!("{path}: no clock"));
+            let gated: Vec<_> = ribbons
+                .iter()
+                .filter_map(|r| r.def.visible.as_ref())
+                .collect();
+            assert!(
+                gated.iter().any(|v| !v.at(0, 0.0) && v.at(anim, 0.0)),
+                "{path}: dark while playing {anim}"
+            );
+        }
+    }
 }
