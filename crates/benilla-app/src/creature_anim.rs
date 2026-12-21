@@ -1188,7 +1188,9 @@ impl Plugin for CreatureAnimPlugin {
         // The breath classifier runs at its own 10 s cadence, outside the chain.
         app.add_systems(
             Update,
-            classify_breath.after(benilla_world::terrain_stream::AreaAuthoritySet),
+            classify_breath
+                .after(benilla_world::terrain_stream::AreaAuthoritySet)
+                .after(benilla_world::schedule::WorldStage::Stream),
         );
         app.add_message::<AnimSoundEvent>()
             .add_message::<SwingMessage>()

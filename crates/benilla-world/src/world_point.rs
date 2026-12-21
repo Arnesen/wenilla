@@ -112,6 +112,8 @@ pub struct WorldPoint<'w, 's> {
     interior: Res<'w, CurrentWmoInterior>,
     area_interior: Res<'w, CurrentAreaInterior>,
     wmo_areas: Option<Res<'w, crate::wmo_portal::WmoAreas>>,
+    /// Whether [`CurrentArea`] has caught up with the live body (`focus.body_settled()`).
+    focus: Res<'w, crate::terrain_stream::ViewFocus>,
 }
 
 /// Seeds a headless `World` (a `RunSystemOnce` harness runs no startup plugins) with every resource
@@ -128,6 +130,7 @@ pub fn init_world_point_resources(world: &mut bevy::prelude::World) {
     world.init_resource::<CurrentArea>();
     world.init_resource::<CurrentWmoInterior>();
     world.init_resource::<CurrentAreaInterior>();
+    world.init_resource::<crate::terrain_stream::ViewFocus>();
 }
 
 /// Indexes every spawned [`crate::liquid::WaterChunkInfo`] for the point queries, as the liquid
@@ -227,6 +230,13 @@ impl WorldPoint<'_, '_> {
     /// `None` until the ground tile is resident, or off-terrain.
     pub fn area(&self) -> Option<u32> {
         self.area.0
+    }
+
+    /// Whether [`Self::area`] is the body's own leaf yet: `false` while a destination streams in,
+    /// when the leaf still holds the previous answer but [`Self::area_interior`] is already the
+    /// new place's. Readers joining the two wait for it.
+    pub fn area_settled(&self) -> bool {
+        self.focus.body_settled()
     }
 
     /// The MCNK `areaId` under a point (Bevy space), outdoors only; see [`Self::area`].
