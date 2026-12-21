@@ -180,7 +180,8 @@ impl SplineMode {
 /// The variants beyond `Pose` name the opcodes a receiver tells apart.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum RelayVerb {
-    /// Every other relay (start, stop, strafe, jump, turn, swim, land, facing, modes, knockback).
+    /// Every other relay (start, stop, strafe, jump, turn, start swim, land, facing, modes,
+    /// knockback).
     #[default]
     Pose,
     /// `MSG_MOVE_HEARTBEAT`, the periodic mid-move pulse. Both reference blends apply to it
@@ -198,6 +199,9 @@ pub enum RelayVerb {
     /// then the new speed (`0x6010e0`, `0x60112e`, `0x601140`), which decodes as the event after
     /// this one, so the packet goes on past the pose. It is none of the 30 relays.
     Speed,
+    /// `MSG_MOVE_STOP_SWIM`: after the merge the client runs StopSwim (`0x602c00` → `0x61a1f0`,
+    /// `0x7c6e80` at `0x61a20f`), which a relay whose word merely lacks SWIMMING does not.
+    StopSwim,
 }
 
 impl RelayVerb {
@@ -209,6 +213,7 @@ impl RelayVerb {
             op::MSG_MOVE_TELEPORT => Self::Teleport,
             op::MSG_MOVE_ROOT => Self::Root(true),
             op::MSG_MOVE_UNROOT => Self::Root(false),
+            op::MSG_MOVE_STOP_SWIM => Self::StopSwim,
             _ => Self::Pose,
         }
     }

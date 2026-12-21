@@ -32,8 +32,8 @@ pub(super) const STATIONARY_CHASE_RATE: f32 = 8.0;
 
 // ── Character controller ─────────────────────────────────────────────────────────
 
-/// Capsule radius (yd), the `CMovement` ctor's placeholder 1/3. The reference overwrites it per
-/// model from `CreatureModelData` (`0x6174b0`: human male 0.30555, female 0.20835); not built here.
+/// Capsule radius (yd), the `CMovement` ctor's placeholder 1/3, the remote movers' capsule. The
+/// player's reference body takes its model's half-width ([`crate::entities::CollisionBody`]).
 pub(crate) const CAPSULE_RADIUS: f32 = 1.0 / 3.0;
 /// Capsule total height (yd), one for every body: the swept shape and the head and feet offsets.
 /// Numerically [`DEFAULT_COLLISION_HEIGHT`], but a unit's depth lines use its per-model
@@ -93,14 +93,6 @@ pub(super) const FOOT_CONE_HEIGHT: f32 = CAPSULE_RADIUS * STEP_SLOPE_RATIO;
 /// The landing probe (yd): airborne, walk mode resumes only this close to the floor, so the arc
 /// ends where the slide contacts rather than [`GROUND_PROBE`] early.
 pub(super) const LAND_PROBE: f32 = 0.05;
-/// Stalled airborne frames (see [`WEDGE_STALL_RATIO`]) that count as resting wedged between two
-/// steep faces: the fall ends there, and nothing becomes walkable by it.
-pub(super) const WEDGE_STILL_FRAMES: u8 = 3;
-/// A frame stalls when its descent is under this fraction of gravity's intended `vel_y·dt` while
-/// falling faster than [`WEDGE_MIN_FALL`]: free fall achieves ~100%, a steep slide at least 75%.
-pub(super) const WEDGE_STALL_RATIO: f32 = 0.15;
-/// Fall speed (yd/s) before stalled frames count: a jump apex never qualifies, a wedge soon does.
-pub(super) const WEDGE_MIN_FALL: f32 = 1.0;
 /// The one-shot air nudge (yd/s) a standstill jump may steer by. The reference's is the live
 /// `min(walk, run)` (`0x7c4c90(1)`, `0x7c4d19`); this is the default walk speed, not the live one.
 pub(super) const AIR_NUDGE_SPEED: f32 = 2.5;
@@ -427,11 +419,6 @@ pub(crate) struct Player {
     /// When the current airborne phase began (`Time::elapsed_secs`): the wire `fall_time`, and the
     /// take-off and landing edges that emit `MSG_MOVE_JUMP` and `MSG_MOVE_FALL_LAND`.
     pub(super) airborne_since: Option<f32>,
-    /// At rest wedged between steep faces: standing while a close down-probe still finds support,
-    /// until real ground, a jump or walking off into open air.
-    pub(super) wedged: bool,
-    /// Consecutive stalled airborne frames (see [`WEDGE_STALL_RATIO`]).
-    pub(super) wedge_still: u8,
     /// On a certified steep contact rather than a walkable floor, the reference's `0x4000000`:
     /// riding a low edge's foot cone up, or following a surface down off a ledge. Counts as
     /// standing, since the straight-down ground probe sees only the steep face; re-earned each
@@ -484,6 +471,23 @@ pub(crate) struct Player {
     /// own type, so `Player::default()` gives [`DEFAULT_COLLISION_HEIGHT`] rather than 0, which
     /// would swim on dry land.
     pub(crate) collision_height: crate::entities::CollisionHeight,
+    /// The driven body's half-width and step ratio (`CMovement+0xb0`, `+0xb8`), mirrored from its
+    /// [`crate::entities::CollisionBody`]: the reference mover's volume.
+    pub(crate) collision_body: crate::entities::CollisionBody,
+    /// `0x5fa550` is false for the driven unit: fear, confusion, a charm or the server drives it,
+    /// not a player. That leg gives the mover step height 2.0 (`0x617430`) and the class word
+    /// 0x102111 (`0x631608`); the hover climb (`0x636fa1`) also reads it for its cos 80° floor.
+    pub(crate) not_player_driven: bool,
+    /// The driven unit is a ghost player (`0x631648`-`0x631658`): its class word gains
+    /// [`benilla_world::collision::WorldCollision::GHOST_CLASS`], under which doors drop out.
+    pub(crate) ghost: bool,
+    /// The reference mover's own `CMovement` fields, kept across frames: the falling bit and the
+    /// steep-support bit with its anchor, the fall clock and arc, the locked heading
+    /// ([`super::mover::step`]).
+    pub(crate) ref_body: benilla_collision::assemble::Body,
+    /// The fraction of a millisecond the last frames left over: the resolver runs in whole
+    /// milliseconds, as the reference's tick does.
+    pub(crate) ms_carry: f32,
     /// The liquid surface over our feet as the last movement tick stored it (Bevy Y). The camera's
     /// water corridor reads this a frame late, as the reference's camera reads the tick's cache
     /// through the field accessor `0x670630`; the lag keeps its depth off a band edge.

@@ -60,6 +60,10 @@ pub(super) struct SkipClock {
     pub(super) gated: bool,
     /// The active mover, a possessed unit or our own body; `None` until the server names one.
     pub(super) mover: Option<u64>,
+    /// The input owns translation (`0x514560`) and the mover was not held, so a drop of the
+    /// word's direction bits is an input stop, StopMove's or StopStrafe's: a gate's or the
+    /// settle's drop is not.
+    pub(super) input_owned: bool,
 }
 
 /// This frame's airborne edges, as the send rules read them.
@@ -131,12 +135,21 @@ pub(super) fn stream_self_movement(
         landed,
         fall_time,
     } = arc;
+    let input_owned = skip.input_owned;
     stream_skipped_time(sender, player, skip);
     let wow_pos = bevy_to_wow(player.pos);
     // `face_yaw` is unbounded; the reference sends [0, 2π), and vmangos drops a packet with
     // `|o| > 4π` unrelayed (`VerifyMovementInfo`, `GridDefines.h:203`), a stop included.
     let facing = player.face_yaw.rem_euclid(std::f32::consts::TAU);
     let wire_flags = move_flags_now & OUTBOUND_FLAG_MASK;
+    // An input stop the frame makes (an auto-move's end) on steep support falls, silently
+    // ([`super::mover::stop_released_axes`]), ahead of this frame's packets; the mover takes the
+    // fall next frame.
+    let wire_flags = if input_owned {
+        super::mover::stop_released_axes(player, player.move_flags, wire_flags, now)
+    } else {
+        wire_flags
+    };
     let wire_jump = jump_tail(player, wire_flags, facing);
     // A forced speed change is acked within the server's 4 s window with this frame's live
     // payload, which vmangos relocates us to and runs its anticheat position tests on.
@@ -229,10 +242,12 @@ pub(super) fn stream_self_movement(
     } else if removed & move_flags::WALK_MODE != 0 {
         send_move!(MoveKind::SetRunMode);
     }
-    for kind in command_sends(prev, wire_flags, air_nudged)
-        .into_iter()
-        .flatten()
-    {
+    // A landing that sent `0xc9` skips the broadcaster's direction send (`0x602d00` returns 1,
+    // `0x61a820` step 3 past step 5), so the stops a landing applies (`0x61ab20`) ride the
+    // `FALL_LAND` alone; the turn axis is not the broadcaster's.
+    let [fb, strafe, turn] = command_sends(prev, wire_flags, air_nudged);
+    let (fb, strafe) = if landed { (None, None) } else { (fb, strafe) };
+    for kind in [fb, strafe, turn].into_iter().flatten() {
         send_move!(kind);
     }
     // The facing set a mouse turn queues each frame the facing changed (`0x619860`, send byte 1
@@ -354,6 +369,8 @@ pub(super) fn stream_commands(
     const PITCH: u32 = move_flags::PITCH_UP | move_flags::PITCH_DOWN;
     let wire_flags = ((prev & !(COMMAND_BITS | PITCH)) | bits | super::flags::pitch_bits(player))
         & OUTBOUND_FLAG_MASK;
+    // A release on steep support falls, silently ([`super::mover::stop_released_axes`]).
+    let wire_flags = super::mover::stop_released_axes(player, prev, wire_flags, now);
     let facing = player.face_yaw.rem_euclid(std::f32::consts::TAU);
     let wire = Wire {
         flags: wire_flags,
@@ -617,6 +634,7 @@ mod tests {
             held: false,
             gated: false,
             mover: None,
+            input_owned: true,
         }
     }
 
@@ -633,12 +651,14 @@ mod tests {
             held: true,
             gated: false,
             mover: Some(MOVER),
+            input_owned: true,
         };
         let released = || SkipClock {
             dt: 0.016,
             held: false,
             gated: false,
             mover: Some(MOVER),
+            input_owned: true,
         };
         // Four held frames, 0.5 s in all.
         for _ in 0..3 {
@@ -675,6 +695,7 @@ mod tests {
             held: false,
             gated: true,
             mover: Some(MOVER),
+            input_owned: true,
         };
         let mut sent = Vec::new();
         for _ in 0..3 {
@@ -712,6 +733,7 @@ mod tests {
             held,
             gated,
             mover: Some(MOVER),
+            input_owned: true,
         };
         for _ in 0..4 {
             stream_skipped_time(&tx, &mut player, frame(true, false));
@@ -734,6 +756,7 @@ mod tests {
             held: false,
             gated: true,
             mover: None,
+            input_owned: true,
         };
         stream_skipped_time(&tx, &mut unnamed, gated);
         assert!(rx.try_recv().is_err());
@@ -1141,6 +1164,118 @@ mod tests {
         assert!(
             rx.try_recv().is_err(),
             "no trailing Stop after the FALL_LAND"
+        );
+    }
+
+    /// A release on steep support starts a fall, and the stop that leaves the body falling returns
+    /// 0 (`0x7c6bd6`-`0x7c6be8`, `0x7c6d66`-`0x7c6d78`): no `MSG_MOVE_STOP` or `STOP_STRAFE`, the
+    /// axis bits kept, then a lone `FALL_LAND` at the landing. Strafe stops on its own release,
+    /// forward still held (`0x514e87`-`0x514ec8`). Off steep support the stop sends.
+    #[test]
+    fn a_stop_on_steep_support_falls_silently_and_lands_with_fall_land() {
+        use super::super::mover::FALLING_BIT;
+        const STEEP: u32 = 0x0400_0000;
+        let kinds = |rx: &crossbeam_channel::Receiver<ClientCommand>| {
+            rx.try_iter()
+                .filter_map(|c| match c {
+                    ClientCommand::Move { kind, flags, .. } => Some((kind, flags)),
+                    _ => None,
+                })
+                .collect::<Vec<_>>()
+        };
+        let released = |held: u32, now: u32, steep: bool| {
+            let (tx, rx) = crossbeam_channel::unbounded();
+            // The tap's start went out just before: no heartbeat is due.
+            let mut player = Player {
+                move_flags: held,
+                last_heartbeat: 0.95,
+                ..Default::default()
+            };
+            player.ref_body.st.radius = 0.5;
+            player.ref_body.st.flags = 0x1 | if steep { STEEP } else { 0 };
+            stream_commands(&tx, &mut player, now, 1.0);
+            (player, kinds(&rx))
+        };
+        let (mut player, sent) = released(move_flags::FORWARD, 0, true);
+        assert_eq!(sent, [], "the falling stop sends nothing");
+        assert_ne!(player.ref_body.st.flags & FALLING_BIT, 0, "it falls");
+        assert_eq!(player.move_flags, move_flags::FORWARD | move_flags::FALLING);
+        let (tx, rx) = crossbeam_channel::unbounded();
+        let arc = |landed| ArcEdges {
+            jumped: false,
+            wire_launch: false,
+            air_nudged: false,
+            landed,
+            fall_time: 80,
+        };
+        stream_self_movement(
+            &tx,
+            &mut player,
+            move_flags::FALLING,
+            0.0,
+            arc(false),
+            1.02,
+            &[],
+            None,
+            None,
+            no_skip(),
+        );
+        assert_eq!(kinds(&rx), [], "the fall sends nothing");
+        stream_self_movement(
+            &tx,
+            &mut player,
+            0,
+            0.0,
+            arc(true),
+            1.1,
+            &[],
+            None,
+            None,
+            no_skip(),
+        );
+        assert_eq!(kinds(&rx), [(MoveKind::FallLand, 0)], "the landing, alone");
+
+        // Landing in the mover's very next step: the arc began at the release, so it lands with
+        // `0xc9`, and the stop rides it with no `MSG_MOVE_STOP` behind.
+        let (mut player, _) = released(move_flags::FORWARD, 0, true);
+        assert_eq!(
+            player.airborne_since,
+            Some(1.0),
+            "the arc starts at the release"
+        );
+        let y = player.pos.y;
+        let edges = player.advance_airborne_arc(false, false, 1.02, y);
+        assert!(edges.landed);
+        stream_self_movement(
+            &tx,
+            &mut player,
+            0,
+            0.0,
+            arc(true),
+            1.02,
+            &[],
+            None,
+            None,
+            no_skip(),
+        );
+        assert_eq!(
+            kinds(&rx),
+            [(MoveKind::FallLand, 0)],
+            "a same-frame landing, alone"
+        );
+
+        let both = move_flags::FORWARD | move_flags::STRAFE_LEFT;
+        let (player, sent) = released(both, move_flags::FORWARD, true);
+        assert_eq!(sent, [], "the strafe stop falls silently with forward held");
+        assert_eq!(player.move_flags, both | move_flags::FALLING);
+
+        assert_eq!(
+            released(move_flags::FORWARD, 0, false).1,
+            [(MoveKind::Stop, 0)]
+        );
+        assert_eq!(
+            released(both, move_flags::FORWARD, false).1,
+            [(MoveKind::StopStrafe, move_flags::FORWARD)]
         );
     }
 

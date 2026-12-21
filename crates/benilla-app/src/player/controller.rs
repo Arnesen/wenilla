@@ -352,7 +352,9 @@ pub(super) fn control(
     let mouse_motion = &pointer.0;
     let look_cfg = *pointer.1;
     let zoom_max = pointer.2.max;
-    let (move_speed, capsule, sample, ui_capture) = (
+    // The capsule stays in the system's inputs for the remote movers' shared resource; the local
+    // player moves on the reference body.
+    let (move_speed, _capsule, sample, ui_capture) = (
         &speed_capsule.0,
         &speed_capsule.1 .0,
         &speed_capsule.2,
@@ -503,9 +505,13 @@ pub(super) fn control(
         &mut world_q.5,
         self_guid,
         transports,
-        body.single()
-            .ok()
-            .map(|(_, t, ..)| (t.translation, server_ride::yaw_of(t.rotation))),
+        body.single().ok().map(|(_, t, state, ..)| {
+            (
+                t.translation,
+                server_ride::yaw_of(t.rotation),
+                state.map_or(0, |m| m.flags),
+            )
+        }),
         self_seat(&world_q.4),
     );
     let speed_acks = server_moves.speed_acks;
@@ -893,14 +899,16 @@ pub(super) fn control(
         } = if breach {
             // Jump while swimming (`0x7c6230`): falls unconditionally, seeded about 14% over a land
             // jump, and streams as a normal jump.
-            swim::breach_step(&mut player, &time, &collide, capsule)
+            swim::breach_step(&mut player, &time, &collide)
         } else if swimming {
+            // A swimmer is not falling: `StartSwimming` (`0x7c6e50`) ends the fall (`0x7c6290`)
+            // where the water takes the body.
+            mover::stop_reference_fall(&mut player);
             // One swimming frame; it also picks the presented pitch, levelled at the surface cap.
             let frame = swim::drive_step(
                 &mut player,
                 &time,
                 &collide,
-                capsule,
                 world,
                 surface_y,
                 (move_fwd, move_right),
@@ -925,7 +933,6 @@ pub(super) fn control(
                 &mut player,
                 &time,
                 &collide,
-                capsule,
                 moving,
                 dir,
                 speed,
@@ -1002,7 +1009,9 @@ pub(super) fn control(
             swim_pitch,
             move_flags_now,
             anim_flags,
+            crate::net::current_speed(&speeds, anim_flags & !move_flags::SWIMMING),
             landed,
+            jumped && !knocked,
             stand_now,
         );
 
@@ -1074,6 +1083,7 @@ pub(super) fn control(
             held: player.settling,
             gated,
             mover: world_q.6.foreign_mover.or(self_guid),
+            input_owned: may_translate && !player.settling,
         };
         let precast_ended = movement_net::stream_self_movement(
             &net.0 .0,

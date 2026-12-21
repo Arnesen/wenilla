@@ -90,6 +90,10 @@ pub struct Body {
     pub hover_rise: f32,
     /// The support point `+0x24`'s neighbour the fall resolver resets (`+0x2c` = 1).
     pub support_pt: [f32; 3],
+    /// The velocity the direction bits select on the ground, WoW x and y in yd/s: the speed
+    /// `0x7c4c90(0)` along the heading `0x7c5a20` builds. A landing's `0x7c5c20(0)` and the fall
+    /// start's re-anchor `0x7c5cd0(0)` read it; zero when no direction bit is held.
+    pub walk: [f32; 2],
 }
 
 /// Field by field: the transcription's `IntegState` carries no `PartialEq`, and the mover's state
@@ -116,6 +120,7 @@ impl PartialEq for Body {
             && self.player_driven == o.player_driven
             && self.hover_rise == o.hover_rise
             && self.support_pt == o.support_pt
+            && self.walk == o.walk
     }
 }
 
@@ -393,6 +398,10 @@ pub fn resolve(
                     row,
                 }
             };
+            // A nonzero `0x61ab20` returns at once (`0x635a84`), past everything after it, the
+            // closing re-anchor (`0x635ae8`) included; the deferred direction presses it applies
+            // are the caller's held keys, [`Body::walk`].
+            let mut seam = IntegSeam::default();
             let a = fall_mode_resolve(
                 &mut body.st,
                 &mut body.support_pt,
@@ -406,9 +415,16 @@ pub fn resolve(
                 &[unit[0], unit[1], 0.0],
                 drop,
                 body.player_driven,
-                &mut IntegSeam::default(),
+                &mut seam,
                 fall_sweep,
             );
+            if seam.stop_falling {
+                // The rest of `StopFalling` (`0x7c6290`): `0x7c5cd0(0)` re-anchors, now off the
+                // fall, so the heading comes from the held bits, then `0x7c5c20(0)` stores the
+                // speed they select at `+0x84`. A changed speed ends the loop here (`0x63427b`).
+                reanchor(body);
+                body.st.f84 = walk_speed(body);
+            }
             if body.st.flags & FALLING == 0 {
                 out.landed = true;
                 out.ground_record = last_hit.get();
@@ -515,8 +531,10 @@ pub fn resolve(
                 out.ground_record = row_record(row);
             }
             if seam.start_falling {
-                // `0x7c61f0(0)`: clears 0x200000 and 0x4000000, sets 0x2000, zeroes `+0x78`,
-                // copies z to `+0x7c` and stores 0 at `+0xa0`.
+                // `0x7c61f0(0)`: re-anchors with `0x7c5cd0(0)` while still off the fall
+                // (`falling.md`, "Starting a fall"), then clears 0x200000 and 0x4000000, sets
+                // 0x2000, zeroes `+0x78`, copies z to `+0x7c` and stores 0 at `+0xa0`.
+                reanchor(body);
                 body.st.flags = (body.st.flags & 0xfbdf_ffff) | FALLING;
                 body.st.f78 = 0;
                 body.st.f7c = body.st.pos[2];
@@ -540,6 +558,26 @@ pub fn resolve(
     }
     out.ms = consumed as u32;
     out
+}
+
+/// `0x7c4c90(0)`'s speed for the held bits, the length of [`Body::walk`].
+fn walk_speed(body: &Body) -> f32 {
+    (f(body.walk[0]) * f(body.walk[0]) + f(body.walk[1]) * f(body.walk[1])).sqrt() as f32
+}
+
+/// `0x7c5cd0(0)` off the fall: zeroes the elapsed time `+0x58` and rebuilds the heading
+/// `+0x68`, `+0x6c` from the held bits (`0x7c5a20`). With no bit held the heading is the facing,
+/// which the layer does not keep; the speed is then 0, so the heading is left as it is.
+fn reanchor(body: &mut Body) {
+    body.st.f58 = 0;
+    if body.st.flags & FALLING != 0 {
+        return;
+    }
+    let speed = walk_speed(body);
+    if speed > 0.0 {
+        body.st.f68 = (f(body.walk[0]) / f(speed)) as f32;
+        body.st.f6c = (f(body.walk[1]) / f(speed)) as f32;
+    }
 }
 
 /// One sweep `0x632ba0` of the body from its position along the unit vector `dir` for `dist` over

@@ -1401,6 +1401,7 @@ fn unit_move(
             jump: mv.jump,
             transport: mv.transport,
             teleport: mv.verb == benilla_protocol::RelayVerb::Teleport,
+            stop_swim: mv.verb == benilla_protocol::RelayVerb::StopSwim,
         });
         return;
     }

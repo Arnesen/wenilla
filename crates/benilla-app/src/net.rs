@@ -2525,6 +2525,8 @@ pub(crate) struct SelfMoveMessage {
     /// `MSG_MOVE_TELEPORT`, whose apply is a teleport's (`0x6016e2` → `0x602f90` → `0x6186b0` →
     /// `0x617e90`), where the other relays only place the mover.
     pub(crate) teleport: bool,
+    /// `MSG_MOVE_STOP_SWIM`, the one relay that runs StopSwim after its merge (`0x61a20f`).
+    pub(crate) stop_swim: bool,
 }
 
 /// `SMSG_CLIENT_CONTROL_UPDATE`, verbatim; the controller decides. `mover` is the unit spoken

@@ -91,6 +91,8 @@ fn body_at(pos: [f32; 3]) -> Body {
         player_driven: true,
         hover_rise: 7.0,
         support_pt: [0.0, 0.0, 1.0],
+        // Forward at the run speed along +x, as [`run`] drives it.
+        walk: [RUN, 0.0],
     }
 }
 
@@ -191,6 +193,7 @@ fn a_standing_jump_rises_to_the_reference_apex_and_lands() {
     let mut world = Fixed(floor(0.0, -20.0, 20.0).to_vec());
     let mut body = body_at([0.0, 0.0, 0.0]);
     body.st.flags = 0x2000;
+    body.walk = [0.0, 0.0];
     body.st.fa0 = JUMP_VEL;
     body.st.f7c = 0.0;
     body.st.f78 = 0;
@@ -241,4 +244,64 @@ fn a_walk_with_no_ground_in_the_reference_box_starts_its_fall_without_the_settle
         z < 2.0 && z > 1.99,
         "one gravity step from rest, not the settle reach: z = {z}"
     );
+}
+
+#[test]
+fn a_landing_takes_the_held_keys_speed_and_ends_the_pass_there() {
+    // A body dropping plumb onto a floor with forward held: `StopFalling` (`0x7c6290`) runs
+    // `0x7c5cd0(0)` and `0x7c5c20(0)`, which store the run speed at `+0x84` along the held
+    // heading, and the changed speed ends `0x634040`'s loop at the landing (`0x63427b`), with
+    // the step's rest left to its caller.
+    let mut world = Fixed(floor(0.0, -20.0, 20.0).to_vec());
+    let mut body = body_at([0.0, 0.0, 0.1]);
+    body.st.flags = 0x2001;
+    body.st.f7c = 0.1;
+    body.st.f84 = 0.0;
+    body.st.f68 = 0.0;
+    body.st.f6c = 1.0;
+    let r = resolve(
+        &mut body,
+        [0.0, 0.0, 0.0],
+        500,
+        &mut Vec::new(),
+        &mut world,
+        fall_drop,
+    );
+    assert!(r.landed && body.st.flags & 0x2000 == 0, "lands: {r:?}");
+    assert_eq!(body.st.f84, RUN, "the run speed is the current speed");
+    assert_eq!((body.st.f68, body.st.f6c), (1.0, 0.0), "along the keys");
+    assert!(
+        r.speed_changed && r.ms < 500,
+        "the pass ends at the landing: {r:?}"
+    );
+}
+
+#[test]
+fn a_fall_started_off_a_ledge_reanchors_the_heading_to_the_held_keys() {
+    // `0x7c61f0(0)` re-anchors with `0x7c5cd0(0)` before it sets 0x2000, so the heading comes
+    // from the held bits (`falling.md`, "Starting a fall").
+    let mut facets = floor(0.0, -20.0, 0.5).to_vec();
+    facets.extend(floor(-3.0, 0.5, 30.0));
+    let mut world = Fixed(facets);
+    let mut body = body_at([0.0, 0.0, 0.0]);
+    body.st.f84 = RUN;
+    body.st.f68 = 0.0;
+    body.st.f6c = 1.0;
+    let step = RUN * FRAME_MS as f32 / 1000.0;
+    let mut buf = Vec::new();
+    for _ in 0..20 {
+        let r = resolve(
+            &mut body,
+            [step, 0.0, 0.0],
+            FRAME_MS,
+            &mut buf,
+            &mut world,
+            fall_drop,
+        );
+        if r.started_fall {
+            assert_eq!((body.st.f68, body.st.f6c), (1.0, 0.0));
+            return;
+        }
+    }
+    panic!("the walk never stepped off the ledge");
 }

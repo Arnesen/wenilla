@@ -735,6 +735,7 @@ fn step_idle_fall(
         crate::player::edge::Sweep::Fall {
             drop: prev_y - next_y,
         },
+        crate::entities::CollisionBody::default(),
     );
     let top = prev_y + crate::player::CAPSULE_HEIGHT;
     if !world.gather_ready([lo[0], lo[1], next_y - reach], [hi[0], hi[1], top], class) {

@@ -147,6 +147,7 @@ pub(in crate::net) fn trace_relay(
         benilla_protocol::RelayVerb::Teleport => "tp",
         benilla_protocol::RelayVerb::Root(_) => "rt",
         benilla_protocol::RelayVerb::Pose => "tr",
+        benilla_protocol::RelayVerb::StopSwim => "ss",
         benilla_protocol::RelayVerb::Speed => "sp",
     };
     benilla_assets::trace::line(

@@ -71,7 +71,6 @@ mod ride;
 mod server_ride;
 mod setup;
 mod state;
-pub(crate) mod step_probe;
 mod swim;
 mod view_subject;
 /// A far-sight pose, for a test that seats the camera on another object.
@@ -126,8 +125,7 @@ use state::{
     MoveSpeed, PlayerRide, AIR_NUDGE_SPEED, FALL_FAR_DROP, FALL_FAR_TIME, FOOT_CONE_HEIGHT,
     GROUND_COS, GROUND_PROBE, JUMP_SPEED, LAND_PROBE, RUN_BACK_RATIO, SKIN_WIDTH,
     STATIONARY_CHASE_RATE, STEP_SLOPE_RATIO, STEP_SNAP_SLACK, STEP_UP_ADVANCE_PER_YARD, TURN_RATE,
-    TURN_RATE_MOVING, WALK_RATIO, WATER_WALK_PITCH_FLOOR, WEDGE_MIN_FALL, WEDGE_STALL_RATIO,
-    WEDGE_STILL_FRAMES,
+    TURN_RATE_MOVING, WALK_RATIO, WATER_WALK_PITCH_FLOOR,
 };
 /// The swim boundary `0.75·h`, also the wade ceiling, for the creature swim marker and the
 /// footstep splash, which have no `Player`.
@@ -545,16 +543,54 @@ impl Plugin for PlayerPlugin {
     }
 }
 
+/// The driven body's size and, once streamed, its descriptor and kind.
+type MoverBodyRow = (
+    &'static crate::entities::CollisionHeight,
+    Option<&'static crate::entities::CollisionBody>,
+    Option<(
+        &'static crate::net::ObjectStore,
+        &'static crate::net::NetEntity,
+    )>,
+);
+
 /// Mirror the driven body's [`crate::entities::CollisionHeight`] onto [`Player`], whose swim depth
-/// lines are fractions of it; continuous, since a worldport re-streams the body and a possession
-/// swaps it.
+/// lines are fractions of it, with the unit facts its `CMovement` reads: whether a player drives
+/// it (`0x5fa550`) and whether it is a ghost player (`0x631648`). Continuous, since a worldport
+/// re-streams the body, a possession swaps it, and fear, charm or death change its fields.
 fn mirror_mover_collision_height(
     mut player: ResMut<Player>,
-    mover: Query<&crate::entities::CollisionHeight, With<Embodied>>,
+    mover: Query<MoverBodyRow, With<Embodied>>,
+    units: Query<(&crate::net::ObjectStore, &crate::net::NetEntity)>,
+    guids: Option<Res<crate::net::GuidIndex>>,
 ) {
-    if let Ok(&h) = mover.single() {
+    if let Ok((&h, body, unit)) = mover.single() {
         if player.collision_height != h {
             player.collision_height = h;
+        }
+        let body = body.copied().unwrap_or_default();
+        if player.collision_body != body {
+            player.collision_body = body;
+        }
+        fn as_subject<'a>(
+            (store, net): (&'a crate::net::ObjectStore, &crate::net::NetEntity),
+        ) -> Option<ControlSubject<'a>> {
+            // `0x468460`'s mask 0x8 takes units and players (`0x5fa5a5`).
+            match net.kind {
+                benilla_protocol::EntityKind::Player => Some((&store.0, true)),
+                benilla_protocol::EntityKind::Unit => Some((&store.0, false)),
+                _ => None,
+            }
+        }
+        let (driven, ghost) = unit.and_then(as_subject).map_or((true, false), |subject| {
+            let driven = self_controlled(subject, |guid| {
+                as_subject(units.get(*guids.as_ref()?.0.get(&guid)?).ok()?)
+            });
+            // `0x631640`-`0x631656`: the type mask's player bit, then `PLAYER_FLAGS` 0x10.
+            (driven, subject.1 && subject.0.player_is_ghost())
+        });
+        if (!player.not_player_driven, player.ghost) != (driven, ghost) {
+            player.not_player_driven = !driven;
+            player.ghost = ghost;
         }
     }
 }
