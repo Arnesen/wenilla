@@ -757,13 +757,7 @@ impl Dispatch<'_, '_> {
         let go_entry = self.stores.get(entity).ok();
         let go = go_entry.map(|(s, anim)| (s, crate::go_anim::go_state(anim, s)));
         let tmpl = go.and_then(|(s, _)| self.go_inputs.templates.of(&s.0));
-        let lock_id = tmpl.map_or(0, |t| t.lock_id);
-        let has_lock_row = lock_id != 0
-            && self
-                .go_inputs
-                .locks
-                .as_deref()
-                .is_some_and(|l| l.0.slots(lock_id).is_some());
+        let has_lock_row = cursor_mode::has_lock_row(tmpl, self.go_inputs.locks.as_deref());
         let go_type = go.map_or(-1, |(s, _)| s.0.gameobject_type_id());
         // The player arms refuse ahead of the range arm, so a dead player is never walked there,
         // and before the opener: no packet, no cast, no mail window.

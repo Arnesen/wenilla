@@ -711,20 +711,42 @@ fn net_entity_of(
 }
 
 /// What the GameObject gates read beside the object's store: the template cache (GENERIC's
-/// eligibility is its `data[1]`, MEETINGSTONE's its `data[2]`), the faction catalog, and the
-/// meeting-stone queue, the reference's `[0xb72038]`.
+/// eligibility is its `data[1]`, MEETINGSTONE's its `data[2]`), the faction catalog, the
+/// meeting-stone queue, the reference's `[0xb72038]`, and a trap's lock row and creator.
 #[derive(bevy::ecs::system::SystemParam)]
-pub(crate) struct GoGateInputs<'w> {
+pub(crate) struct GoGateInputs<'w, 's> {
     pub(crate) templates: Res<'w, crate::go_templates::GameObjectTemplates>,
     pub(crate) factions: Option<Res<'w, super::ring::Factions>>,
     /// Absent in a net-less build, read as the reference's zeroed `[0xb72038]`: not queued.
     pub(crate) stone: Option<Res<'w, crate::ui_dialog_verbs::MeetingStone>>,
+    /// `Lock.dbc`, for a trap's lock row (`0x5f8180`).
+    pub(crate) locks: Option<Res<'w, crate::go_templates::Locks>>,
+    /// The streamed objects, for a trap's creator (`0x5f2ffe`).
+    pub(crate) objects: crate::net::Objects<'w, 's>,
 }
 
-impl GoGateInputs<'_> {
+impl GoGateInputs<'_, '_> {
     /// `[0xb72038]`, the area we are queued at, or 0.
     pub(crate) fn queued_area(&self) -> u32 {
         self.stone.as_deref().map_or(0, |s| s.area)
+    }
+
+    /// The gate's inputs for the GameObject `go`.
+    fn overrides(
+        &self,
+        go: &ObjectStore,
+        go_guid: Option<u64>,
+        self_store: Option<&ObjectStore>,
+    ) -> crate::target::cursor_mode::GoOverrides {
+        crate::target::cursor_mode::go_overrides(
+            go,
+            go_guid,
+            self_store,
+            &self.templates,
+            self.locks.as_deref(),
+            self.queued_area(),
+            &self.objects,
+        )
     }
 }
 
@@ -734,7 +756,7 @@ pub(super) struct ObjectPicker<'w, 's> {
     child_of: Query<'w, 's, &'static ChildOf>,
     guids: Query<'w, 's, &'static Guid>,
     stores: Query<'w, 's, &'static ObjectStore>,
-    go_gate: GoGateInputs<'w>,
+    go_gate: GoGateInputs<'w, 's>,
     self_q: Query<'w, 's, &'static ObjectStore, With<crate::net::SelfPlayer>>,
     parts: PickParts<'w, 's>,
     cache: GoPickSet<'w, 's>,
@@ -870,19 +892,7 @@ impl ObjectPicker<'_, '_> {
                         self_store,
                     );
                     let go_guid = guids.get(net).ok().map(|g| g.0);
-                    let overrides = crate::target::cursor_mode::GoOverrides {
-                        channel_owned: crate::target::cursor_mode::fishing_channel_owned(
-                            self_store, go_guid,
-                        ),
-                        meeting_stone_queued: crate::target::cursor_mode::meeting_stone_queued(
-                            go_gate
-                                .templates
-                                .of(&s.0)
-                                .and_then(|t| t.meeting_stone)
-                                .map(|m| m.area),
-                            go_gate.queued_area(),
-                        ),
-                    };
+                    let overrides = go_gate.overrides(s, go_guid, self_store);
                     u32::from(crate::target::cursor_mode::go_highlightable(
                         s, reaction, overrides,
                     ))
@@ -938,16 +948,7 @@ impl ObjectPicker<'_, '_> {
                 store.0.gameobject_dynamic_flags(),
                 tmpl.map(|t| t.highlight_column),
                 reaction,
-                crate::target::cursor_mode::GoOverrides {
-                    channel_owned: crate::target::cursor_mode::fishing_channel_owned(
-                        self_store,
-                        Some(guid.0),
-                    ),
-                    meeting_stone_queued: crate::target::cursor_mode::meeting_stone_queued(
-                        tmpl.and_then(|t| t.meeting_stone).map(|m| m.area),
-                        go_gate.queued_area(),
-                    ),
-                },
+                go_gate.overrides(store, Some(guid.0), self_store),
             ) {
                 if probing {
                     cache.report.say(format!(
@@ -2272,6 +2273,61 @@ mod tests {
         let chest = chest_at(&mut world, 0xF110_0000_0700_0001, 7, 0.0, 0x10);
         assert_eq!(go_pick_under(&mut world, None), None, "not eligible");
         assert_eq!(go_pick_under(&mut world, Some(0x4800)), Some(chest));
+    }
+
+    /// The TRAP arm of `0x5f2f80`: a lock row first (`0x5f2fb4`), then a streamed player creator
+    /// must carry `UNIT_FLAG_PVP` (`0x5f3019`). Any other creator, or one not streamed, passes.
+    #[test]
+    fn a_trap_is_hovered_by_its_lock_row_and_its_creators_pvp_flag() {
+        use benilla_protocol::field::FIELD_OBJECT_ENTRY;
+        const CREATOR: u64 = 0x42;
+        const NPC: u64 = 0xF130_0000_0100_0001;
+        let hovered = |lock_id: i32, created_by: u64, streamed: Option<(u64, u32, u32)>| {
+            let mut world = go_pick_world();
+            let mut data = [0; 24];
+            data[0] = lock_id;
+            world
+                .resource_mut::<crate::go_templates::GameObjectTemplates>()
+                .insert(9, 6, "Trap".into(), &data);
+            let trap = chest_at(&mut world, 0xF110_0000_0900_0003, 9, 0.0, 0);
+            world
+                .entity_mut(trap)
+                .insert(ObjectStore(benilla_protocol::ObjectFields::from_pairs(&[
+                    (2, 0x21),
+                    (FIELD_OBJECT_ENTRY, 9),
+                    (6, created_by as u32),
+                    (7, (created_by >> 32) as u32),
+                    (20, 14), // a faction, unresolved here, which the inverted term passes
+                    (21, 6),
+                ])));
+            if let Some((guid, object_type, unit_flags)) = streamed {
+                let creator = world
+                    .spawn((
+                        Guid(guid),
+                        ObjectStore(benilla_protocol::ObjectFields::from_pairs(&[
+                            (2, object_type),
+                            (46, unit_flags),
+                        ])),
+                    ))
+                    .id();
+                let mut index = world.resource_mut::<crate::net::GuidIndex>();
+                index.0.insert(guid, creator);
+            }
+            go_pick_under(&mut world, None) == Some(trap)
+        };
+        assert!(hovered(55, 0, None), "a locked trap nobody made");
+        assert!(!hovered(0, 0, None), "lockId 0");
+        assert!(!hovered(99, 0, None), "a lockId with no row");
+        assert!(hovered(55, CREATOR, None), "its creator is not streamed");
+        assert!(
+            !hovered(55, CREATOR, Some((CREATOR, 0x19, 0x8))),
+            "unflagged"
+        );
+        assert!(
+            hovered(55, CREATOR, Some((CREATOR, 0x19, 0x1008))),
+            "flagged"
+        );
+        assert!(hovered(55, NPC, Some((NPC, 0x9, 0))), "a creature's trap");
     }
 
     /// Naxxramas's "Unholy Axe" is an `InvisibleStalker` body with no vertices holding a real axe,

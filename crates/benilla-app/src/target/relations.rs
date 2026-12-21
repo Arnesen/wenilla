@@ -39,7 +39,7 @@ const UNIT_FLAG_PLAYER_CONTROLLED: u32 = 0x8;
 const UNIT_FLAG_IMMUNE_TO_PLAYER: u32 = 0x100;
 const UNIT_FLAG_IMMUNE_TO_NPC: u32 = 0x200;
 /// Bit 12, `IsPvP`'s answer (`0x60603e`) and `CanAttack`'s on the victim's player (`0x606b45`).
-const UNIT_FLAG_PVP: u32 = 0x1000;
+pub(super) const UNIT_FLAG_PVP: u32 = 0x1000;
 /// Bit 14, which raises a reputation faction's reaction toward this unit a rank (`0x606464`);
 /// vmangos `UNIT_FLAG_UNK_14`.
 const UNIT_FLAG_RAISES_REACTION: u32 = 0x4000;
