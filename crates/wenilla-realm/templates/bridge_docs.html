@@ -49,7 +49,7 @@ grind.start({ neutral: true });       // grind.stop() to end it</pre>
   <p>Bundled examples load with <code>?bridge=&lt;name&gt;</code> in the address: <code>hud</code> (an overlay of nearby units), <code>idle</code> (a 30-line attack loop), <code>grind</code> (the leveling bot below). <code>?bridge=0</code> switches the bridge off for the session.</p>
 
   <h2 id="state">The state snapshot</h2>
-  <p><code>wenilla.state</code> is refreshed 20 times a second (<code>wenilla.set({ hz })</code> to change it; <code>wenilla.on('frame', s =&gt; …)</code> to be called each time). Positions are WoW coordinates in yards — <code>[x, y, z]</code> with +X north, +Y west, +Z up, the numbers <code>.go xyz</code> uses. <code>facing</code> is radians counter-clockwise from north. Guids are hex strings.</p>
+  <p><code>wenilla.state</code> is refreshed 20 times a second while you use it (<code>wenilla.set({ hz })</code> to change it; <code>wenilla.on('frame', s =&gt; …)</code> to be called each time). When nothing has read it, listened to <code>frame</code> or sent a command for five seconds, it is refreshed about once a second, so the first read after a pause can be up to a second old. Positions are WoW coordinates in yards — <code>[x, y, z]</code> with +X north, +Y west, +Z up, the numbers <code>.go xyz</code> uses. <code>facing</code> is radians counter-clockwise from north. Guids are hex strings.</p>
 <pre>{ session: { state: 'login' | 'charselect' | 'inworld', connected },
   map: { id },  zone: { id, name, subzone, minimapText, indoor, … },
   self:   Unit + { pos, facing, mounted, autoMove, casting, channeling },

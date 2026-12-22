@@ -274,6 +274,24 @@ pub struct CompositePlan {
 }
 
 impl CompositePlan {
+    /// Every path [`Self::run`] may ask for, the base skin first and each overlay's candidates in
+    /// turn, for a caller that has to have the files before it runs (the browser build).
+    pub fn paths(&self) -> impl Iterator<Item = &str> {
+        let layers = self.layers.iter().flat_map(|(candidates, _)| candidates);
+        std::iter::once(&self.base)
+            .chain(layers)
+            .map(String::as_str)
+    }
+
+    /// A plan of exactly these reads, for other crates' tests.
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn from_layers(base: &str, layers: Vec<(Vec<String>, Tile)>) -> Self {
+        Self {
+            base: base.to_owned(),
+            layers,
+        }
+    }
+
     /// Read, decode and blit: each overlay at its tile per authored mip level (`0x475c50`,
     /// `0x4770f0`). An overlay that reads nowhere is skipped; a base skin that does not read fails.
     ///
@@ -626,6 +644,34 @@ mod tests {
             Some("Character\\Human\\Male\\HumanMaleSkin00_03.blp")
         );
         assert_eq!(cs.skin_texture(1, 0, 99), None, "absent color → no texture");
+    }
+
+    /// [`CompositePlan::paths`] is what a run asks for when no overlay reads, so a caller that
+    /// fetches them first has every file a run can want.
+    #[test]
+    fn a_plan_lists_every_path_a_run_may_read() {
+        let names = |list: &[&str]| list.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        let plan = CompositePlan::from_layers(
+            "base",
+            vec![
+                (names(&["face"]), TILE_G9),
+                (names(&["shirt_U", "shirt_M"]), TILE_G3),
+            ],
+        );
+        let mut asked = Vec::new();
+        plan.run(|path| {
+            asked.push(path.to_owned());
+            anyhow::ensure!(path == "base", "absent");
+            Ok(BlpMipChain {
+                width: 1,
+                height: 1,
+                texels: crate::BlpTexels::Rgba8Unorm,
+                mips: vec![vec![0; 4]],
+            })
+        })
+        .expect("the base reads");
+        assert_eq!(asked, ["base", "face", "shirt_U", "shirt_M"]);
+        assert!(plan.paths().eq(asked.iter().map(String::as_str)));
     }
 
     fn worn(regions: [Option<&str>; 8], geoset_groups: [u32; 3]) -> ItemDisplay {

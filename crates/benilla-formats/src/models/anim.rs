@@ -375,6 +375,9 @@ struct ChannelTrack<T> {
     ranges: Vec<(u32, u32)>,
     /// `(absolute ms, value)`: every sequence's keys on one timeline.
     keys: Vec<(u32, T)>,
+    /// The key times never step back, so a band is a slice of `keys`.
+    #[cfg(not(target_os = "macos"))]
+    sorted: bool,
 }
 
 type BoneChannels = (
@@ -396,6 +399,8 @@ fn read_channel_track<T>(
             gseq: 0xffff,
             ranges: Vec::new(),
             keys: Vec::new(),
+            #[cfg(not(target_os = "macos"))]
+            sorted: true,
         };
     }
     let (rn, ro) = (
@@ -413,7 +418,7 @@ fn read_channel_track<T>(
             (e + 8 <= b.len()).then(|| (le_u32(b, e), le_u32(b, e + 4)))
         })
         .collect();
-    let keys = (0..tn)
+    let keys: Vec<(u32, T)> = (0..tn)
         .map_while(|k| {
             let (t_off, v_off) = (to + k * 4, vo + k * stride);
             (t_off + 4 <= b.len() && v_off + stride <= b.len())
@@ -424,6 +429,8 @@ fn read_channel_track<T>(
         step: le_u16(b, track) == 0,
         gseq: le_u16(b, track + 0x02),
         ranges,
+        #[cfg(not(target_os = "macos"))]
+        sorted: super::anim_band::times_sorted(&keys),
         keys,
     }
 }
@@ -453,6 +460,9 @@ impl<T: super::key_anim::Lerp + PartialEq> ChannelTrack<T> {
             .map_or((0, last), |&(lo, hi)| (lo as usize, hi as usize));
         let at = |t| super::key_anim::sample_window(&self.keys, self.step, lo, hi, t);
         let rebase = |ts: u32| (ts.saturating_sub(start)) as f32 / 1000.0;
+        #[cfg(not(target_os = "macos"))]
+        let mut in_band = super::anim_band::keys_in_band(&self.keys, self.sorted, start, end);
+        #[cfg(target_os = "macos")]
         let mut in_band: Vec<(u32, T)> = self
             .keys
             .iter()
@@ -814,6 +824,8 @@ mod tests {
             gseq: 0xffff,
             ranges: vec![(0, 1)],
             keys: vec![(3333, [0.01, 0.0, -0.195]), (3333, [0.02, 0.0, -0.195])],
+            #[cfg(not(target_os = "macos"))]
+            sorted: true,
         };
         assert_eq!(track.band(0, 3333, 6666), vec![(0.0, [0.02, 0.0, -0.195])]);
         // A later key still follows the run.
@@ -822,6 +834,8 @@ mod tests {
             gseq: 0xffff,
             ranges: vec![(0, 2)],
             keys: vec![(0, [0.0; 3]), (0, [1.0, 0.0, 0.0]), (1000, [2.0, 0.0, 0.0])],
+            #[cfg(not(target_os = "macos"))]
+            sorted: true,
         };
         assert_eq!(
             track.band(0, 0, 1000),

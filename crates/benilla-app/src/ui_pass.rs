@@ -30,6 +30,9 @@ use bevy::shader::ShaderRef;
 use bevy::sprite_render::{Material2d, Material2dKey, Material2dPlugin};
 use bevy::window::PrimaryWindow;
 
+#[cfg(not(target_os = "macos"))]
+mod pool;
+
 /// One `(u, v)` per screen corner, in [`Run::push_quad`]'s winding (top-left, top-right,
 /// bottom-right, bottom-left), not a `(min, max)` rect: a `<TexCoords>` with `left > right` (the
 /// PlayerFrame ring) must stay mirrored, and a backdrop top or bottom edge maps atlas u to screen
@@ -207,7 +210,8 @@ struct UiWhiteTexture(Handle<Image>);
 
 /// The quad material: a texture and the [`UiQuad`] flags as uniforms, drawn through the
 /// premultiplied-alpha pipeline (`ui_quad.wgsl`), or the multiply one for `MOD` ([`UiQuadKey`]). It
-/// holds no colour, so it is its identity key alone and a steady frame re-prepares none.
+/// holds no colour, so it is its identity key alone and a steady frame re-prepares none. The
+/// uniforms share binding 0, one buffer a material, in `QuadParams`' order (`ui_quad.wgsl`).
 #[derive(Asset, TypePath, AsBindGroup, Clone)]
 #[bind_group_data(UiQuadKey)]
 pub(crate) struct UiQuadMaterial {
@@ -217,28 +221,28 @@ pub(crate) struct UiQuadMaterial {
     #[texture(1)]
     #[sampler(2)]
     texture: Option<Handle<Image>>,
-    #[uniform(3)]
+    #[uniform(0)]
     circular: u32,
-    #[uniform(7)]
+    #[uniform(0)]
     desaturate: u32,
-    #[uniform(8)]
+    #[uniform(0)]
     premultiplied: u32,
     /// `<= 0` disables the alpha test.
-    #[uniform(9)]
+    #[uniform(0)]
     alpha_ref: f32,
-    #[uniform(10)]
+    #[uniform(0)]
     gamma_texel: u32,
     /// The mask span in physical px (the shader compares `@builtin(position)`); `z <= x` disables.
-    #[uniform(4)]
+    #[uniform(0)]
     mask_rect: Vec4,
     #[texture(5)]
     #[sampler(6)]
     mask: Option<Handle<Image>>,
     /// The mask texel's RGB multiplies the colour ([`UiQuadMask::modulate_rgb`]).
-    #[uniform(12)]
+    #[uniform(0)]
     mask_rgb: u32,
     /// `(u_min, v_min, u_max, v_max)`; `min > max` on an axis disables that axis.
-    #[uniform(11)]
+    #[uniform(0)]
     uv_clamp: Vec4,
 }
 
@@ -665,13 +669,18 @@ struct BatchPools {
     offsets: Vec<Vec2>,
     /// Each material by identity key, with the rebuild that last used it: a steady interface
     /// reuses every run's material, and the cache sheds only keys that stopped appearing.
+    #[cfg(target_os = "macos")]
     materials: std::collections::HashMap<MatKey, (Handle<UiQuadMaterial>, u32)>,
+    #[cfg(not(target_os = "macos"))]
+    materials: bevy::platform::collections::HashMap<MatKey, (Handle<UiQuadMaterial>, u32)>,
     /// Rebuilds so far, the clock [`Self::materials`] ages by.
     rebuilds: u32,
     /// Per slot: the material the batch entity carries.
     bound: Vec<Option<AssetId<UiQuadMaterial>>>,
     /// Per slot: the batch entity's [`MeshTag`], the run's one colour ([`tint_tag`]).
     tags: Vec<Option<u32>>,
+    #[cfg(not(target_os = "macos"))]
+    spare: pool::SpareRuns,
 }
 
 /// Rebuilds a material may go unused before the cache drops it.
@@ -752,7 +761,13 @@ impl StoredRun {
         self.positions
             .iter()
             .zip(&new.positions)
-            .all(|(b, n)| n[0] == b[0] + d.x && n[1] == b[1] + d.y && n[2] == b[2])
+            .all(|(b, n)| {
+                #[cfg(target_os = "macos")]
+                let moved = n[0] == b[0] + d.x && n[1] == b[1] + d.y && n[2] == b[2];
+                #[cfg(not(target_os = "macos"))]
+                let moved = pool::panned_by(*b, *n, d);
+                moved
+            })
             .then_some(d)
     }
 }
@@ -786,12 +801,13 @@ fn retire_batches(pools: &mut BatchPools, commands: &mut Commands) {
     pools.offsets.clear();
 }
 
-/// The two asset stores [`rebuild_ui_mesh`] writes and the image-removal stream its material
-/// cache hears, bundled under clippy's argument ceiling.
+/// The two asset stores [`rebuild_ui_mesh`] writes, the image-removal stream its material cache
+/// hears and the mesh events it writes by hand, bundled under clippy's argument ceiling.
 type RebuildStores<'w, 's> = (
     ResMut<'w, Assets<Mesh>>,
     ResMut<'w, Assets<UiQuadMaterial>>,
     MessageReader<'w, 's, AssetEvent<Image>>,
+    MessageWriter<'w, AssetEvent<Mesh>>,
 );
 
 fn ui_mesh_frozen() -> bool {
@@ -990,9 +1006,9 @@ fn rebuild_ui_mesh(
         } else {
             None
         };
-        let texture = q.texture.clone().unwrap_or_else(|| white.0.clone());
+        let texture = q.texture.as_ref().unwrap_or(&white.0);
         let same_run = runs.last().is_some_and(|r| {
-            (r.texture == texture || one_texture_probe())
+            (r.texture == *texture || one_texture_probe())
                 && r.blend == q.blend
                 && r.circular == q.circular
                 && r.desaturated == q.desaturated
@@ -1003,7 +1019,9 @@ fn rebuild_ui_mesh(
                 && r.uv_clamp == q.uv_clamp
         });
         if !same_run {
-            runs.push(Run::new(texture, q));
+            runs.push(Run::new(texture.clone(), q));
+            #[cfg(not(target_os = "macos"))]
+            pools.spare.lend(runs.len() - 1, runs.last_mut().unwrap());
         }
         let run = runs.last_mut().unwrap();
         match (q.corners, plain) {
@@ -1084,10 +1102,10 @@ fn rebuild_ui_mesh(
             .filter(|&&c| run.colors.iter().all(|&o| o == c))
             .copied();
         let tag = tint_tag(one_colour.unwrap_or([1.0; 4]));
-        let colors = match one_colour {
-            Some(_) => vec![[1.0; 4]; run.colors.len()],
-            None => run.colors,
-        };
+        let mut colors = run.colors;
+        if one_colour.is_some() {
+            colors.fill([1.0; 4]);
+        }
         let stored = StoredRun {
             positions: run.positions,
             uvs: run.uvs,
@@ -1152,6 +1170,8 @@ fn rebuild_ui_mesh(
                     ));
                 }
             }
+            #[cfg(not(target_os = "macos"))]
+            pools.spare.keep(used, stored);
             used += 1;
             continue;
         }
@@ -1192,7 +1212,15 @@ fn rebuild_ui_mesh(
         mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, stored.colors.clone());
         mesh.insert_indices(Indices::U32(stored.indices.clone()));
         if pools.stored.len() > used {
-            pools.stored[used] = stored;
+            #[cfg(target_os = "macos")]
+            {
+                pools.stored[used] = stored;
+            }
+            #[cfg(not(target_os = "macos"))]
+            {
+                let old = std::mem::replace(&mut pools.stored[used], stored);
+                pools.spare.keep(used, old);
+            }
         } else {
             pools.stored.push(stored);
         }
@@ -1207,7 +1235,10 @@ fn rebuild_ui_mesh(
                 // `WOW_FREEZE_UI_MESH=1` freezes the UI at its first build, pricing the hash probe
                 // one modified mesh arms over every `Mesh3d` row (bevy 0.18's `AssetChanged`).
                 if !ui_mesh_frozen() {
+                    #[cfg(target_os = "macos")]
                     let _ = meshes.insert(handle.id(), mesh);
+                    #[cfg(not(target_os = "macos"))]
+                    pool::rewrite_mesh(meshes, &mut stores.3, handle.id(), mesh);
                 }
                 handle.clone()
             }
@@ -1244,10 +1275,12 @@ fn rebuild_ui_mesh(
         }
         used += 1;
     }
-    // Entities past this frame's run count despawn; their meshes drop with the truncation.
+    // Entities past this frame's run count despawn. Their meshes stay pooled, since adding one back
+    // is an asset event like the rewrite's; on macOS they drop with the truncation.
     for entity in pools.entities.drain(used..) {
         commands.entity(entity).despawn();
     }
+    #[cfg(target_os = "macos")]
     pools.meshes.truncate(used);
     pools.stored.truncate(used);
     pools.offsets.truncate(used);

@@ -8,6 +8,8 @@ use crate::widget::FrameHandle;
 use super::clip::DrawClips;
 use super::{colorselect, layer_batch, slider, ExtractedQuad, QuadContent, TexCoords, UiScript};
 
+mod recycle;
+
 impl UiScript {
     /// Every live draw target, visible or not: each frame's slot then its regions, in arena order.
     /// Handles are generational, so a diff across a load names exactly what the load created.
@@ -58,12 +60,18 @@ impl UiScript {
 
     /// The render list in painter order, ascending by `ZKey`; call [`UiScript::resolve`] first.
     pub fn extract(&self) -> Vec<ExtractedQuad> {
+        self.extract_reusing(Vec::new())
+    }
+
+    /// [`Self::extract`] into the allocations of `old`, a list the caller is done with; what it
+    /// held makes no difference to the answer.
+    pub fn extract_reusing(&self, old: Vec<ExtractedQuad>) -> Vec<ExtractedQuad> {
         // The files set since the last draw take their stamps: this draw forces them.
         self.model_mut().texels.flush();
         let model = self.model_ref();
         let list = order::traversal(&model.arena);
         let default_data = super::RegionData::default();
-        let mut out = Vec::with_capacity(list.len());
+        let (mut out, mut strings) = recycle::take_apart(old, list.len());
         // A scroll child's subtree clips to its ScrollFrames' rects, nested ones intersecting.
         let mut clips = DrawClips::new(&model, &list);
         // Every texture quad's batch and texture, for the batches' End sort below.
@@ -282,7 +290,7 @@ impl UiScript {
                         let font_height = data.font_height_script(model.layout_units());
                         let text_color = data.vertex_color_or_white();
                         QuadContent::Text {
-                            text: data.text.clone(),
+                            text: strings.copy(&data.text),
                             // The slot's colour as `0x77f8c0` answers it: an empty one, or one
                             // set to white that stored nothing (`0x77f766`), draws white.
                             color: Some(text_color.to_f32()),
@@ -290,7 +298,7 @@ impl UiScript {
                             // CENTER/MIDDLE (`0x44d420`), where `GetJustifyH` says "UNKNOWN".
                             justify_h: data.justify.paint_h(),
                             justify_v: data.justify.paint_v(),
-                            font: data.font_path.clone(),
+                            font: strings.copy(&data.font_path),
                             font_height,
                             text_height,
                             shadow: data.font_shadow.map(|s| s.drawn(model.layout_units())),
@@ -324,7 +332,7 @@ impl UiScript {
                         let has_texture = has_path || fill.is_some();
                         let wrap = data.tex.wrap();
                         QuadContent::Texture {
-                            path: data.tex.path().clone(),
+                            path: strings.copy(data.tex.path()),
                             color: has_texture
                                 .then(|| {
                                     let mut tint =

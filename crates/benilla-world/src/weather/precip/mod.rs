@@ -21,11 +21,13 @@ mod census;
 mod mist;
 mod pool;
 mod render;
+mod view_sides;
 mod wind;
 use census::{census, profile};
 use mist::{push_mist, run_mist, Mist};
 use pool::{run_kind, HeightCache, Pool};
 use render::{push_flakes, push_patters, push_streaks, FlakeView};
+use view_sides::ViewSides;
 pub(crate) use wind::{wow_azimuth_to_bevy, WeatherWind};
 
 // ===== The reference's constants =====
@@ -392,6 +394,7 @@ fn push_precip(
     let cam_pos = cam_tf.translation();
     let cam_right = cam_tf.right().as_vec3();
     let cam_up = cam_tf.up().as_vec3();
+    let sides = ViewSides::of(cam_tf, proj);
     // The live viewport only gates whether this camera draws: flakes are sized in era pixels.
     let flake_view = camera
         .physical_viewport_size()
@@ -406,6 +409,7 @@ fn push_precip(
                 // The reference has no orthographic mode; this keeps the sprites sane.
                 _ => (crate::view::world_fovy(16.0 / 9.0) * 0.5).tan(),
             } / SNOW_PX_REF_HEIGHT,
+            sides,
         });
     let spec = |texture: &Handle<Image>, blend: EffectBlend, fog: EffectFog| EffectDrawSpec {
         cam: cam_entity,
@@ -426,13 +430,25 @@ fn push_precip(
         clip: None,
     };
     let start = quads.begin();
-    push_streaks(&mut quads.verts, &precip.rain.drops, wind.tilt, cam_pos);
+    push_streaks(
+        &mut quads.verts,
+        &precip.rain.drops,
+        wind.tilt,
+        cam_pos,
+        &sides,
+    );
     quads.commit_tris(
         start,
         spec(&assets.streak, EffectBlend::Mod2x, EffectFog::Rain),
     );
     let start = quads.begin();
-    push_patters(&mut quads.verts, &precip.rain.patters, cam_right, cam_up);
+    push_patters(
+        &mut quads.verts,
+        &precip.rain.patters,
+        cam_right,
+        cam_up,
+        &sides,
+    );
     quads.commit_tris(
         start,
         spec(&assets.splash, EffectBlend::Mod2x, EffectFog::Rain),
@@ -485,4 +501,6 @@ pub(super) fn register(app: &mut App) {
         )
         // The stream push: PostUpdate after the frame's clear (the sim ran in Update).
         .add_systems(PostUpdate, push_precip.after(begin_effect_frame));
+    #[cfg(not(target_os = "macos"))]
+    app.add_systems(Update, pool::begin_ground_frame.before(simulate_precip));
 }

@@ -109,6 +109,8 @@ pub mod boot;
 pub mod build_id;
 pub mod clouds;
 pub mod clutter;
+#[cfg(not(target_os = "macos"))]
+mod collider_mass;
 pub mod collision;
 pub mod decal;
 pub mod dev_state;

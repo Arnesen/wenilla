@@ -12,6 +12,8 @@ use crate::ui_text::UiFontAtlas;
 use benilla_assets::WorldAssets;
 
 mod colorselect;
+#[cfg(not(target_os = "macos"))]
+mod splice;
 mod text;
 
 /// `WOW_UI_COST=1`: one untraced `[ui-cost]` line per frame, each phase's μs and the quad counts.
@@ -239,6 +241,9 @@ pub(super) struct GateInputs {
     spans: Vec<u32>,
     /// The stitch's ping-pong buffer: last frame's emptied allocation.
     held: Vec<UiQuad>,
+    /// A list the gate is done with, whose allocations the next extract fills again.
+    #[cfg(not(target_os = "macos"))]
+    spare: Vec<benilla_ui::script::ExtractedQuad>,
 }
 
 /// How this frame's entry list lines up with last frame's.
@@ -311,7 +316,13 @@ fn splice_simple(eq: &benilla_ui::script::ExtractedQuad) -> bool {
         | QuadContent::ColorValue { .. } => true,
         // Region text only: a message line's link spans replace the whole set, and a line losing
         // its link would leave a stale rect while the tripwire's scratch stays empty.
+        #[cfg(target_os = "macos")]
         QuadContent::Text { .. } => matches!(eq.target, benilla_ui::order::ZTarget::Region(_)),
+        // Off macOS any text that cannot hold a link, a fading chat line included.
+        #[cfg(not(target_os = "macos"))]
+        QuadContent::Text {
+            text, link_owner, ..
+        } => splice::owns_no_link(text.as_deref(), *link_owner),
         QuadContent::Texture {
             portrait_unit: None,
             ..
@@ -341,7 +352,7 @@ fn verify_splice(
     let mut check: Vec<UiQuad> = Vec::with_capacity(quads.quads.len());
     let mut spans: Vec<u32> = Vec::with_capacity(prev.extracted.len());
     let (mut links, mut slot) = (Vec::new(), None);
-    for eq in prev.extracted.iter().cloned() {
+    for eq in &prev.extracted {
         convert_entry(
             eq,
             s,
@@ -773,7 +784,10 @@ pub(super) fn paint_script(
         // and the blink phase (0.5 s, `0x77a790`).
         let text_ui = script.focused_editbox_text_ui();
         let _ = lap(); // re-arm: the editbox seam above is not the walk's cost
+        #[cfg(target_os = "macos")]
         let extracted = script.extract();
+        #[cfg(not(target_os = "macos"))]
+        let extracted = script.extract_reusing(std::mem::take(&mut prev.spare));
         let us_exm = lap();
         let n_extracted = extracted.len();
         // ── The extract gate ──────────────────────────────────────────────────────
@@ -787,6 +801,10 @@ pub(super) fn paint_script(
             && booths.images.0 == prev.portraits
             && extracted == prev.extracted;
         if settled {
+            #[cfg(not(target_os = "macos"))]
+            {
+                prev.spare = extracted;
+            }
             drop(extract_span);
             let us_cmp = lap();
             if cost_on {
@@ -876,7 +894,11 @@ pub(super) fn paint_script(
                 .enumerate()
                 .filter_map(|(j, s)| s.is_none().then_some(j))
                 .collect();
-            if changed.len() + align.dropped.len() > SPLICE_MAX {
+            #[cfg(target_os = "macos")]
+            let over = changed.len() + align.dropped.len() > SPLICE_MAX;
+            #[cfg(not(target_os = "macos"))]
+            let over = splice::over_bound(&extracted, &changed, SPLICE_MAX);
+            if over {
                 no_splice!(
                     "{} entries changed and {} dropped, over the {SPLICE_MAX} bound",
                     changed.len(),
@@ -909,7 +931,7 @@ pub(super) fn paint_script(
             for &j in &changed {
                 let at = scratch.len();
                 convert_entry(
-                    extracted[j].clone(),
+                    &extracted[j],
                     s,
                     w,
                     h,
@@ -993,6 +1015,10 @@ pub(super) fn paint_script(
             if dirtied {
                 quads.dirty = true;
             }
+            #[cfg(not(target_os = "macos"))]
+            {
+                prev.spare = std::mem::take(&mut prev.extracted);
+            }
             prev.extracted = extracted;
             if splice_verify_enabled() {
                 verify_splice(
@@ -1051,13 +1077,17 @@ pub(super) fn paint_script(
         prev.generation = generation;
         prev.text_ui = text_ui.clone();
         prev.portraits = booths.images.0.clone();
-        prev.extracted = extracted.clone();
+        #[cfg(not(target_os = "macos"))]
+        {
+            prev.spare = std::mem::take(&mut prev.extracted);
+        }
+        prev.extracted = extracted;
         // Cleared only on the full-conversion path: a settled frame's maps are still true, and
         // clearing them would put the character panes' cameras to sleep.
         booths.panes.0.clear();
         booths.character.reset(script.session());
         let mut spans: Vec<u32> = Vec::with_capacity(prev.extracted.len());
-        for eq in extracted {
+        for eq in &prev.extracted {
             convert_entry(
                 eq,
                 s,
@@ -1179,7 +1209,7 @@ pub(super) fn paint_script(
 /// the minimap slot, booth pane aspects and tile requests. The full pass and the splice both call
 /// this; keep [`splice_simple`] in step with each arm's side effects.
 fn convert_entry(
-    eq: benilla_ui::script::ExtractedQuad,
+    eq: &benilla_ui::script::ExtractedQuad,
     s: f32,
     // The window in logical px: `h` flips y, `w` gives model tiles the screen diagonal.
     w: f32,
@@ -1211,7 +1241,7 @@ fn convert_entry(
     // WoW UI space is y-up from the bottom-left: scale ×s, then flip through the window height.
     let rect = Rect::new(r.left * s, h - r.top * s, r.right * s, h - r.bottom * s);
     if let Some((at, r)) = ui_pick_point() {
-        report_ui_pick(&eq, rect, at, r);
+        report_ui_pick(eq, rect, at, r);
     }
     // The ScrollFrame clip, converted like `rect`.
     let clip = eq
@@ -1237,16 +1267,16 @@ fn convert_entry(
         // (`crate::portrait::panes`), and a bare `Model` draws nothing.
         QuadContent::ModelPane {
             handle,
-            name,
+            ref name,
             character,
-            model,
+            ref model,
             depth_fill,
             facing,
             model_scale,
             position,
             own_alpha,
-            icon,
-            camera,
+            ref icon,
+            ref camera,
             light,
             fog,
             ffx,
@@ -1347,7 +1377,7 @@ fn convert_entry(
                         position: units.position,
                         root_scale: units.root_scale,
                         root_pos: units.root_pos,
-                        camera,
+                        camera: camera.clone(),
                         light,
                         fog,
                         icon: icon.clone(),
@@ -1376,20 +1406,20 @@ fn convert_entry(
             }
         }
         QuadContent::Texture {
-            path,
+            ref path,
             color,
             gradient,
             blend,
             tex_coords,
             wrap,
             circular,
-            portrait_unit,
+            ref portrait_unit,
             rotation,
             desaturated,
         } => {
             // A live unit portrait (`SetPortraitTexture(region, unit)`): the model bake, a 2D
             // stand-in for a unit the client does not hold, or no image, which draws nothing.
-            if let Some(token) = &portrait_unit {
+            if let Some(token) = portrait_unit {
                 use crate::portrait::PortraitSource;
                 // The aspect, published before the readiness check as in the model-pane arm; a
                 // round slot's row only marks it drawn, which gates the `"targettarget"` cost.
@@ -1553,11 +1583,11 @@ fn convert_entry(
             });
         }
         QuadContent::Text {
-            text,
+            ref text,
             color,
             justify_h,
             justify_v,
-            font,
+            ref font,
             font_height,
             text_height,
             shadow,
@@ -1577,12 +1607,12 @@ fn convert_entry(
             };
             text::emit(
                 atlas,
-                &text,
+                text,
                 text::TextStyle {
                     color,
                     justify_h,
                     justify_v,
-                    font,
+                    font: font.as_deref(),
                     font_height,
                     text_height,
                     shadow,

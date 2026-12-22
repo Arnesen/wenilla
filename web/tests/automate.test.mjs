@@ -70,6 +70,11 @@ test('swing and death edges are tracked from the event stream', () => {
   w.emit('PLAYER_DEAD');
   assert.equal(auto.attacking, false);
   assert.deepEqual(auto.deathPos, [1, 2, 3]);
+  // The snapshot at hand may be an idle one: the next frame corrects it, once.
+  w.emit('frame', { self: { pos: [4, 5, 6] }, units: [] });
+  assert.deepEqual(auto.deathPos, [4, 5, 6]);
+  w.emit('frame', { self: { pos: [7, 8, 9] }, units: [] });
+  assert.deepEqual(auto.deathPos, [4, 5, 6]);
 });
 
 test('bag rows decode links, and a table that came back keyed reads as a sequence', async () => {

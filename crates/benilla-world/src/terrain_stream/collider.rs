@@ -15,6 +15,8 @@ use bevy::tasks::{block_on, AsyncComputeTaskPool, Task};
 
 #[cfg(any(target_arch = "wasm32", test))]
 mod web_budget;
+mod web_split;
+pub(super) use web_split::{map_object_collider_pieces, terrain_collider_pieces};
 
 /// Wall clock per frame for attaching finished colliders (one costs ~0.004 ms plus ~1.8e-5 ms per
 /// triangle); the rest wait, and the streamer loads far enough ahead that none is reachable yet.
@@ -75,7 +77,7 @@ pub(super) type PendingColliders =
 /// the deadline can stop mid-burst where deferred commands would all apply in one block.
 pub(super) fn finish_colliders(world: &mut World, state: &mut PendingColliders) {
     #[cfg(target_arch = "wasm32")]
-    web_budget::begin_frame();
+    web_budget::begin_frame(world);
     // Pass 1: poll every in-flight build; a completed task hands its shape to `built`. The ready
     // list is capped far above what a frame can attach (a cold zone load queues tens of
     // thousands); the rest stay queued for the next frame.
@@ -177,7 +179,7 @@ pub(super) fn attach_inner_colliders(
         .inner
         .iter()
         .filter_map(|t| state.tiles.get(t))
-        .flat_map(|t| t.entity.into_iter().chain(t.wall));
+        .flat_map(|t| t.entity.into_iter().chain(t.wall).chain(t.ground.iter().copied()));
     for entity in roots {
         let Ok(mut pc) = pending.get_mut(entity) else {
             continue;

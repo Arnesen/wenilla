@@ -1,9 +1,15 @@
 //! The precip simulation: the drop and patter records, the packet delay line, the ground height
 //! cache and the per-kind frame.
 
+#[cfg(target_os = "macos")]
 use bevy::platform::collections::HashMap;
 
 use super::*;
+
+#[cfg(not(target_os = "macos"))]
+mod ground;
+#[cfg(not(target_os = "macos"))]
+pub(super) use ground::{begin_ground_frame, HeightCache};
 
 /// One falling particle, in Bevy world space (y up).
 pub(super) struct Drop {
@@ -124,6 +130,7 @@ impl Pool {
 /// the chunk's WMO and doodad hits (`CMapObj::IntersectSegment` `0x6a37b0`, `0x6b7237`), so drops
 /// land on roofs. Here one downward ray per cell from the spawn plane; cleared when that plane
 /// moves a story (the ray start decides which roofs it sees) or the cache outgrows its bound.
+#[cfg(target_os = "macos")]
 #[derive(Resource, Default)]
 pub(super) struct HeightCache {
     cells: HashMap<(i32, i32), f32>,
@@ -135,6 +142,7 @@ pub(super) const CELL: f32 = 1.041_666_6;
 /// A probe that hits nothing reports ground 200 below the query (`0x67c812`: `refZ − 200`).
 const MISS_DEPTH: f32 = 200.0;
 
+#[cfg(target_os = "macos")]
 impl HeightCache {
     pub(super) fn ground_y(
         &mut self,

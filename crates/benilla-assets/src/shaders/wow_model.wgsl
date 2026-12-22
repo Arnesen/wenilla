@@ -89,7 +89,8 @@ struct WowLight {
     // Rows 18-19: the interior fog, the 4 s camera-in-WMO MFOG crossfade (the scene fog outdoors).
     wmo_fog_color: vec4<f32>,    // rgb interior fog (gamma); w = enable (mirrors fog_color.w)
     wmo_fog_params: vec4<f32>,   // x = start yd, y = end yd; zw unused
-    // Row 20 `.x` = the point-light count, then per light `[pos.xyz, range]`, `[rgb, 0]`. Here, not
+    // Row 20 = the point-light count and the camera's position (`global_light/reach.rs`), then per
+    // light `[pos.xyz, range]`, `[rgb, reach]`; both extras are 0 off-world. Here, not
     // in Bevy's clusterables, which the view layout gives the fragment stage only.
     point_count: vec4<f32>,
     points: array<vec4<f32>, 512>,
@@ -217,6 +218,7 @@ fn wow_normalize(v: vec3<f32>) -> vec3<f32> {
 // `.w` is how many are bound, the light-count digit of the `Model2.bls` program (`0x707cf6`).
 fn point_light_sum(P: vec3<f32>, N: vec3<f32>, anchor: vec3<f32>) -> vec4<f32> {
     let count = u32(wow_light.point_count.x);
+    let cam_dist = distance(anchor, wow_light.point_count.yzw);
     var sel = array<u32, 3>(0u, 0u, 0u);
     var sd = array<f32, 3>(1e30, 1e30, 1e30);
     for (var i = 0u; i < count; i = i + 1u) {
@@ -224,6 +226,10 @@ fn point_light_sum(P: vec3<f32>, N: vec3<f32>, anchor: vec3<f32>) -> vec4<f32> {
         let dv = pos_range.xyz - anchor;
         let d2 = dot(dv, dv);
         if (d2 > pos_range.w * pos_range.w) {
+            // Sorted by this row's `.w` (global_light/reach.rs): no later light reaches either.
+            if (wow_light.points[2u * i + 1u].w > cam_dist) {
+                break;
+            }
             continue;
         }
         if (d2 < sd[0]) {

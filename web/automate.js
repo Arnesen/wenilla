@@ -73,14 +73,21 @@ export function install(w) {
   w.on('PLAYER_DEAD', () => {
     auto.attacking = false;
     auto.deathPos = w.state?.self?.pos ?? auto.deathPos;
+    // With nothing reading the state that may be up to a second old; the next frame is exact.
+    const off = w.on('frame', (s) => {
+      off();
+      auto.deathPos = s.self?.pos ?? auto.deathPos;
+    });
   });
+  // Passive: every player has this listener, and it alone must not cost them 20 snapshots a
+  // second. One a second still catches what one walks or rides past.
   w.on('frame', (s) => {
     for (const u of s.units ?? []) {
       if (u.services?.length && u.kind === 'unit') {
         auto.npcs.set(u.guid, { guid: u.guid, name: u.name, entry: u.entry, services: u.services, pos: u.pos, map: s.map?.id });
       }
     }
-  });
+  }, { passive: true });
 
   // ── reading the world ──
 

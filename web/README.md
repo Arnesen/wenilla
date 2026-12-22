@@ -132,7 +132,8 @@ in step.
 
 The wasm exports nothing new. Once a frame it looks up `window.__wenilla_bridge` (the object
 `bridge.js` creates); absent, the bridge is idle at that one lookup's cost. Present, the wasm
-calls `onFrame(snapshot)` at `hz` (default 20/s) and `onEvent(name, payload)` as things happen,
+calls `onFrame(snapshot)` at `hz` (default 20/s) while the page wants snapshots, about once a
+second otherwise, and `onEvent(name, payload)` as things happen,
 and drains the object's `queue` of command objects. Everything is plain properties and plain
 objects — the same `Reflect.get`/`call` pattern `webenv.rs` and `webprogress.rs` already use,
 no `serde_json` in the shipped app, no new `web-sys` features.
@@ -187,11 +188,19 @@ dev feature, and gated on environment variables the browser does not have.
 |---|---|
 | `hz` | `onFrame` calls per second, `0` = every frame (default 20, clamped to 120) |
 | `radius`, `maxUnits` | `units[]` is every streamed object within `radius` yards, nearest first, at most `maxUnits` (60, 64) |
-| `events` | Lua events to relay through `onEvent('event', …)`: a list of names, or `'*'` (a firehose — debugging only) |
+| `events` | Lua events to relay through `onEvent('event', …)`: a list of names, or `'*'` (a firehose — debugging only). Assign a new array or push to it; swapping a name in place goes unnoticed |
+| `demand` | read every frame: falsy thins `onFrame` to about once a second, and the frame after it turns truthy brings a snapshot at once. Absent means wanted |
 | `queue` | command objects (below); the wasm empties it every frame |
-| `onFrame(snapshot)` | called at `hz` while the object exists |
+| `onFrame(snapshot)` | called at `hz` while `demand` holds |
 | `onEvent(name, payload)` | called as events happen |
 | `wake()` | installed by the wasm: runs one app update (the hidden-tab keepalive) |
+
+A snapshot of a crowd is about 2,400 properties copied into JS, so `bridge.js` reports demand only
+while a `frame` listener is registered, `hz` is not the default, `onFrame` is a page script's own,
+or `wenilla.state` was read or a command sent in the last five seconds. The first read of
+`wenilla.state` after a pause can therefore be up to a second old; `waitFor`, a command's answer
+and a `frame` listener always bring a fresh one. `on('frame', cb, {passive: true})` listens without
+asking for the rate, which is how `wenilla.auto.npcs` is filled (once a second in an idle page).
 
 Snapshot (`wenilla.state`): positions are `[x, y, z]` in **WoW coordinates** (+X north, +Y
 west, +Z up, yards); `facing` is the wire orientation in radians (counter-clockwise from +X);

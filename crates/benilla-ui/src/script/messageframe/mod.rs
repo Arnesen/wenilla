@@ -19,6 +19,8 @@ use super::{
     UiScript,
 };
 
+#[cfg(not(target_os = "macos"))]
+mod live;
 mod plain;
 mod scrolling;
 
@@ -69,9 +71,11 @@ fn size_moved(old: Rect, new: Rect, eps: f64) -> bool {
 /// reference, so its rect, and this, wait for the show.
 pub(super) fn after_resolve(model: &mut Model) {
     let eps = f64::from(f32::from_bits(0x3727_c5ac));
-    let frames: Vec<(FrameHandle, Rect)> = model
-        .frame_rects
-        .iter()
+    #[cfg(target_os = "macos")]
+    let framed = model.frame_rects.iter();
+    #[cfg(not(target_os = "macos"))]
+    let framed = live::framed(model);
+    let frames: Vec<(FrameHandle, Rect)> = framed
         .filter(|(fh, _)| {
             matches!(
                 model.arena.frame(**fh).map(|f| &f.kind_state),
@@ -511,9 +515,11 @@ impl UiScript {
         let model = &mut *model;
         let mut out = Vec::new();
         let european = model.european_numbers;
-        let frames: Vec<(FrameHandle, Rect)> = model
-            .frame_rects
-            .iter()
+        #[cfg(target_os = "macos")]
+        let framed = model.frame_rects.iter();
+        #[cfg(not(target_os = "macos"))]
+        let framed = live::framed(model);
+        let frames: Vec<(FrameHandle, Rect)> = framed
             .filter(|(&fh, _)| {
                 model
                     .arena

@@ -16,6 +16,12 @@ use super::{
     WORD_SHADE_LIT, WORD_TEXTURED, WORD_UNLIT, WORD_WINDOW, WORD_WMO, WORD_WRAP_X, WORD_WRAP_Y,
 };
 
+mod buf;
+#[cfg(not(target_os = "macos"))]
+pub(super) mod paced;
+
+use buf::BakeBuf;
+
 /// Print the declined-batch census, beside the accepted count, once the counts have sat still for
 /// [`CENSUS_SETTLE_FRAMES`], or after [`CENSUS_MAX_HOLD_FRAMES`] if they never do.
 fn census_declines(gx: &mut StaticGx, frame: u32) {
@@ -48,6 +54,7 @@ const CENSUS_SETTLE_FRAMES: u32 = 60;
 const CENSUS_MAX_HOLD_FRAMES: u32 = 600;
 
 /// Bake dirty-and-quiet cells into retained draw data; publish into [`render::GxWorld`].
+#[cfg(any(target_os = "macos", test))] // elsewhere `paced::flush_static_gx`
 pub(super) fn flush_static_gx(mut gx: ResMut<StaticGx>, mut meshes: ResMut<Assets<Mesh>>) {
     let _t = super::gx_perf_guard(0);
     gx.frame = gx.frame.wrapping_add(1);
@@ -180,21 +187,37 @@ fn remap_fader_items(state: &mut super::GxCell) {
 }
 
 /// Bake one cell's or region's recentred mesh, per-item draws and per-selection-key bounds.
+#[cfg(any(target_os = "macos", test))] // elsewhere `paced` runs the two halves itself
 fn bake_cell(items: &[GxItem], meshes: &mut Assets<Mesh>) -> render::GxCellDraw {
+    let mut buf = BakeBuf::for_items(items);
+    bake_items(&mut buf, items, || true);
+    finish_bake(buf, meshes)
+}
+
+/// Bake into `buf` the `items` it does not hold yet, in order, until done or `more` says stop.
+fn bake_items(buf: &mut BakeBuf, items: &[GxItem], mut more: impl FnMut() -> bool) {
     use bevy::math::DVec3;
     // World positions stay f64 until recentred: an f32 coordinate near 9,000 yd rounds by up to
     // ~0.0005 yd, half an indoor pixel, which would shift every interpolant.
-    let mut positions64: Vec<DVec3> = Vec::new();
-    let mut normals: Vec<[f32; 3]> = Vec::new();
-    let mut uvs: Vec<[f32; 2]> = Vec::new();
-    let mut colors: Vec<[f32; 4]> = Vec::new();
-    let mut words: Vec<u32> = Vec::new();
-    let mut anchors: Vec<[f32; 3]> = Vec::new();
-    let mut indices: Vec<u32> = Vec::new();
-    let mut draws: Vec<render::GxItemDraw> = Vec::new();
-    let (mut mn, mut mx) = (DVec3::splat(f64::MAX), DVec3::splat(f64::MIN));
-    let mut group_bounds: Vec<(u16, DVec3, DVec3)> = Vec::new();
-    for (item_idx, item) in items.iter().enumerate() {
+    let BakeBuf {
+        positions64,
+        normals,
+        uvs,
+        colors,
+        words,
+        anchors,
+        indices,
+        draws,
+        bounds,
+        group_bounds,
+        ..
+    } = buf;
+    let (mut mn, mut mx) = *bounds;
+    let baked = draws.len();
+    for (item_idx, item) in items.iter().enumerate().skip(baked) {
+        if !more() {
+            break;
+        }
         let sub = &item.geometry;
         let base = u32::try_from(positions64.len()).expect("gx cell under u32 vertices");
         // Low 16 bits: the item index, which the render side's record table maps to a layer.
@@ -281,15 +304,29 @@ fn bake_cell(items: &[GxItem], meshes: &mut Assets<Mesh>) -> render::GxCellDraw 
             slot: item.prop.as_ref().and_then(|p| p.slot).unwrap_or(0),
         });
     }
+    *bounds = (mn, mx);
+}
+
+/// Recentre what `buf` has left to recentre and make its mesh and draw list.
+fn finish_bake(mut buf: BakeBuf, meshes: &mut Assets<Mesh>) -> render::GxCellDraw {
+    buf.recentre(|| true);
     // The shader rebuilds world = v + origin. The origin is the f32-rounded centre and the
     // subtraction runs in f64 against it, so only the small recentred value is quantized.
-    let center = (mn + mx) * 0.5;
-    let origin = center.as_vec3();
+    let origin = buf.origin();
     let origin64 = origin.as_dvec3();
-    let positions: Vec<[f32; 3]> = positions64
-        .iter()
-        .map(|w| (*w - origin64).as_vec3().to_array())
-        .collect();
+    let BakeBuf {
+        positions,
+        normals,
+        uvs,
+        colors,
+        words,
+        anchors,
+        indices,
+        draws,
+        bounds: (mn, mx),
+        group_bounds,
+        ..
+    } = buf;
     let mut mesh = Mesh::new(
         PrimitiveTopology::TriangleList,
         RenderAssetUsages::RENDER_WORLD,

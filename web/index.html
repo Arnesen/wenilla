@@ -80,7 +80,7 @@
   import { bind } from './wasi_stubs.js';
   import { boot } from './boot.js';
   // `boot(init)` is the loading overlay + parallel data prefetch (see boot.js's header); it calls
-  // `init()` with a byte-counted Response, and `init()` instantiates the wasm module, which runs
+  // `init()` with the compiled Module, and `init()` instantiates it, which runs
   // `#[wasm_bindgen(start)] start()` as part of instantiation (`wenilla/src/lib.rs`) — that's the
   // whole boot, canvas included (`boot.rs` binds to `#benilla` by id, so no query/lookup belongs
   // here). `bind(w.memory)` comes AFTER on purpose: the wasm Lua VM's WASI shims

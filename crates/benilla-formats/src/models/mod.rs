@@ -8,6 +8,8 @@ use anyhow::Result;
 use crate::Chain;
 
 mod anim;
+#[cfg(not(target_os = "macos"))]
+mod anim_band;
 mod anim_summary;
 mod bounds;
 mod collision;

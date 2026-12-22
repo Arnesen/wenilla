@@ -15,6 +15,15 @@ use benilla_formats::{blp_bytes_to_mip_chain, BlpMipChain, Chain, CharSections, 
 use bevy::prelude::*;
 use bevy::tasks::{block_on, futures_lite::future, AsyncComputeTaskPool, Task};
 
+// wenilla: a page fetches a look's files before it composites; the lane's logic is tested natively.
+#[cfg(any(target_arch = "wasm32", test))]
+#[path = "skin_composite_web.rs"]
+mod web;
+#[cfg(not(target_arch = "wasm32"))]
+type Running = Task<Option<BlpMipChain>>;
+#[cfg(target_arch = "wasm32")]
+use web::Running;
+
 /// The `CharSections` skin lookup and the chain its textures read from; without it a player's body
 /// skin stays untextured.
 #[derive(Resource)]
@@ -67,7 +76,7 @@ pub(super) struct SkinComposites {
     /// no atlas, so it is never retried.
     pub(super) done: SpatialCache<SkinKey, Option<Handle<Image>>>,
     /// Composites on the async compute pool, one per look however many bodies wait on it.
-    running: HashMap<SkinKey, Task<Option<BlpMipChain>>>,
+    running: HashMap<SkinKey, Running>,
 }
 
 impl SkinComposites {
@@ -79,10 +88,14 @@ impl SkinComposites {
         sections: &SkinSections,
         plan: impl FnOnce() -> Option<CompositePlan>,
     ) -> BodyAtlas {
+        #[cfg(target_arch = "wasm32")]
+        return self.request_web(key, sections, plan);
+        #[cfg(not(target_arch = "wasm32"))]
         self.request_with(key, || plan().map(|p| work(p, sections.chain.clone())))
     }
 
     /// [`Self::request`] over any work, so the lane is testable without the install.
+    #[cfg(not(target_arch = "wasm32"))]
     fn request_with(&mut self, key: SkinKey, work: impl FnOnce() -> Option<Work>) -> BodyAtlas {
         if let Some(done) = self.done.fetch(&key) {
             return BodyAtlas::Ready(done);
@@ -215,12 +228,10 @@ fn read_texture(chain: &Mutex<Chain>, path: &str) -> anyhow::Result<BlpMipChain>
             .read_file(&name)
             .with_context(|| format!("reading texture '{name}'"))?
     };
-    // wasm32: the chain has no archives, only the web host's Data URLs (`benilla_formats::web`).
+    // wasm32: the chain has no archives, only the web host's Data URLs (`benilla_formats::web`),
+    // each a blocking request, so the files the page already fetched are tried first.
     #[cfg(target_arch = "wasm32")]
-    let bytes = chain
-        .lock_recover()
-        .read(&name)
-        .with_context(|| format!("reading texture '{name}'"))?;
+    let bytes = web::read(chain, &name).with_context(|| format!("reading texture '{name}'"))?;
     blp_bytes_to_mip_chain(&bytes).with_context(|| format!("decoding texture '{name}'"))
 }
 
@@ -230,6 +241,8 @@ pub(super) fn land_skin_composites(
     mut images: ResMut<Assets<Image>>,
 ) {
     composites.land(&mut images);
+    #[cfg(target_arch = "wasm32")]
+    web::grant_turn();
 }
 
 #[cfg(test)]
