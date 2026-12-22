@@ -984,6 +984,7 @@ fn the_granted_modes_fold_into_the_flags_word_on_every_leg_but_our_own() {
         last_apply_ms: 0.0,
         last_apply_pos: [0.0; 3],
         fired_at_ms: None,
+        body: None,
     };
     let v = unify(None, Some(&rm), None, false, Some(&walking), None);
     assert_eq!(v.flags, move_flags::FORWARD | move_flags::WALK_MODE);
@@ -1206,6 +1207,7 @@ fn an_idle_fall_raises_falling_then_falling_far() {
         last_apply_ms: 0.0,
         last_apply_pos: [0.0; 3],
         fired_at_ms: None,
+        body: None,
     };
     let standing = rm(0);
     let v = unify(None, Some(&standing), None, false, None, None);

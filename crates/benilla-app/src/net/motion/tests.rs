@@ -135,6 +135,7 @@ fn motion(flags: u32, orientation: f32) -> RemoteMotion {
         last_apply_ms: 0.0,
         last_apply_pos: [0.0, 0.0, 0.0],
         fired_at_ms: None,
+        body: None,
     }
 }
 
@@ -1100,10 +1101,10 @@ fn a_flag_still_remote_is_left_where_the_wire_put_it() {
     benilla_world::world_point::init_world_point_resources(app.world_mut());
     app.finish();
     app.cleanup();
-    app.insert_resource(crate::player::PlayerCapsule(Collider::capsule(
-        crate::player::CAPSULE_RADIUS,
-        crate::player::CAPSULE_HEIGHT - 2.0 * crate::player::CAPSULE_RADIUS,
-    )));
+    // Every frame 16 ms, whatever the wall clock does.
+    app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+        std::time::Duration::from_millis(16),
+    ));
     app.add_systems(Update, super::remote::extrapolate_remote_units);
     // A 10x10 up-wound floor at z = 0.
     let verts = vec![
@@ -1161,7 +1162,9 @@ fn a_flag_still_remote_is_left_where_the_wire_put_it() {
         .get_mut::<RemoteMotion>()
         .unwrap()
         .flags = move_flags::FORWARD;
-    app.update();
+    for _ in 0..3 {
+        app.update();
+    }
     let rm = app.world().entity(idle).get::<RemoteMotion>().unwrap();
     assert!(
         rm.wow_pos[2] < seated[2],

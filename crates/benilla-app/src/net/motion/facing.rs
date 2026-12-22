@@ -772,6 +772,7 @@ mod tests {
             last_apply_ms: 0.0,
             last_apply_pos: [5.0, 0.0, 0.0],
             fired_at_ms: None,
+            body: None,
         }
     }
 

@@ -793,8 +793,8 @@ pub(crate) fn plugin(app: &mut App) {
                 .chain()
                 .in_set(WorldStage::Present),
         );
-    // In `Input`, ahead of the mover: `WorldCollision::cast_mover` reads the set inside the
-    // player controller, and `Present` would hand it the previous frame's doors.
+    // In `Input`, ahead of the mover: a ghost's world query (`query_facets_gated`) reads the set
+    // inside the player controller, and `Present` would hand it the previous frame's doors.
     app.add_systems(
         Update,
         publish_ghost_door_exclusions.in_set(WorldStage::Input),

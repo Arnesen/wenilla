@@ -775,11 +775,22 @@ fn mate_created(at: [f32; 3], deck: Option<(u64, [f32; 3])>) -> SessionEvent {
     placed(created(MATE, EntityKind::Player, &mate), at, 0.0, deck)
 }
 
+/// The world under the movers taken as loaded: with no residency published, the movers' world
+/// query gates nothing ([`benilla_world::collision::WorldCollision::gather_ready`]). A headless
+/// client streams no terrain, and over an unloaded world a mover's step skips its time
+/// (`0x634154` → `0x615ae0`), so a test of how far a mover runs needs its world in.
+fn world_loaded(c: &mut Client) {
+    c.app
+        .world_mut()
+        .remove_resource::<benilla_world::terrain_stream::TerrainResidency>();
+}
+
 /// The client with `party1` created at (500, 600) and its first relayed move there, by `flags`,
 /// applied by the frame's tick, on a clock that steps 16 ms a frame; the spy cleared. Two frames
 /// on, a move whose wire stamp has not advanced arrives 32 ms late.
 fn seated(flags: u32) -> Client {
     let mut c = client();
+    world_loaded(&mut c);
     c.app
         .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
             std::time::Duration::from_millis(16),
@@ -1360,6 +1371,7 @@ fn first_move_after(flags: u32) -> Vec<String> {
 #[test]
 fn a_listener_reads_a_member_created_running_where_it_has_run_to() {
     let mut c = client();
+    world_loaded(&mut c);
     c.app
         .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
             std::time::Duration::from_millis(16),
@@ -1389,6 +1401,7 @@ fn a_listener_reads_a_member_created_running_where_it_has_run_to() {
 #[test]
 fn a_listener_reads_a_member_created_mid_jump_where_its_arc_has_carried_it() {
     let mut c = client();
+    world_loaded(&mut c);
     c.app
         .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
             std::time::Duration::from_millis(16),

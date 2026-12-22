@@ -1,6 +1,5 @@
 //! The avatar's state, [`Player`] and its resources, and the movement constants; no systems.
 
-use avian3d::prelude::*;
 use benilla_protocol::{JumpInfo, MoveMode};
 use bevy::prelude::*;
 
@@ -22,7 +21,7 @@ pub(super) const MOUSELOOK_PITCH_CLAMP: f32 = 1.553_343;
 
 /// Water walking sees the water only while the mover pitch is strictly above −37° (`[0x80dfe8]`,
 /// the third gate of the trace-mask arm `0x6315f0`); aiming lower sinks a water-walker in.
-pub(super) const WATER_WALK_PITCH_FLOOR: f32 = -0.645_771_8;
+pub(crate) const WATER_WALK_PITCH_FLOOR: f32 = -0.645_771_8;
 /// Turn-rate scale while translating or falling (`flags & 0x200f`).
 pub(super) const TURN_RATE_MOVING: f32 = 0.75;
 
@@ -69,27 +68,10 @@ pub(super) const GROUND_PROBE: f32 = 0.2;
 /// `0x6367b0` probes `travel · ratio + slack` below the moved body, plus the rise budget `H` only
 /// on a steep support (`0x4000000`, `0x636dfc`). The foot cone's waist (`0x631c0b`) shares it.
 pub(super) const STEP_SLOPE_RATIO: f32 = 1.849_399;
-/// The snap reach's fixed slack (yd), `[0x7ff9d0]` = 1/36.
-pub(super) const STEP_SNAP_SLACK: f32 = 0.027_777_8;
-/// The step-up rise ceiling (yd), the reference's `H`: `0x617430` returns `CMovement+0xb8`, the
-/// ratio `max(SCALE_X / CreatureModelScale, 1)`, which is 1.0 for the local player.
-pub(crate) const STEP_UP_HEIGHT: f32 = 1.0;
 /// The rise ceiling of a body the reference does not treat as player-controlled, `[0x801628]` on
 /// `0x5fa550`'s false leg of `0x617430`: a creature, a pet, or a charmed, possessed, feared,
 /// confused or rooted player.
 pub(crate) const CREATURE_STEP_UP_HEIGHT: f32 = 2.0;
-/// The step-up certify advance (yd), a floor under the frame's travel: the reference steps
-/// `max(H·tan50°, radius + 1/720)` into the face, 1.1918 yd at `H` = 1.0. The raised forward sweep
-/// is clipped by anything in the way, so the advance reaches only clear air.
-pub(super) const STEP_UP_ADVANCE: f32 = 1.191_753_6;
-/// The certify reach per yard of rise budget, `tan 50°` (`0x636147`-`0x636190`); a creature's 2.0
-/// reaches 2.38 yd.
-pub(super) const STEP_UP_ADVANCE_PER_YARD: f32 = STEP_UP_ADVANCE / STEP_UP_HEIGHT;
-/// The foot cone's height (yd). The reference's solid (`0x631440`) is a box over a cone whose
-/// bevels rise `radius · [0x80c740]` from a point at the foot, so an edge below this is ridden up
-/// the 61.6° skirt (`0x635c00`) and one above meets the box and takes the step-up. With the
-/// placeholder [`CAPSULE_RADIUS`] ours is 0.616 yd; a live human male's is 0.565, female's 0.385.
-pub(super) const FOOT_CONE_HEIGHT: f32 = CAPSULE_RADIUS * STEP_SLOPE_RATIO;
 /// The landing probe (yd): airborne, walk mode resumes only this close to the floor, so the arc
 /// ends where the slide contacts rather than [`GROUND_PROBE`] early.
 pub(super) const LAND_PROBE: f32 = 0.05;
@@ -103,8 +85,6 @@ pub(super) const FALL_FAR_DROP: f32 = 0.111_11;
 /// The FALLINGFAR timer leg (s): a step-off fall (launch vz = 0) latches it after 500 ms airborne
 /// (`0x633240`, `0x1f4`), about 2.41 yd of free fall from rest.
 pub(super) const FALL_FAR_TIME: f32 = 0.5;
-/// Skin width (yd) kept between the capsule and geometry on casts.
-pub(super) const SKIN_WIDTH: f32 = 0.02;
 
 /// Seconds of stalled streaming before the post-snap hold gives up: the streamer pushes the
 /// deadline on while the world is stale or any load counter moves, so only a dead stream hits it.
@@ -114,12 +94,6 @@ pub(super) const SKIN_WIDTH: f32 = 0.02;
 /// such release; the timeout exists because without one a model that never loads would freeze our
 /// body for good.
 pub(crate) const SETTLE_TIMEOUT: f32 = 6.0;
-
-/// The player body's collision capsule, swept by avian's `MoveAndSlide`: origin at its centre, the
-/// player's `pos` at its feet. Every player body sweeps it, remote ones too, as the reference runs
-/// every mover through one controller (`0x616620`); the reference sizes each from its model.
-#[derive(Resource)]
-pub(crate) struct PlayerCapsule(pub(crate) Collider);
 
 /// The run-speed fallback, the stock 7.0 until the server's speeds stream in, or the
 /// `$WOW_MOVE_SPEED` dev override (`env_override`), which replaces the server's speeds outright.
