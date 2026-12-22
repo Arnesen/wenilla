@@ -1,0 +1,24 @@
+[package]
+name = "wenilla-film"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "The studio's camera: the client, replaying a recorded take with no server and writing a video of it"
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow.workspace = true
+benilla-app = { path = "../benilla-app", default-features = false, features = ["studio"] }
+clap.workspace = true
+mimalloc = { version = "0.1", default-features = false }
+wenilla-take = { path = "../wenilla-take" }
+
+[build-dependencies]
+benilla-buildstamp = { path = "../benilla-buildstamp" }
+
+[[bin]]
+name = "wenilla-film"
+path = "src/main.rs"
+test = false

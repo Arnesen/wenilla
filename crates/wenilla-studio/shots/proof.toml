@@ -1,0 +1,32 @@
+# Ten seconds of the proof scene: from the raid's side of the room, down and in towards
+# Magmadar's face, with the tunnel glowing behind him.
+mark = "pull"
+from = 5.0
+seconds = 10.0
+
+[[key]]
+at = 0.0
+around = "Magmadar"
+look = [0.0, 0.0, 7.0]
+distance = 46.0
+angle = 326.0
+height = 13.0
+fov = 55.0
+
+[[key]]
+at = 5.0
+around = "Magmadar"
+look = [0.0, 0.0, 6.0]
+distance = 34.0
+angle = 316.0
+height = 6.0
+fov = 55.0
+
+[[key]]
+at = 10.0
+around = "Magmadar"
+look = [0.0, 0.0, 7.0]
+distance = 27.0
+angle = 304.0
+height = 3.0
+fov = 60.0

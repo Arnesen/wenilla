@@ -1,0 +1,84 @@
+# The first scene the studio ever recorded: nine bots against Magmadar, in Molten Core.
+# Short and unfair on purpose. It proves the recording, not the raid.
+
+[[bot]]
+name = "Brannoc"
+class = "warrior"
+race = "human"
+gender = "male"
+role = "tank"
+[[bot]]
+name = "Hildred"
+class = "priest"
+race = "dwarf"
+gender = "female"
+role = "healer"
+[[bot]]
+name = "Aldwyna"
+class = "paladin"
+race = "human"
+gender = "female"
+role = "healer"
+[[bot]]
+name = "Corwick"
+class = "warrior"
+race = "dwarf"
+gender = "male"
+role = "dps"
+[[bot]]
+name = "Sylvane"
+class = "rogue"
+race = "nightelf"
+gender = "female"
+role = "dps"
+[[bot]]
+name = "Fizzwick"
+class = "mage"
+race = "gnome"
+gender = "male"
+role = "dps"
+[[bot]]
+name = "Maelisa"
+class = "mage"
+race = "human"
+gender = "female"
+role = "dps"
+[[bot]]
+name = "Torvund"
+class = "hunter"
+race = "dwarf"
+gender = "male"
+role = "dps"
+[[bot]]
+name = "Grizelda"
+class = "warlock"
+race = "gnome"
+gender = "female"
+role = "dps"
+
+[[step]]
+gm = ".gm on"
+[[step]]
+gm = ".gm visible off"
+# In front of Magmadar, who stands at 1144.6 -1020.5 and looks west across his room.
+[[step]]
+wait = 1.0
+gm = ".go xyz 1112 -1005 -186 409"
+[[step]]
+wait = 8.0
+gm = ".groupgo Lens"
+# The core hounds around the room would join in.
+[[step]]
+wait = 6.0
+slay = 11671
+[[step]]
+wait = 4.0
+mark = "ready"
+[[step]]
+wait = 2.0
+mark = "pull"
+target = 11982
+order = "attack"
+[[step]]
+wait = 45.0
+mark = "end"

@@ -1,0 +1,18 @@
+[package]
+name = "wenilla-studio"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "The studio's director: stages a scene on the local studio realm and records it as a take"
+
+[dependencies]
+anyhow.workspace = true
+base64 = "0.22"
+benilla-protocol = { path = "../benilla-protocol" }
+clap.workspace = true
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+wenilla-take = { path = "../wenilla-take" }
+
+[lints]
+workspace = true

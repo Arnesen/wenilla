@@ -72,6 +72,7 @@ mod doodad_events;
 mod entities;
 mod field_callbacks;
 mod field_watch;
+mod film_clock;
 mod fishing_line;
 mod footprints;
 mod game_plugins;
@@ -122,6 +123,8 @@ mod opaque2d;
 mod shutdown;
 mod smart_rect;
 mod sound;
+#[cfg(feature = "studio")]
+pub mod studio;
 /// The two talent spell-modifier tables (`SMSG_SET_FLAT_/PCT_SPELL_MODIFIER`) and the read that
 /// puts them on a number.
 mod spell;

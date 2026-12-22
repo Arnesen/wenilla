@@ -621,6 +621,12 @@ impl MoverClaim {
 pub(crate) struct NetEvents(Receiver<SessionEvent>);
 
 impl NetEvents {
+    /// The inbound channel fed from a recorded take instead of a socket.
+    #[cfg(feature = "studio")]
+    pub(crate) fn from_take(rx: Receiver<SessionEvent>) -> Self {
+        Self(rx)
+    }
+
     /// The inbound channel as `rx` brings it, for a test that feeds the drain.
     #[cfg(test)]
     pub(crate) fn for_test(rx: Receiver<SessionEvent>) -> Self {

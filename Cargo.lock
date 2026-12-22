@@ -775,6 +775,7 @@ dependencies = [
  "wasm-bindgen-futures",
  "web-sys",
  "web-time",
+ "wenilla-take",
  "wgpu",
  "windows-sys 0.59.0",
  "winit",
@@ -8912,6 +8913,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "wenilla-film"
+version = "0.3.1"
+dependencies = [
+ "anyhow",
+ "benilla-app",
+ "benilla-buildstamp",
+ "clap",
+ "mimalloc",
+ "wenilla-take",
+]
+
+[[package]]
 name = "wenilla-host"
 version = "0.3.1"
 dependencies = [
@@ -8966,6 +8979,29 @@ dependencies = [
  "tracing-subscriber",
  "url",
  "wenilla-host",
+]
+
+[[package]]
+name = "wenilla-studio"
+version = "0.3.1"
+dependencies = [
+ "anyhow",
+ "base64 0.22.1",
+ "benilla-protocol",
+ "clap",
+ "serde",
+ "toml",
+ "wenilla-take",
+]
+
+[[package]]
+name = "wenilla-take"
+version = "0.3.1"
+dependencies = [
+ "anyhow",
+ "serde",
+ "serde_json",
+ "toml",
 ]
 
 [[package]]
