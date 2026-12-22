@@ -61,6 +61,9 @@ struct StarDome {
     /// The patch's authored transparency weight (`Stars.m2` keys 1.0 to 0.25 over its seven
     /// batches, `A = colorAlpha × weight`), under the star-curve alpha; 1.0 for the fallback.
     weight: f32,
+    /// The patch's texture-transform translation loop (`Stars.m2` replacements scroll their
+    /// nebulae), played on the scene clock; `None` for a still patch.
+    uv: Option<benilla_formats::UvAnim>,
 }
 
 /// Both glares' enabled word (`+0x8` of the sun's `0xce97a8` and the moon's `0xce96f8`), which

@@ -196,6 +196,14 @@ pub(super) fn drive_self_ride(
             // ending a hair above our terrain would inherit the pre-ride momentum.
             player.vel_y = 0.0;
             player.horiz_vel = Vec3::ZERO;
+            // A flying spline's end starts a fall from rest: `0x61a820` stops the mover at the
+            // spline's end (`0x7c6c00`), which marks the spline ended and, for its flag 0x200,
+            // jumps to `0x7c61c0`; that refuses while swimming, falling, rooted or under 0x800
+            // (`0x203800`, `0x7c61d6`). A taxi lands this way on the floor under its node. A ground path's end
+            // stands where it is.
+            if !player.ride_grounded {
+                super::mover::start_fall_from_rest(&mut player);
+            }
             // The newest spline id: a cut-short ride ended in a fresh stop spline, and vmangos
             // ignores an ack for an older one (`MovementHandler.cpp:807`), then drops our movement.
             let spline_id = stopped.map_or(player.ride_spline_id, |s| s.0);
@@ -496,5 +504,51 @@ mod tests {
             Ok(_) => panic!("expected the MoveSplineDone ack, got another command"),
             Err(_) => panic!("expected the MoveSplineDone ack, got nothing"),
         }
+    }
+
+    /// A flying spline's end starts a fall from rest (`0x7c6c00` → `0x7c61c0` for flag 0x200),
+    /// so a taxi lands on the floor under its node; a ground path's end stands, not falling.
+    #[test]
+    fn a_flying_ride_ends_in_a_fall_from_rest_and_a_ground_ride_does_not() {
+        for flying in [false, true] {
+            let (mut app, entity, _rx) = ride_app();
+            app.world_mut()
+                .entity_mut(entity)
+                .get_mut::<Spline>()
+                .unwrap()
+                .grounded = !flying;
+            app.update(); // riding
+            app.world_mut().entity_mut(entity).remove::<Spline>();
+            app.update(); // the ride-end edge
+            let player = app.world().resource::<Player>();
+            let falling = player.ref_body.st.flags & super::super::mover::FALLING_BIT != 0;
+            assert_eq!(falling, flying, "flying {flying}: falling {falling}");
+            if flying {
+                assert_eq!(player.ref_body.st.fa0, 0.0, "from rest");
+            }
+        }
+    }
+
+    /// `0x7c61c0`'s refusal at a flying spline's end is its whole `0x203800` (`0x7c61d6`): a body
+    /// already falling keeps its fall, not restarted from rest.
+    #[test]
+    fn a_flying_rides_end_keeps_a_fall_already_running() {
+        let (mut app, entity, _rx) = ride_app();
+        app.world_mut()
+            .entity_mut(entity)
+            .get_mut::<Spline>()
+            .unwrap()
+            .grounded = false;
+        app.update(); // riding
+        {
+            let mut player = app.world_mut().resource_mut::<Player>();
+            player.ref_body.st.flags |= super::super::mover::FALLING_BIT;
+            player.ref_body.st.fa0 = 5.0;
+            player.ref_body.st.f78 = 700;
+        }
+        app.world_mut().entity_mut(entity).remove::<Spline>();
+        app.update(); // the ride-end edge
+        let st = &app.world().resource::<Player>().ref_body.st;
+        assert_eq!((st.fa0, st.f78), (5.0, 700), "the running fall is kept");
     }
 }

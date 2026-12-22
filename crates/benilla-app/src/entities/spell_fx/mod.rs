@@ -430,12 +430,15 @@ pub(super) fn arm_effect_rig(
             let mut player = AnimationPlayer::default();
             // The stage owns the repeat policy (`0x60ed00` repeats a clamping precast).
             let life = FxAnimLife::arm(&mut player, clip, stage.unwrap_or(FxStage::OneShot));
-            commands
-                .entity(root)
-                .insert((player, AnimationGraphHandle(anims.graph.clone())));
+            // The clips beside the player: a trail's gate reads the playing sequence off both.
+            commands.entity(root).insert((
+                player,
+                AnimationGraphHandle(anims.graph.clone()),
+                anims.clone(),
+            ));
             // The lifecycle watcher, on a `CEffect` only.
             if stage.is_some() {
-                commands.entity(root).insert((life, anims.clone()));
+                commands.entity(root).insert(life);
             }
             for (i, &j) in joints.iter().enumerate() {
                 commands

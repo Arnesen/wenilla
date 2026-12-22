@@ -428,14 +428,61 @@ const GO_TYPE_AUCTIONHOUSE: i32 = 20;
 /// `GAMEOBJECT_TYPE_CAPTURE_POINT` (29): never a cursor (`0x5f6d40`), but a tooltip and brighten
 /// when its highlight column `data[19]` is set (`0x5f6d80`), GENERIC's rule. No 1.12 data uses it.
 const GO_TYPE_CAPTURE_POINT: i32 = 29;
-/// Inputs of the two types whose `+0x14` is a predicate of its own rather than `0x5f2f80` or a
-/// constant; the caller resolves them, and each is ignored for every other type.
+/// What the highlightable slots read beyond the object's own descriptor and its reaction, by the
+/// type that reads it; [`go_overrides`] resolves them.
 #[derive(Clone, Copy, Default)]
 pub(crate) struct GoOverrides {
     /// FISHINGNODE: the local player is channeling at this bobber.
     pub(crate) channel_owned: bool,
     /// MEETINGSTONE: this stone's area is the one we are queued at.
     pub(crate) meeting_stone_queued: bool,
+    /// TRAP: [`has_lock_row`], called at `0x5f2fb4`; a trap without one, a Bubbly Fissure's
+    /// lockId 0, is never highlightable.
+    pub(crate) lock_row: bool,
+    /// TRAP: [`creator_not_pvp`], which refuses it at `0x5f3019`.
+    pub(crate) creator_not_pvp: bool,
+}
+
+/// The [`GoOverrides`] of the GameObject `go`, `queued_area` the meeting-stone queue's.
+pub(crate) fn go_overrides(
+    go: &ObjectStore,
+    go_guid: Option<u64>,
+    self_store: Option<&ObjectStore>,
+    templates: &crate::go_templates::GameObjectTemplates,
+    locks: Option<&crate::go_templates::Locks>,
+    queued_area: u32,
+    objects: &crate::net::Objects,
+) -> GoOverrides {
+    let tmpl = templates.of(&go.0);
+    GoOverrides {
+        channel_owned: fishing_channel_owned(self_store, go_guid),
+        meeting_stone_queued: meeting_stone_queued(
+            tmpl.and_then(|t| t.meeting_stone).map(|m| m.area),
+            queued_area,
+        ),
+        lock_row: has_lock_row(tmpl, locks),
+        creator_not_pvp: creator_not_pvp(go, objects),
+    }
+}
+
+/// Whether `go`'s `GAMEOBJECT_CREATED_BY` is a streamed player without `UNIT_FLAG_PVP`
+/// (`0x5f2fcb..0x5f3019`). No creator, one that is not a player and one not streamed all pass: the
+/// lookup asks for a player alone (`0x5f2ff9`).
+fn creator_not_pvp(go: &ObjectStore, objects: &crate::net::Objects) -> bool {
+    go.0.gameobject_created_by()
+        .and_then(|guid| objects.object(guid))
+        .filter(|f| f.object_type() == Some(benilla_protocol::messages::ObjectType::Player))
+        .is_some_and(|f| f.unit_flags() & super::relations::UNIT_FLAG_PVP == 0)
+}
+
+/// Whether a GameObject's template names a `Lock.dbc` row (`0x5f8180`): the template has answered
+/// (`[go+0x214]`), its type's lockId is not 0, and the row exists. `0x5f8180` tests the id
+/// against the table's bounds and returns the slot, so an id past the table has no row.
+pub(crate) fn has_lock_row(
+    tmpl: Option<&crate::go_templates::GoTemplate>,
+    locks: Option<&crate::go_templates::Locks>,
+) -> bool {
+    tmpl.is_some_and(|t| t.lock_id != 0 && locks.is_some_and(|l| l.0.slots(t.lock_id).is_some()))
 }
 
 /// `GAMEOBJECT_TYPE_MEETINGSTONE` (23): its `+0x14` (`0x5f6990`) is only
@@ -467,8 +514,10 @@ fn highlightable_flags(
     // unresolved reaction passes, so a data gap never blanks the world.
     let ordinary_faction_ok = |r: Option<u8>| r.is_none_or(|r| r > 1);
     if type_id == GO_TYPE_TRAP {
-        // TRAP inverts it (`0x5f2fc6`): highlightable only to whoever it is hostile to.
-        if !reaction.is_none_or(|r| r == 1) {
+        // TRAP needs a lock row first (`0x5f2fb4`), then inverts the faction term (`0x5f2fc6`):
+        // highlightable only to whoever it is hostile to, and a player's only while that player is
+        // flagged for PvP (`0x5f3019`).
+        if !overrides.lock_row || !reaction.is_none_or(|r| r == 1) || overrides.creator_not_pvp {
             return false;
         }
     } else if !ordinary_faction_ok(reaction) {
@@ -792,15 +841,16 @@ pub(super) fn classify(
             store.0.gameobject_faction(),
             Some(self_store),
         );
-        // Read before the gate: MEETINGSTONE's override is a template slot.
         let tmpl = go_inputs.templates.of(&store.0);
-        let overrides = GoOverrides {
-            channel_owned: fishing_channel_owned(Some(self_store), hovered_object.guid),
-            meeting_stone_queued: meeting_stone_queued(
-                tmpl.and_then(|t| t.meeting_stone).map(|m| m.area),
-                stone.as_deref().map_or(0, |s| s.area),
-            ),
-        };
+        let overrides = go_overrides(
+            store,
+            hovered_object.guid,
+            Some(self_store),
+            &go_inputs.templates,
+            go_inputs.locks.as_deref(),
+            stone.as_deref().map_or(0, |s| s.area),
+            &go_inputs.objects,
+        );
         if !go_highlightable(store, reaction, overrides) {
             return None;
         }
@@ -814,11 +864,6 @@ pub(super) fn classify(
         let go_type = store.0.gameobject_type_id();
         let kind = go_cursor_kind(go_type, lock_cursor);
         let dist_sq = go_tf.translation.distance_squared(self_tf.translation);
-        let has_lock_row = lock_id != 0
-            && go_inputs
-                .locks
-                .as_deref()
-                .is_some_and(|l| l.0.slots(lock_id).is_some());
         let refused = go_player_refusal(&GoUse {
             me: self_store,
             control_lost: own_control.0,
@@ -826,7 +871,7 @@ pub(super) fn classify(
             go: store,
             anim,
             template: tmpl,
-            has_lock_row,
+            has_lock_row: overrides.lock_row,
         })
         .is_some();
         // `usable 0x5f3130`'s player arms, lock arm (`0x5f32a6`), then range arm (`0x5f330c`).
@@ -1179,7 +1224,20 @@ mod tests {
             Some(4),
             GoOverrides::default()
         ));
+        let locked_trap = GoOverrides {
+            lock_row: true,
+            ..GoOverrides::default()
+        };
         assert!(mouseover_eligible(
+            GO_TYPE_TRAP,
+            0,
+            0,
+            None,
+            Some(1),
+            locked_trap
+        ));
+        // A hostile trap with no lock row, a Bubbly Fissure (lockId 0), is neither lit nor hovered.
+        assert!(!mouseover_eligible(
             GO_TYPE_TRAP,
             0,
             0,
@@ -1193,7 +1251,19 @@ mod tests {
             0,
             None,
             Some(3),
-            GoOverrides::default()
+            locked_trap
+        ));
+        // An unflagged player's trap is refused though it is hostile and locked.
+        assert!(!mouseover_eligible(
+            GO_TYPE_TRAP,
+            0,
+            0,
+            None,
+            Some(1),
+            GoOverrides {
+                creator_not_pvp: true,
+                ..locked_trap
+            }
         ));
         assert!(mouseover_eligible(
             0,

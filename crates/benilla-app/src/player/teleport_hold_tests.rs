@@ -153,6 +153,7 @@ fn self_teleport(app: &mut App, to: [f32; 3]) {
         jump: None,
         transport: None,
         teleport: true,
+        stop_swim: false,
     });
 }
 

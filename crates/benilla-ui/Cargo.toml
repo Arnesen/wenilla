@@ -26,6 +26,8 @@ benilla-movie = { path = "../benilla-movie" }
 # `date` and `time`'s local zone: `localtime_r`, `mktime` and `tzname` on unix, the CRT's
 # `localtime_s` and zone globals on Windows (`civil`).
 libc = "0.2"
+# The update walk's handle-keyed sets, which SipHash only slows.
+rustc-hash = "2"
 
 # wenilla: the page's zone for `date` and `time`, the browser's `Date` (`civil_web.rs`).
 # wasm-bindgen is pinned exact, as everywhere: a newer crate against the installed CLI emits broken glue.

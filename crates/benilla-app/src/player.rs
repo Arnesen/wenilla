@@ -71,7 +71,6 @@ mod ride;
 mod server_ride;
 mod setup;
 mod state;
-pub(crate) mod step_probe;
 mod swim;
 mod view_subject;
 /// A far-sight pose, for a test that seats the camera on another object.
@@ -117,17 +116,15 @@ pub(crate) use approach::{
 pub(crate) use posture::{stand_up_for_attack, stand_up_refused, SheathToggle, StandSetter};
 pub(crate) use press::{CallAutorun, Called, CommandSteps, TickLegs};
 pub(crate) use state::{
-    view_is_out, MoverInput, MoverLock, OwnControlLost, Player, PlayerCapsule, StandPending,
-    CAPSULE_HEIGHT, CAPSULE_RADIUS, CREATURE_STEP_UP_HEIGHT, DEFAULT_COLLISION_HEIGHT,
-    FEATHER_TERMINAL_VELOCITY, GRAVITY, HOVER_CLIMB_RATE, HOVER_HEIGHT, SETTLE_TIMEOUT,
-    STEP_UP_HEIGHT, TERMINAL_VELOCITY,
+    view_is_out, MoverInput, MoverLock, OwnControlLost, Player, StandPending, CAPSULE_HEIGHT,
+    CAPSULE_RADIUS, CREATURE_STEP_UP_HEIGHT, DEFAULT_COLLISION_HEIGHT, FEATHER_TERMINAL_VELOCITY,
+    GRAVITY, HOVER_CLIMB_RATE, HOVER_HEIGHT, SETTLE_TIMEOUT, TERMINAL_VELOCITY,
+    WATER_WALK_PITCH_FLOOR,
 };
 use state::{
-    MoveSpeed, PlayerRide, AIR_NUDGE_SPEED, FALL_FAR_DROP, FALL_FAR_TIME, FOOT_CONE_HEIGHT,
-    GROUND_COS, GROUND_PROBE, JUMP_SPEED, LAND_PROBE, RUN_BACK_RATIO, SKIN_WIDTH,
-    STATIONARY_CHASE_RATE, STEP_SLOPE_RATIO, STEP_SNAP_SLACK, STEP_UP_ADVANCE_PER_YARD, TURN_RATE,
-    TURN_RATE_MOVING, WALK_RATIO, WATER_WALK_PITCH_FLOOR, WEDGE_MIN_FALL, WEDGE_STALL_RATIO,
-    WEDGE_STILL_FRAMES,
+    MoveSpeed, PlayerRide, AIR_NUDGE_SPEED, FALL_FAR_DROP, FALL_FAR_TIME, GROUND_COS, GROUND_PROBE,
+    JUMP_SPEED, LAND_PROBE, RUN_BACK_RATIO, STATIONARY_CHASE_RATE, STEP_SLOPE_RATIO, TURN_RATE,
+    TURN_RATE_MOVING, WALK_RATIO,
 };
 /// The swim boundary `0.75·h`, also the wade ceiling, for the creature swim marker and the
 /// footstep splash, which have no `Player`.
@@ -203,6 +200,38 @@ pub(crate) fn self_controlled<'a>(
             && flags & UNIT_FLAG_SERVER_CONTROLLED == 0;
     }
     false
+}
+
+/// What a unit's `CMovement` reads off the unit that owns it, for a mover other than our own:
+/// whether a player drives it (`0x5fa550`, [`self_controlled`]) and whether it is a ghost player
+/// (`0x631640`-`0x631656`: the type mask's player bit, then `PLAYER_FLAGS` 0x10). The player bit is
+/// the descriptor's `OBJECT_FIELD_TYPE` & 0x10 (`[[obj+8]+8]`, `0x5fa5cd`); `find` is the object
+/// manager's unit lookup by guid (`0x468460`, mask 0x8), so it answers only units.
+pub(crate) fn mover_owner<'a>(
+    fields: &'a benilla_protocol::ObjectFields,
+    find: impl Fn(u64) -> Option<&'a benilla_protocol::ObjectFields>,
+) -> MoverOwner {
+    let subject =
+        |f: &'a benilla_protocol::ObjectFields| (f, f.object_type_mask().unwrap_or(0) & 0x10 != 0);
+    let (fields, player) = subject(fields);
+    MoverOwner {
+        driven: self_controlled((fields, player), |guid| {
+            find(guid)
+                .filter(|f| f.object_type_mask().unwrap_or(0) & 0x8 != 0)
+                .map(subject)
+        }),
+        ghost: player && fields.player_is_ghost(),
+    }
+}
+
+/// [`mover_owner`]'s answer.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct MoverOwner {
+    /// `0x5fa550`: the step height is `+0xb8`, the walkable limit cos 50° and the class word
+    /// 0x100111; otherwise 2.0, cos 80° and 0x102111 (`0x617430`, `0x6315f0`).
+    pub(crate) driven: bool,
+    /// The class word gains 0x8000 (`0x631658`).
+    pub(crate) ghost: bool,
 }
 
 /// `UNIT_FLAG_IN_COMBAT`, bit 19 of `UNIT_FIELD_FLAGS` (vmangos `UnitDefines.h:564`), read by the
@@ -545,16 +574,54 @@ impl Plugin for PlayerPlugin {
     }
 }
 
+/// The driven body's size and, once streamed, its descriptor and kind.
+type MoverBodyRow = (
+    &'static crate::entities::CollisionHeight,
+    Option<&'static crate::entities::CollisionBody>,
+    Option<(
+        &'static crate::net::ObjectStore,
+        &'static crate::net::NetEntity,
+    )>,
+);
+
 /// Mirror the driven body's [`crate::entities::CollisionHeight`] onto [`Player`], whose swim depth
-/// lines are fractions of it; continuous, since a worldport re-streams the body and a possession
-/// swaps it.
+/// lines are fractions of it, with the unit facts its `CMovement` reads: whether a player drives
+/// it (`0x5fa550`) and whether it is a ghost player (`0x631648`). Continuous, since a worldport
+/// re-streams the body, a possession swaps it, and fear, charm or death change its fields.
 fn mirror_mover_collision_height(
     mut player: ResMut<Player>,
-    mover: Query<&crate::entities::CollisionHeight, With<Embodied>>,
+    mover: Query<MoverBodyRow, With<Embodied>>,
+    units: Query<(&crate::net::ObjectStore, &crate::net::NetEntity)>,
+    guids: Option<Res<crate::net::GuidIndex>>,
 ) {
-    if let Ok(&h) = mover.single() {
+    if let Ok((&h, body, unit)) = mover.single() {
         if player.collision_height != h {
             player.collision_height = h;
+        }
+        let body = body.copied().unwrap_or_default();
+        if player.collision_body != body {
+            player.collision_body = body;
+        }
+        fn as_subject<'a>(
+            (store, net): (&'a crate::net::ObjectStore, &crate::net::NetEntity),
+        ) -> Option<ControlSubject<'a>> {
+            // `0x468460`'s mask 0x8 takes units and players (`0x5fa5a5`).
+            match net.kind {
+                benilla_protocol::EntityKind::Player => Some((&store.0, true)),
+                benilla_protocol::EntityKind::Unit => Some((&store.0, false)),
+                _ => None,
+            }
+        }
+        let (driven, ghost) = unit.and_then(as_subject).map_or((true, false), |subject| {
+            let driven = self_controlled(subject, |guid| {
+                as_subject(units.get(*guids.as_ref()?.0.get(&guid)?).ok()?)
+            });
+            // `0x631640`-`0x631656`: the type mask's player bit, then `PLAYER_FLAGS` 0x10.
+            (driven, subject.1 && subject.0.player_is_ghost())
+        });
+        if (!player.not_player_driven, player.ghost) != (driven, ghost) {
+            player.not_player_driven = !driven;
+            player.ghost = ghost;
         }
     }
 }

@@ -228,7 +228,7 @@ pub struct DoodadAnimHost {
     pub(crate) anim_id: Option<u16>,
     /// Whether the host was ticking last frame (edge-triggered pause/resume).
     pub active: bool,
-    /// `Time::elapsed_secs` when `active` last went false: the reaper demotes the longest-parked.
+    /// `Time::elapsed_secs` when the host last parked: the reaper demotes the longest-parked.
     pub(crate) parked_at: f32,
 }
 
@@ -508,6 +508,7 @@ fn gate_doodad_anim(
         Option<&mut AnimationPlayer>,
         Option<&mut GlobalSeqDrive>,
         Option<(&CarriedSphere, Ref<GlobalTransform>)>,
+        Has<AnimParked>,
     )>,
     vis: Query<&Visibility>,
     cam: Query<
@@ -558,7 +559,7 @@ fn gate_doodad_anim(
             false,
         )
     };
-    for (entity, mut host, lazy, pose, has_rig, player, drive, carried) in &mut hosts {
+    for (entity, mut host, lazy, pose, has_rig, player, drive, carried, parked) in &mut hosts {
         // A carried host's sphere follows its mover; one that moved has no verdict to reuse.
         let moved = carried.is_some_and(|(local, world)| {
             let center = world.transform_point(local.0);
@@ -587,7 +588,8 @@ fn gate_doodad_anim(
         } else {
             // Meshed: the fade and cull authorities' `Hidden` carries their verdicts, and the
             // frustum term is the one Bevy's culling (`ViewVisibility`) never writes here; the
-            // reference animates only the worklist, which passes the 6-plane test (`0x683700`).
+            // reference animates only the worklist, which passes the terrain-band and map-object
+            // group 6-plane tests (`0x683700` and `0x6838f0`).
             host.meshes
                 .iter()
                 .any(|&e| vis.get(e).is_ok_and(|v| *v != Visibility::Hidden))
@@ -613,7 +615,8 @@ fn gate_doodad_anim(
                 );
             }
         }
-        if drawn == host.active {
+        // A host undrawn since its spawn has no drawn-to-hidden edge, so an unparked one parks here.
+        if drawn == host.active && (drawn || parked) {
             continue;
         }
         host.active = drawn;
@@ -1316,6 +1319,82 @@ mod tests {
         );
     }
 
+    /// A host that is hidden from its first frame has no drawn-to-hidden edge, yet parks at once;
+    /// its first draw resumes it through the ordinary edge.
+    #[test]
+    fn a_host_never_drawn_parks_and_resumes_on_its_first_draw() {
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, AssetPlugin::default()));
+        app.init_resource::<crate::view::ViewDistance>();
+        app.init_resource::<crate::wmo_portal::ExteriorWindows>();
+        app.init_resource::<crate::wmo_portal::CameraInteriorClaim>();
+        app.init_resource::<crate::rig_palette::RigPalettes>();
+        app.init_asset::<SkinnedMeshInverseBindposes>();
+        app.add_systems(Update, gate_doodad_anim);
+
+        let mesh = app.world_mut().spawn(Visibility::Hidden).id();
+        let node = AnimationNodeIndex::new(1);
+        let mut player = AnimationPlayer::default();
+        player.play(node).repeat();
+        let joint = app.world_mut().spawn(Transform::default()).id();
+        let drive = GlobalSeqDrive::new(
+            &anims(Vec::new(), None, true).global_bones,
+            &[Entity::PLACEHOLDER, joint],
+        )
+        .expect("one gseq bone maps");
+        let host = app
+            .world_mut()
+            .spawn((
+                DoodadAnimHost {
+                    meshes: vec![mesh],
+                    fade: crate::particles::EmitterFade::sphere(1.0, Vec3::ZERO),
+                    clip: Some((node, 2.0)),
+                    armed_at: 0.0,
+                    window_hi: f32::INFINITY,
+                    anim_id: Some(0),
+                    active: false,
+                    parked_at: 0.0,
+                },
+                player,
+                drive,
+            ))
+            .id();
+        let playing = |app: &App| {
+            app.world()
+                .entity(host)
+                .get::<AnimationPlayer>()
+                .unwrap()
+                .playing_animations()
+                .count()
+        };
+        let paused = |app: &App| {
+            app.world()
+                .entity(host)
+                .get::<GlobalSeqDrive>()
+                .unwrap()
+                .is_paused()
+        };
+
+        app.update();
+        assert!(app.world().entity(host).contains::<AnimParked>(), "parked");
+        assert_eq!(playing(&app), 0, "and stopped");
+        assert!(paused(&app), "its global sequences too");
+        app.update();
+        assert!(app.world().entity(host).contains::<AnimParked>(), "still");
+
+        *app.world_mut()
+            .entity_mut(mesh)
+            .get_mut::<Visibility>()
+            .unwrap() = Visibility::Inherited;
+        app.update();
+        assert!(
+            !app.world().entity(host).contains::<AnimParked>(),
+            "resumed"
+        );
+        assert_eq!(playing(&app), 1, "re-armed");
+        assert!(!paused(&app), "and its global sequences run");
+    }
+
     /// The control is a map doodad at the same spot with no building, which the sealed room stops.
     #[test]
     fn a_sealed_room_keeps_its_own_meshless_props_animating() {
@@ -1571,7 +1650,7 @@ mod tests {
 
     /// A transport's prop builds its sphere in the transport's frame; the gate judges it where the
     /// prop is this frame, as the tick re-poses the map object's defs before the def cull
-    /// (`0x698f50` → `0x6a2070` → `0x6a81d0`, then `0x683700`), and re-judges it as the ship moves under a
+    /// (`0x698f50` → `0x6a2070` → `0x6a81d0`, then `0x6838f0`), and re-judges it as the ship moves under a
     /// still camera.
     #[test]
     fn a_carried_host_is_culled_where_its_mover_has_it() {
