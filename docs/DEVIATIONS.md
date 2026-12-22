@@ -117,7 +117,7 @@ Each entry is the first sentence of a `Deviation:` comment, linking to where it 
 - A new puff inside the last one's clip is declined instead of replacing it (`0x6208e0`), because one-shot effects carry no reap key; either way two never overlap. ([`src/creature_anim/breath.rs:17`](../crates/benilla-app/src/creature_anim/breath.rs#L17))
 - A mounted draw is refused at the setter, because our rider track never replays the reference's per-play force-stow (`0x5fdf80`); the result is the same. ([`src/creature_anim/driver.rs:808`](../crates/benilla-app/src/creature_anim/driver.rs#L808))
 - The reference writes bone 0's rate blindly; we scope it to the swing's own node, because a moving attacker's gait would otherwise slow too. The id is re-checked, as `Mode::Swing` also holds non-swing one-shots. ([`src/creature_anim/driver.rs:1127`](../crates/benilla-app/src/creature_anim/driver.rs#L1127))
-- A time-based rate, because the reference's per-frame step changes with the frame rate. ([`src/creature_anim/select.rs:140`](../crates/benilla-app/src/creature_anim/select.rs#L140))
+- A time-based rate, because the reference's per-frame step changes with the frame rate. ([`src/creature_anim/select.rs:143`](../crates/benilla-app/src/creature_anim/select.rs#L143))
 - A spell's state kit and body procs are reaped only once no slot holds the spell because the reference's removal of one slot (`0x612320` → `0x5ff290`) stops every effect of that spell on the unit (`0x614150(spell, 1)` at `0x5ff2d2`, and its procs through `0x60d150` and `0x5ff320`), even while another slot holds the same spell, which drops a visual the server says still holds. ([`src/creature_anim/spell_visual.rs:1376`](../crates/benilla-app/src/creature_anim/spell_visual.rs#L1376))
 
 #### cvars

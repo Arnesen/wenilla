@@ -31,6 +31,9 @@ pub(super) const STEALTH_WALK: u16 = 119;
 /// StealthStand (120), from the chain's last resolver `0x5fd830`, so every other one outranks it.
 pub(super) const STEALTH_STAND: u16 = 120;
 
+/// Hover (193), the hover idle `0x5fd830` ends on; `AnimationData` carries no fallback for it.
+pub(super) const HOVER_IDLE: u16 = 193;
+
 /// Mount (91), the rider's seat whatever the unit does: the client arms it outside the selector
 /// (`0x607a00`, `0x5fe2f0`); benilla pins the gait slot, and the locomotion plays on the mount.
 pub(super) const MOUNT: u16 = 91;
@@ -340,13 +343,16 @@ pub(super) fn base_candidates(
 }
 
 /// The idle fallback (`0x5fd830`), the chain's last resolver: the swim idle on `SWIMMING`
-/// (`0x5fd83c`, `[9e8] & 0x200000`), else the prowl idle, else Stand. The hover idle (193,
-/// `0x5fd88d`) is not modelled.
+/// (`0x5fd83c`), else the prowl idle (`0x5fd855`), else Hover 193 on a live Flying spline or
+/// [`move_flags::HOVER`] | [`move_flags::FIXED_Z`] (`0x5fd877`-`0x5fd88d`), else Stand. The path's
+/// end sets the spline's `0x4` (`0x61a820` → `0x7c6c00`, `0x619de0`), so a landed unit stands.
 fn idle_fallback(state: &MovementState) -> &'static [u16] {
     if state.flags & move_flags::SWIMMING != 0 {
         &[41, 0]
     } else if state.stealthed {
         &[STEALTH_STAND, STAND]
+    } else if state.flying || state.flags & (move_flags::HOVER | move_flags::FIXED_Z) != 0 {
+        &[HOVER_IDLE, STAND]
     } else {
         &[STAND]
     }
@@ -378,8 +384,9 @@ fn claimed_candidates(
             &[42, 41, 0]
         });
     }
-    // A flying spline, the taxi (`0x5fd19c`): Fly 135 ahead of backward and speed.
-    if state.flying {
+    // A flying spline, the taxi (`0x5fd19c`): Fly 135 ahead of backward and speed, inside the
+    // resolver's move-bit gate (`0x5fd10c`); a flyer at rest takes the hover idle.
+    if state.flying && f & ANY_MOVE != 0 {
         return Some(&[135, 0]);
     }
     // Backward dominates strafe (`0x5fd1bc`, `[9e8] & 2` → WalkBackwards 13).

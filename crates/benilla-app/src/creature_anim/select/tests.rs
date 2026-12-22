@@ -1059,6 +1059,77 @@ fn swim_fly_and_backpedal_all_outrank_the_prowl() {
     );
 }
 
+/// The hover idle's spline leg (`0x5fd877`-`0x5fd888`): a unit on a live Flying spline with no
+/// move bit idles on Hover 193 where it would stand, behind the swim and prowl idles; with a move
+/// bit the locomotion resolver's Fly 135 (`0x5fd19c`) claims it first.
+#[test]
+fn a_unit_held_in_the_air_idles_on_hover() {
+    let held = MovementState {
+        flying: true,
+        flags: 0,
+        ..Default::default()
+    };
+    assert_eq!(
+        gait_candidates(&held, 2.5, None, None),
+        &[HOVER_IDLE, STAND]
+    );
+    assert_eq!(
+        base_candidates(&held, 2.5, None, None, Some(234)).as_slice(),
+        &[234, STAND],
+        "a set state outranks it",
+    );
+    // A move bit puts the flyer in the locomotion resolver's Fly (`0x5fd10c`, `0x5fd19c`).
+    let flying = MovementState {
+        flags: move_flags::FORWARD,
+        ..held
+    };
+    assert_eq!(gait_candidates(&flying, 2.5, None, None), &[135, 0]);
+    // The swim idle and the prowl idle come first (`0x5fd83c`, `0x5fd855`).
+    let swimming = MovementState {
+        flags: move_flags::SWIMMING,
+        ..held
+    };
+    assert_eq!(gait_candidates(&swimming, 2.5, None, None), &[41, 0]);
+    let prowling = MovementState {
+        stealthed: true,
+        ..held
+    };
+    assert_eq!(
+        gait_candidates(&prowling, 2.5, None, None),
+        &[STEALTH_STAND, STAND]
+    );
+    // The path's end sets the spline's `0x4` and starts the fall (`0x7c6c00`): a falling unit
+    // with no live flying spline is no hover.
+    let fallen = MovementState {
+        flags: move_flags::FALLING,
+        flying: false,
+        ..Default::default()
+    };
+    assert_eq!(gait_candidates(&fallen, 2.5, None, None), &[STAND]);
+}
+
+/// The flag leg of the same gate (`test [mover+0x40], 0x40000800`) needs no spline; the wire's
+/// FLYING, CAN_FLY and LEVITATING bits are not in it.
+#[test]
+fn the_hover_idle_tests_hover_and_the_fixed_z_bit_only() {
+    for flags in [move_flags::HOVER, move_flags::FIXED_Z] {
+        let state = MovementState {
+            flags,
+            ..Default::default()
+        };
+        assert_eq!(
+            gait_candidates(&state, 2.5, None, None),
+            &[HOVER_IDLE, STAND],
+            "{flags:#x}",
+        );
+    }
+    let wire_flying = MovementState {
+        flags: 0x0100_0000 | 0x0080_0000 | move_flags::LEVITATING,
+        ..Default::default()
+    };
+    assert_eq!(gait_candidates(&wire_flying, 2.5, None, None), &[STAND]);
+}
+
 /// The prowl idle is the chain's last resolver (`0x5fd830`): every other idle outranks it, and the
 /// state-emote idle may still fill its slot.
 #[test]
