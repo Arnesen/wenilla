@@ -13,9 +13,12 @@ use wasm_bindgen::prelude::*;
 
 use benilla_app::BuildId;
 
+// Release only: a debug `benilla-app` installs its own allocator, the audio tripwire. The module
+// still compiles there, so `check.yml` (a debug check) sees it.
 #[cfg(target_arch = "wasm32")]
+#[cfg_attr(debug_assertions, allow(dead_code))]
 mod heap;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", not(debug_assertions)))]
 #[global_allocator]
 static HEAP: heap::Heap = heap::Heap::new();
 
