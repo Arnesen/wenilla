@@ -30,7 +30,7 @@ Most changes belong to wenilla's own files. The shared client changes use cfg-ga
 
 ## Limits and behavior to verify in gameplay
 
-- The collider budget bounds a burst, not the duration of a single `Collider::trimesh` call. An individual build over 8 ms emits its triangle count and elapsed time. Movement/backface handling and decals explicitly downcast to triangle meshes, so replacing them with compound chunks is not equivalent. Eliminating every large single-build hitch still requires a worker/preprocessing design or a carefully integrated partitioning change and live collision validation. The original geometry and loading/readiness gates are preserved.
+- The collider budget bounds a burst, not the duration of a single `Collider::trimesh` call. An individual build over 8 ms emits its triangle count and elapsed time. Movement/backface handling and decals explicitly downcast to triangle meshes, so replacing them with compound chunks is not equivalent. Eliminating every large single-build hitch still requires a worker/preprocessing design or a carefully integrated partitioning change and live collision validation. The original geometry and loading/readiness gates are preserved. (December 2026: map objects and terrain are now cut into pieces first, so the largest single build is a few milliseconds; see the last section.)
 - Audio overload favors bounded work. Above 16 pending SFX loads, additional uncached one-shots are skipped and can load on their next event. Prewarming skips speculative work once four slots are occupied. Deferred shots older than 200 ms are discarded, as before; at most 64 shots wait per load. Cache eviction releases cache ownership only, so currently playing sounds retain their shared PCM. The 64 MiB cap does not include active playback, in-flight browser buffers, or music.
 - Setup-state caching has a five-second TTL to observe an external CLI reset. Setup completion updates it immediately. Session/account authorization is still queried per request; disabling an account or revoking sessions is not cached.
 - Session rotation accepts the previous token for 60 seconds to let concurrent requests finish. Only the rotation winner emits a replacement cookie. The migration is applied by the existing startup migration path; no production database was touched during development.
@@ -90,3 +90,48 @@ The cost is latency while the page is janky: a sound starts up to the current le
 ### Still to measure in-world
 
 The world needs a realm login, which this round did not use. Before trusting the numbers above for gameplay: the FPS journal at a fixed city viewpoint and on a zone-crossing route (SIMD and LTO most of all), `window.__wenilla_audio` underruns and lead over a session of travel, and long-task counts on tile crossings.
+
+## December 2026: loading hitches in a city
+
+A third round, after the merge of upstream `8db0c266`. Readers went through every client subsystem, a second set tried to refute what they found, and the survivors were implemented; the offline Stormwind capture was then profiled in the browser. That last step mattered most: **the steady frame is flat (no system above ~5 %), and the time a player feels is in the load.** The policy is as before: logic in new files, a small `cfg` hook in the upstream one.
+
+| Change | Where |
+|---|---|
+| Wasm memory grows 16 MB at a time, not 64 KB | `wenilla/src/heap.rs` |
+| Map-object and terrain colliders built in pieces | `terrain_stream/collider/web_split.rs`, budget in `web_budget.rs` |
+| A tile's liquid colliders welded and queued | `liquid/surface/web_waterline.rs` |
+| Static geometry baked within 2.5 ms a frame, resumable | `static_gx/bake/paced.rs`, `buf.rs` |
+| Neighbouring static runs drawn in one call | `static_gx/render/run_join.rs` |
+| Two texture fetches, not three, in `static_gx.wgsl`; the vertex light search stops early | `lighting/global_light/reach.rs` |
+| Texture-array siblings capped at 32 MB in the browser | `static_gx/pool.rs` |
+| Player skins fetched concurrently, one composite a frame | `entities/skin_composite_web.rs` |
+| WMO groups fetched six ahead | `benilla-assets/src/wmo_read_ahead.rs` |
+| Sorted animation tracks sliced, bone ids tabled | `models/anim_band.rs`, `model/bone_ids.rs` |
+| avian's second mass pass per collider off | `benilla-world/src/collider_mass.rs` |
+| Off-screen rain and snow skipped, ground heights kept while moving | `precip/view_sides.rs`, `precip/pool/ground.rs` |
+| UI mesh rewrites no longer arm the `Mesh3d` change filters; more frames splice; lists and buffers reused | `ui_pass/pool.rs`, `ui_script/extract/splice.rs`, `script/extract/recycle.rs` |
+| The page bridge sends 1 snapshot a second, not 20, while nothing reads them | `webbridge/mod.rs`, `web/bridge.js` |
+| The browser can cache the compiled client; icons warmed in a Worker | `web/boot.js` |
+
+### What was measured
+
+Offline Stormwind capture (`WOW_CAPTURE=stormwind`, stock UI, no server), headless Chrome on an RTX 4090, 1280×720, idle machine, old and new builds alternated, two runs each. The bench builds had their environment switches patched in to read the page's query string; that patch is not in the tree.
+
+| | Before | After |
+|---|---|---|
+| Longest single collider build | 462 / 448 ms (909,573 triangles) | none over 8.1 ms |
+| Worst logged frame hitch once settled | 492 / 479 ms | 278 ms / none |
+| Time inside `malloc` over the load | 1,577 / 1,686 ms | 351 / 336 ms |
+| Main thread blocked in stretches over 100 ms, after the first 3 s | 5.7 / 5.1 s | 4.1 / 3.7 s |
+| Steady frame, mean CPU | 3.04 / 3.07 ms | 2.95 / 3.25 ms (no change) |
+| Wasm memory, scene loaded | 558 MB | 591 MB |
+
+- **`memory.grow` is not cheap.** Rust's allocator asks for 64 KB at a time, and in Chrome each call costs more the larger the memory is: 512 steps of 64 KB took 36 ms at 62 MB, 214 ms at 500 MB and 414 ms at 1 GB; the same 32 MB in one step took under 1 ms. No code reading found this; a profile of the load did.
+- **Memory depends on timing.** With other builds running on the machine the same scene ended anywhere from 510 to 960 MB, so compare on an idle one. Unpaced baking (all else equal) ended at 1,007 MB, unsplit colliders at 703 MB.
+- Everything else in the table above is **unmeasured**: weather, crowds of players, nameplates, the bridge's idle rate, the code cache, and anything over a slow connection.
+
+### Known leftovers
+
+- About 2.3 s in one block at boot, mostly synchronous catalog reads, and shader compilation when the world first draws (~200 ms).
+- A huge region still publishes its mesh in one frame (54 MB for Stormwind); only several meshes per region would fix that.
+- Two steady costs of about 0.1 ms a frame each: `HostedVm` validating its whole parameter list for every system that holds it, and Bevy asking wgpu for the device's limits and features every frame, which the web backend answers by reading them all from JavaScript.

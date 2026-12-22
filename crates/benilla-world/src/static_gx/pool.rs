@@ -88,7 +88,12 @@ const POOL_BASE_CAPACITY: u32 = 8;
 
 /// The most one sibling array may take, in bytes, at least one layer: a key's siblings grow 8, 32,
 /// 128, 512, 2048 layers, and a 2048-layer sibling of 1024x1024 art is gigabytes.
+#[cfg(not(target_arch = "wasm32"))]
 const POOL_CAP_BYTES: u64 = 256 * 1024 * 1024;
+/// A browser's GPU budget is tight, and an array is allocated whole: a key that outgrew 128 layers
+/// of 512x512 art took another 512.
+#[cfg(target_arch = "wasm32")]
+const POOL_CAP_BYTES: u64 = 32 * 1024 * 1024;
 
 /// One layer's bytes: BC at block rate else 4 B/texel, ×4/3 with mips.
 fn layer_bytes(key: (Extent3d, TextureFormat, u32)) -> u64 {

@@ -11,9 +11,19 @@ use super::pool::{Drop, Patter};
 use super::*;
 
 /// Falling-drop streaks: one fixed-size triangle per drop, tilted at the apex only.
-pub(super) fn push_streaks(out: &mut Vec<EffectVertex>, drops: &[Drop], tilt: Quat, cam: Vec3) {
+pub(super) fn push_streaks(
+    out: &mut Vec<EffectVertex>,
+    drops: &[Drop],
+    tilt: Quat,
+    cam: Vec3,
+    sides: &ViewSides,
+) {
     let white = [1.0, 1.0, 1.0, 1.0];
     for d in drops.iter().take(POOL) {
+        // The tail and a little slack reach every vertex, whatever the tilt.
+        if !sides.sees(d.pos, STREAK_TAIL + 0.1) {
+            continue;
+        }
         let anti_vel = -d.vel.normalize_or(Vec3::NEG_Y);
         let to_cam = (cam - d.pos).normalize_or(Vec3::X);
         let right = to_cam.cross(anti_vel).normalize_or(Vec3::X) * STREAK_HALF_W;
@@ -38,10 +48,14 @@ pub(super) fn push_patters(
     patters: &[Patter],
     cam_right: Vec3,
     cam_up: Vec3,
+    sides: &ViewSides,
 ) {
     let right = cam_right * PATTER_RIGHT;
     let up = cam_up * PATTER_UP;
     for p in patters.iter().take(GROUND_CAP) {
+        if !sides.sees(p.pos, PATTER_UP + 0.05) {
+            continue;
+        }
         let t = (p.age / PATTER_LIFE).clamp(0.0, 1.0);
         let frame = ((t * 4.0) as u32).min(3) as f32;
         let (u0, v0) = (frame * 0.25, f32::from(p.variant) * 0.25);
@@ -72,6 +86,7 @@ pub(super) struct FlakeView {
     /// `tan(fovY/2) / SNOW_PX_REF_HEIGHT`, world units per era pixel per unit of view depth: a
     /// `px` sprite at depth `z` wants half-extent `px·z·this`. Never the live viewport height.
     pub(super) world_per_px: f32,
+    pub(super) sides: ViewSides,
 }
 
 /// Snow flakes: the point-sprite leg `0x678610` as screen-aligned quads, since wgpu has no point
@@ -91,6 +106,13 @@ pub(super) fn push_flakes(
         let z = to_flake.dot(view.forward);
         if z <= 0.0 {
             return; // behind the eye, where the pixel-to-world map is undefined
+        }
+        // Tested at the largest size, before the radial distance; 1.5 covers the corners' √2.
+        if !view
+            .sides
+            .sees_offset(to_flake, SNOW_PX_AT_EYE * 1.5 * z * view.world_per_px)
+        {
+            return;
         }
         // The size law off the radial distance, then pixels to world at this view depth.
         let px = (SNOW_PX_AT_EYE * (1.0 - SNOW_PX_FALLOFF * to_flake.length()).clamp(0.0, 1.0))
@@ -134,6 +156,7 @@ mod tests {
             right: Vec3::X,
             up: Vec3::Y,
             world_per_px: (FOVY * 0.5).tan() / SNOW_PX_REF_HEIGHT,
+            sides: ViewSides::OPEN,
         }
     }
 

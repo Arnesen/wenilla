@@ -25,12 +25,24 @@ mod imp {
     use bevy::winit::{EventLoopProxyWrapper, WinitUserEvent};
     use super::super::act::{parse_guid, ActOp};
     use js_sys::{Array, Function, Object, Reflect};
+    use std::cell::RefCell;
+    use std::collections::HashMap;
     use wasm_bindgen::closure::Closure;
     use wasm_bindgen::{JsCast, JsValue};
 
     pub(crate) type Wake = Closure<dyn FnMut()>;
 
     const HOOK: &str = "__wenilla_bridge";
+
+    /// Property names kept as JS strings. A snapshot sets the same few dozen names on every row;
+    /// the cap is for `lua` results, whose tables can carry any name.
+    const MAX_KEYS: usize = 256;
+
+    thread_local! {
+        /// The `events` array the filter was last parsed from, and its length then.
+        static EVENTS_SEEN: RefCell<Option<(JsValue, u32)>> = const { RefCell::new(None) };
+        static KEYS: RefCell<HashMap<String, JsValue>> = RefCell::new(HashMap::new());
+    }
 
     fn hook() -> Option<Object> {
         let window = web_sys::window()?;
@@ -63,7 +75,19 @@ mod imp {
         cfg.max_units = get(&h, "maxUnits")
             .as_f64()
             .map_or(defaults.max_units, |v| v.max(0.0) as usize);
+        // A page that does not know the property gets every frame, as before it existed.
+        let demand = get(&h, "demand");
+        cfg.demand = demand.is_undefined() || demand.is_truthy();
         let events = get(&h, "events");
+        // Parsed again only when the page put another array there or changed its length: bridge.js
+        // assigns a new one for each subscription, and a page may push onto its own.
+        let array = events
+            .dyn_ref::<Array>()
+            .map(|a| (events.clone(), a.length()));
+        if array.is_some() && EVENTS_SEEN.with(|seen| *seen.borrow() == array) {
+            return;
+        }
+        EVENTS_SEEN.with(|seen| *seen.borrow_mut() = array);
         cfg.events = if events.as_string().as_deref() == Some("*") {
             super::super::EventFilter::All
         } else if let Ok(arr) = events.dyn_into::<Array>() {
@@ -208,11 +232,27 @@ mod imp {
             PlainValue::Map(entries) => {
                 let obj = Object::new();
                 for (k, item) in entries {
-                    let _ = Reflect::set(&obj, &k.as_str().into(), &to_js(item));
+                    set(&obj, k, &to_js(item));
                 }
                 obj.into()
             }
         }
+    }
+
+    /// `obj[key] = value`, the key's JS string reused between calls.
+    fn set(obj: &Object, key: &str, value: &JsValue) {
+        KEYS.with(|keys| {
+            let mut keys = keys.borrow_mut();
+            if let Some(js) = keys.get(key) {
+                let _ = Reflect::set(obj, js, value);
+                return;
+            }
+            let js = JsValue::from_str(key);
+            let _ = Reflect::set(obj, &js, value);
+            if keys.len() < MAX_KEYS {
+                keys.insert(key.to_string(), js);
+            }
+        });
     }
 }
 

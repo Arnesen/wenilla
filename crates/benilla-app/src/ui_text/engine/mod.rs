@@ -23,6 +23,11 @@ mod mono;
 mod sfnt;
 mod smooth;
 
+// The glyph caches' map, looked up several times a character: SipHash is most of that lookup.
+#[cfg(not(target_os = "macos"))]
+use bevy::platform::collections::HashMap as GlyphMap;
+#[cfg(target_os = "macos")]
+use std::collections::HashMap as GlyphMap;
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, MutexGuard};
 
@@ -141,9 +146,9 @@ pub(crate) struct TextEngine {
     /// change invalidates no cell, only the measures taken under the old value.
     dpi: f32,
     /// `(face, ppem, char)` to pen metrics; never touches the GPU, so the VM's measurer fills it.
-    chars: HashMap<(usize, u16, char), CharCell>,
+    chars: GlyphMap<(usize, u16, char), CharCell>,
     /// `(face, glyph, ppem, bake)` to cell; `None` for no ink or no room, so a miss is paid once.
-    cells: HashMap<GlyphKey, Option<GlyphInfo>>,
+    cells: GlyphMap<GlyphKey, Option<GlyphInfo>>,
     sheet: Sheet,
     /// Bumped on a [reset][Sheet::reset], the only event that moves a UV, so it is what a
     /// cross-frame holder of glyph UVs ([`crate::nameplates`]) watches.
@@ -225,8 +230,8 @@ impl TextEngine {
             loose_generation: 0,
             default_face,
             dpi,
-            chars: HashMap::new(),
-            cells: HashMap::new(),
+            chars: GlyphMap::new(),
+            cells: GlyphMap::new(),
             sheet: Sheet::new(images),
             generation: 0,
             reset_pending: false,
@@ -381,6 +386,10 @@ impl TextEngine {
     fn ensure_char(&mut self, face: usize, ppem: u16, bake: Option<Bake>, ch: char) {
         if let Some(known) = self.chars.get(&(face, ppem, ch)) {
             let Some(bake) = bake else { return };
+            #[cfg(not(target_os = "macos"))]
+            if self.holds_cells(face, ppem, bake, known) {
+                return;
+            }
             // The pen metrics are cached; the cells for this bake may not be.
             let glyphs = known.glyphs.clone();
             let Some(id) = self.faces.get(face).map(|f| f.id) else {
@@ -509,6 +518,18 @@ impl TextEngine {
             }
         }
         self.chars.insert((face, ppem, ch), CharCell { glyphs });
+    }
+
+    /// Whether every glyph of `known` has its cell for `bake`, as nearly every drawn character's
+    /// do: asked under the borrow, where making one missing needs the glyphs copied out.
+    #[cfg(not(target_os = "macos"))]
+    fn holds_cells(&self, face: usize, ppem: u16, bake: Bake, known: &CharCell) -> bool {
+        self.faces.get(face).is_some_and(|f| {
+            known
+                .glyphs
+                .iter()
+                .all(|g| self.cells.contains_key(&(f.id, g.glyph_id, ppem, bake)))
+        })
     }
 
     /// The step from glyph `left` to the glyph after it in device px, `ComputeStep` (`0x5ca2d0`):
@@ -788,8 +809,8 @@ pub(super) fn test_engine(dpi: f32) -> Option<TextEngine> {
         loose_generation: 0,
         default_face,
         dpi,
-        chars: HashMap::new(),
-        cells: HashMap::new(),
+        chars: GlyphMap::new(),
+        cells: GlyphMap::new(),
         sheet: Sheet::new(&Assets::<Image>::default()),
         generation: 0,
         reset_pending: false,

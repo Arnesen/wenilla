@@ -418,10 +418,18 @@ impl AssetLoader for WmoModelLoader {
             (0..root.group_count()).map(|_| None).collect();
         let mut group_footprints: Vec<Option<FootprintTris>> =
             (0..root.group_count()).map(|_| None).collect();
+        #[cfg(target_arch = "wasm32")]
+        let mut group_files = crate::wmo_read_ahead::GroupFiles::new(&stem, root.group_count());
         for gi in 0..root.group_count() {
+            #[cfg(not(target_arch = "wasm32"))]
             let group_url = format!("mpq://{stem}_{gi:03}.wmo");
+            #[cfg(not(target_arch = "wasm32"))]
             let Ok(gbytes) = ctx.read_asset_bytes(group_url).await else {
                 continue; // a missing or unreadable group is skipped
+            };
+            #[cfg(target_arch = "wasm32")]
+            let Some(gbytes) = group_files.next_group().await else {
+                continue;
             };
             if let (Some(h), Some(nav)) =
                 (wmo_group_header(&gbytes), group_nav.get_mut(gi as usize))

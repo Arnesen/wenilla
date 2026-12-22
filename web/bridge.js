@@ -8,13 +8,17 @@
 // (`wenilla.auto`) is `automate.js`, loaded from here. `web/README.md` § "JavaScript bridge" documents the
 // snapshot and event schema; this file is the API.
 //
+// A snapshot costs the game about a millisecond in a crowd, so they come at `hz` only while
+// something here uses them (`demanded()` below) and about once a second otherwise.
+//
 // Dynamic, unawaited, never load-bearing — the same posture as platform.js: a page that never
 // imports it runs the game exactly as before, at the cost of one `Reflect.get` per frame.
 
+const DEFAULT_HZ = 20;
 const hook = (window.__wenilla_bridge ??= {});
 Object.assign(hook, {
   version: 1,
-  hz: hook.hz ?? 20,            // onFrame calls per second (0 = every frame)
+  hz: hook.hz ?? DEFAULT_HZ,    // onFrame calls per second (0 = every frame)
   radius: hook.radius ?? 60,    // yards; units[] is everything within it
   maxUnits: hook.maxUnits ?? 64,
   events: hook.events ?? [],    // Lua event names to relay, or '*'
@@ -34,6 +38,28 @@ const emit = (name, payload) => {
   }
 };
 
+/** 'frame' listeners that take what comes and ask for no rate: `on('frame', cb, {passive: true})`. */
+const passive = new Set();
+/** The last snapshot, which `wenilla.state` reads, and when it came. */
+let lastState = null;
+let lastStateAt = -Infinity;
+const keep = (snapshot) => {
+  lastState = snapshot;
+  lastStateAt = performance.now();
+};
+/** How long a read of `wenilla.state` or a command keeps snapshots at the full rate. */
+const DEMAND_MS = 5000;
+let lastUse = -Infinity;
+/**
+ * Does anything on the page want snapshots at the full rate? A listener that is not passive, a
+ * recent read or command, a rate someone chose, or a page script that took `onFrame` over.
+ */
+const demanded = () =>
+  (listeners.get('frame')?.size ?? 0) > passive.size ||
+  performance.now() - lastUse < DEMAND_MS ||
+  hook.hz !== DEFAULT_HZ ||
+  hook.onFrame !== onFrame;
+
 const pendingLua = new Map();
 let luaSeq = 0;
 const pendingAct = new Map();
@@ -51,7 +77,11 @@ const act = (op, fields = {}, timeoutMs = 5000) => {
     push({ op, id, ...fields });
   });
 };
-const push = (cmd) => hook.queue.push(cmd);
+const push = (cmd) => {
+  // A command counts as use: what follows it (`waitFor`) must not judge by an idle snapshot.
+  lastUse = performance.now();
+  hook.queue.push(cmd);
+};
 
 // Bridge-level event names; anything else passed to `on()` is taken as a Lua event name and
 // subscribed to on the page's behalf.
@@ -60,10 +90,13 @@ const BRIDGE_EVENTS = new Set([
   'error',
 ]);
 
-hook.onFrame = (snapshot) => {
-  wenilla.state = snapshot;
+const onFrame = (snapshot) => {
+  keep(snapshot);
   emit('frame', snapshot);
 };
+hook.onFrame = onFrame;
+// The wasm reads this every frame. A hook without it gets every snapshot.
+Object.defineProperty(hook, 'demand', { get: demanded, configurable: true, enumerable: true });
 hook.onEvent = (name, payload) => {
   if (name === 'ready') {
     wenilla.ready = true;
@@ -94,21 +127,36 @@ hook.onEvent = (name, payload) => {
 };
 
 export const wenilla = {
-  /** The last `onFrame` snapshot (see README for the schema), or null before the first. */
-  state: null,
+  /**
+   * The last `onFrame` snapshot (see README for the schema), or null before the first. Refreshed
+   * at `hz` while it is being read; the first read after a pause may be up to a second old.
+   */
+  get state() {
+    lastUse = performance.now();
+    return lastState;
+  },
+  set state(snapshot) {
+    keep(snapshot); // for a page script that replaces `onFrame`
+  },
   /** `[{name, category}]` — every command `hold`/`fire` accepts, from `ready` and `commands`. */
   commands: [],
   ready: false,
 
-  /** Listen for a bridge event ('frame', 'chat', 'state', …) or any Lua UI event name. */
-  on(name, cb) {
+  /**
+   * Listen for a bridge event ('frame', 'chat', 'state', …) or any Lua UI event name. A
+   * `{passive: true}` 'frame' listener does not raise the snapshot rate: it is called for
+   * whatever frames come, about one a second when nothing else wants them.
+   */
+  on(name, cb, options) {
     if (!listeners.has(name)) listeners.set(name, new Set());
     listeners.get(name).add(cb);
+    if (name === 'frame') options?.passive ? passive.add(cb) : passive.delete(cb);
     if (!BRIDGE_EVENTS.has(name)) this.subscribe(name);
     return () => this.off(name, cb);
   },
   off(name, cb) {
     listeners.get(name)?.delete(cb);
+    if (name === 'frame') passive.delete(cb);
   },
   /** Ask the wasm to relay these Lua events (`'*'` for all — debugging only, it is a firehose). */
   subscribe(...names) {
@@ -216,7 +264,10 @@ export const wenilla = {
           return false;
         }
       };
-      if (check(this.state)) return resolve(true);
+      // An idle snapshot may be a second old and settles nothing: the listener below brings a
+      // fresh one on the next frame.
+      const fresh = performance.now() - lastStateAt < 100;
+      if (fresh && check(lastState)) return resolve(true);
       const off = this.on('frame', (s) => {
         if (!check(s)) return;
         clearTimeout(timer);

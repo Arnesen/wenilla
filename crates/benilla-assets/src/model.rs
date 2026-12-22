@@ -16,6 +16,8 @@ use bevy::prelude::*;
 use crate::coords::wow_to_bevy;
 
 mod anims;
+#[cfg(not(target_os = "macos"))]
+mod bone_ids;
 mod pose;
 pub use anims::{AnimClip, ClipEvent, ModelAnimations};
 pub use pose::{PoseBone, PoseClip, PoseNode, PoseSource, PoseTrack};
@@ -408,7 +410,14 @@ pub(crate) fn build_markers(
 
 /// A bone's stable [`AnimationTargetId`], shared by the clips' curves and the joint entities.
 pub fn bone_target_id(bone: u16) -> AnimationTargetId {
-    AnimationTargetId::from_name(&Name::new(format!("benilla_bone_{bone}")))
+    #[cfg(not(target_os = "macos"))]
+    {
+        bone_ids::tabled(bone)
+    }
+    #[cfg(target_os = "macos")]
+    {
+        AnimationTargetId::from_name(&Name::new(format!("benilla_bone_{bone}")))
+    }
 }
 
 /// The WoW-to-Bevy basis change as a quaternion `r`; a rotation key converts as `r·q·r⁻¹`.

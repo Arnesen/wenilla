@@ -34,6 +34,9 @@ use std::ops::Range;
 use bevy::core_pipeline::core_3d::graph::{Core3d, Node3d};
 use bevy::core_pipeline::core_3d::CORE_3D_DEPTH_FORMAT;
 
+#[cfg(not(target_os = "macos"))]
+mod run_join;
+
 /// One baked item's draw facts, in bake order: the vertex word's low bits index its record.
 #[derive(Clone)]
 pub(crate) struct GxItemDraw {
@@ -778,7 +781,11 @@ impl ViewNode for StaticGxNode {
             };
             pass.set_vertex_buffer(0, vslice.buffer.slice(..));
             pass.set_index_buffer(islice.buffer.slice(..), index_format);
-            for run in &gpu.runs {
+            #[cfg(target_os = "macos")]
+            let runs = &gpu.runs;
+            #[cfg(not(target_os = "macos"))]
+            let runs = run_join::joined(&gpu.runs, *sel);
+            for run in runs {
                 // A region's run draws only if its selection key is admitted; a cell run always.
                 if let (Some(sel), Some(group)) = (sel, run.group) {
                     if !sel.drawn.get(usize::from(group)).copied().unwrap_or(false) {

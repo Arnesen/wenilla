@@ -13,6 +13,12 @@ use wasm_bindgen::prelude::*;
 
 use benilla_app::BuildId;
 
+#[cfg(target_arch = "wasm32")]
+mod heap;
+#[cfg(target_arch = "wasm32")]
+#[global_allocator]
+static HEAP: heap::Heap = heap::Heap::new();
+
 /// Set the panic hook (so a Rust panic reaches `console.error` with a real message instead of
 /// the browser's bare "unreachable executed"), then hand off to [`benilla_app::run`] exactly like
 /// the native `benilla` shim does — same `BuildId`, same entry point, so behaviour that differs

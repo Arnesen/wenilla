@@ -16,11 +16,11 @@ static TEXT_PROBE: std::sync::LazyLock<bool> =
     std::sync::LazyLock::new(|| std::env::var("WOW_TEXT_PROBE").as_deref() == Ok("1"));
 
 /// The `QuadContent::Text` payload minus the text: the region's resolved style.
-pub(super) struct TextStyle {
+pub(super) struct TextStyle<'a> {
     pub color: Option<[f32; 4]>,
     pub justify_h: JustifyH,
     pub justify_v: JustifyV,
-    pub font: Option<String>,
+    pub font: Option<&'a str>,
     pub font_height: Option<f32>,
     pub text_height: Option<f32>,
     pub shadow: Option<TextShadow>,
@@ -68,7 +68,7 @@ pub(super) struct TextHost<'a> {
 pub(super) fn emit(
     atlas: &mut UiFontAtlas,
     text: &str,
-    style: TextStyle,
+    style: TextStyle<'_>,
     host: TextHost<'_>,
     out: &mut Vec<UiQuad>,
     link_spans: &mut Vec<(FrameHandle, benilla_ui::layout::Rect, String, String)>,
@@ -81,7 +81,7 @@ pub(super) fn emit(
         TextSeat::UiGrid
     };
     let spec = crate::ui_text::FontSpec {
-        path: style.font.as_deref(),
+        path: style.font,
         // One-to-one text caps at 32 frame units, then scales; a `SetTextHeight` size is uncapped.
         height: crate::ui_text::drawn_px(
             style.font_height,

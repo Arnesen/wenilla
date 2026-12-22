@@ -78,6 +78,7 @@ fn wow_normalize(v: vec3<f32>) -> vec3<f32> {
 
 fn point_light_sum(P: vec3<f32>, N: vec3<f32>, anchor: vec3<f32>) -> vec4<f32> {
     let count = u32(wow_light.point_count.x);
+    let cam_dist = distance(anchor, wow_light.point_count.yzw);
     var sel = array<u32, 3>(0u, 0u, 0u);
     var sd = array<f32, 3>(1e30, 1e30, 1e30);
     for (var i = 0u; i < count; i = i + 1u) {
@@ -85,6 +86,10 @@ fn point_light_sum(P: vec3<f32>, N: vec3<f32>, anchor: vec3<f32>) -> vec4<f32> {
         let dv = pos_range.xyz - anchor;
         let d2 = dot(dv, dv);
         if (d2 > pos_range.w * pos_range.w) {
+            // Sorted by this row's `.w` (global_light/reach.rs): no later light reaches either.
+            if (wow_light.points[2u * i + 1u].w > cam_dist) {
+                break;
+            }
             continue;
         }
         if (d2 < sd[0]) {
@@ -299,14 +304,12 @@ fn fragment(in: GxVsOut) -> @location(0) vec4<f32> {
         uv_mixed.y = clamp(uv_mixed.y, inset.y, 1.0 - inset.y);
     }
     // The render-scale LOD bias: bevy's material path applies it for free, this lane by hand.
-    let c_repeat = textureSampleBias(tex_array, samp_repeat, in.uv, layer, view.mip_bias);
+    // With both axes wrapping `uv_mixed` is `in.uv`, so one repeat fetch serves that case too.
     let c_clamp = textureSampleBias(tex_array, samp_clamp, in.uv, layer, view.mip_bias);
     let c_mixed = textureSampleBias(tex_array, samp_repeat, uv_mixed, layer, view.mip_bias);
     var base = vec4<f32>(1.0);
     if (textured) {
-        if (wrap_x && wrap_y) {
-            base = c_repeat;
-        } else if (!wrap_x && !wrap_y) {
+        if (!wrap_x && !wrap_y) {
             base = c_clamp;
         } else {
             base = c_mixed;

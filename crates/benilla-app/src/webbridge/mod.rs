@@ -11,7 +11,8 @@
 //! through plain properties the page defined:
 //!
 //! - **out:** `onFrame(snapshot)` at most `hz` times a second (a plain object, positions in WoW
-//!   coordinates, guids as hex strings), and `onEvent(name, payload)` for every event as it
+//!   coordinates, guids as hex strings; once a second while the page's `demand` says nobody is
+//!   looking), and `onEvent(name, payload)` for every event as it
 //!   happens — the whole FrameXML event stream through the VM's tap, plus the bridge's own
 //!   (`ready`, `state`, `map`, `zone`, `chat` with the sender's guid, `lua` results, `input`,
 //!   `error`).
@@ -108,7 +109,7 @@ impl EventFilter {
     }
 }
 
-/// The page's knobs, re-read from the hook object every frame (six property reads) so a page
+/// The page's knobs, re-read from the hook object every frame (a few property reads) so a page
 /// can turn them live.
 #[derive(Resource, Clone, Debug, PartialEq)]
 pub(crate) struct BridgeConfig {
@@ -119,7 +120,14 @@ pub(crate) struct BridgeConfig {
     /// …and at most this many of them, nearest first.
     pub(crate) max_units: usize,
     pub(crate) events: EventFilter,
+    /// Someone on the page uses the frames (the hook's `demand`). False thins them to
+    /// [`IDLE_HZ`]; a hook without the property always counts as wanting them.
+    pub(crate) demand: bool,
 }
+
+/// `onFrame` calls per second while nobody on the page wants them: enough to keep
+/// `wenilla.state` filled and the automation library's NPC memory fed.
+const IDLE_HZ: f32 = 1.0;
 
 impl Default for BridgeConfig {
     fn default() -> Self {
@@ -128,6 +136,7 @@ impl Default for BridgeConfig {
             radius: 60.0,
             max_units: 64,
             events: EventFilter::None,
+            demand: true,
         }
     }
 }
@@ -260,8 +269,8 @@ impl BridgeOutbox {
 pub(crate) struct BridgeMemo {
     /// The hook object was there last frame.
     hook: bool,
-    /// The seconds (`Time::elapsed`) the next `onFrame` is due.
-    next_publish: f64,
+    /// When the next `onFrame` is due.
+    slot: FrameSlot,
     seq: u64,
     /// The last `state` event sent: `(state name, connected)`.
     state: Option<(&'static str, bool)>,
@@ -275,6 +284,39 @@ pub(crate) struct BridgeMemo {
     commands_seen: VmMemo<Option<u64>>,
     /// The commands `hold`/`fire` accept, from the last VM seen (empty before the first).
     commands: Vec<(String, String)>,
+}
+
+/// The `onFrame` throttle.
+#[derive(Default)]
+struct FrameSlot {
+    /// The seconds (`Time::elapsed`) the next frame is due.
+    next: f64,
+    /// [`BridgeConfig::demand`] at the last check.
+    demand: bool,
+}
+
+impl FrameSlot {
+    /// Whether a frame goes out now; books the next one. The first check with demand after one
+    /// without is due at once, so whoever asked reads a fresh snapshot and not the idle one.
+    fn due(&mut self, now: f64, hz: f32, demand: bool) -> bool {
+        let risen = demand && !self.demand;
+        self.demand = demand;
+        let every_frame = hz <= 0.0 || hz.is_nan();
+        if every_frame && demand {
+            // Books nothing: a slot booked here would silence the page when it sets a real rate.
+            return true;
+        }
+        if !risen && now < self.next {
+            return false;
+        }
+        let hz = match (demand, every_frame) {
+            (true, _) => hz,
+            (false, true) => IDLE_HZ,
+            (false, false) => hz.min(IDLE_HZ),
+        };
+        self.next = now + 1.0 / f64::from(hz.clamp(0.1, 120.0));
+        true
+    }
 }
 
 /// The bridge, wired. Absent entirely when the session opted out (`bridge: "0"`).
@@ -627,15 +669,8 @@ fn publish_frame(
     }
 
     // ── the frame, throttled ──
-    let now = readout.now();
-    if cfg.hz > 0.0 {
-        if now < memo.next_publish {
-            return;
-        }
-        // Only the throttled path schedules. Doing it unconditionally meant `hz: 0` ("every
-        // frame") clamped to 0.1 and booked the next slot TEN SECONDS out — invisible while
-        // `hz` stayed 0, then a ten-second silence the moment the page set a real rate.
-        memo.next_publish = now + 1.0 / f64::from(cfg.hz.clamp(0.1, 120.0));
+    if !memo.slot.due(readout.now(), cfg.hz, cfg.demand) {
+        return;
     }
     memo.seq += 1;
     let frame = readout.build(&cfg, memo.seq, zone.as_deref());
@@ -698,6 +733,44 @@ mod tests {
         // Releasing what was never held is nothing to release.
         input.apply(hold("JUMP", false));
         assert_eq!(input.released.len(), 1);
+    }
+
+    /// How many frames go out over `secs` at 60 updates a second.
+    fn published(slot: &mut FrameSlot, from: f64, secs: f64, hz: f32, demand: bool) -> usize {
+        (0..(secs * 60.0) as usize)
+            .filter(|i| slot.due(from + *i as f64 / 60.0, hz, demand))
+            .count()
+    }
+
+    #[test]
+    fn frames_thin_out_without_demand_and_return_at_once_with_it() {
+        let mut slot = FrameSlot::default();
+        let full = published(&mut slot, 0.0, 10.0, 20.0, true);
+        assert!((150..=200).contains(&full), "{full} frames at 20 Hz");
+        let idle = published(&mut slot, 10.0, 10.0, 20.0, false);
+        assert!((9..=11).contains(&idle), "{idle} idle frames in 10 s");
+        // The slot is booked up to a second out; demand does not wait for it.
+        let t = slot.next;
+        assert!(slot.due(t, 20.0, false));
+        assert!(!slot.due(t + 0.01, 20.0, false));
+        assert!(slot.due(t + 0.02, 20.0, true));
+        assert!(
+            !slot.due(t + 0.03, 20.0, true),
+            "then the page's own rate holds"
+        );
+        assert!(slot.due(t + 0.08, 20.0, true));
+    }
+
+    #[test]
+    fn every_frame_mode_books_nothing_and_idles_like_the_rest() {
+        let mut slot = FrameSlot::default();
+        assert_eq!(published(&mut slot, 0.0, 1.0, 0.0, true), 60);
+        assert!(slot.due(1.0, 20.0, true), "a real rate starts at once");
+        let idle = published(&mut slot, 1.1, 10.0, 0.0, false);
+        assert!((9..=11).contains(&idle), "{idle} idle frames in 10 s");
+        // A page that asked for less than the idle rate keeps its own.
+        let mut slot = FrameSlot::default();
+        assert_eq!(published(&mut slot, 0.0, 10.0, 0.2, false), 2);
     }
 
     #[test]

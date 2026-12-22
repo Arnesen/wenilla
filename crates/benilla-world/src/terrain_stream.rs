@@ -38,7 +38,7 @@ mod weld;
 pub(crate) mod window;
 
 use collider::{
-    attach_inner_colliders, finish_colliders, impassable_wall_data, terrain_collider_data,
+    attach_inner_colliders, finish_colliders, impassable_wall_data, terrain_collider_pieces,
     PendingColliders,
 };
 use furnish::furnish_tile_cells;
@@ -160,6 +160,9 @@ struct TileState {
     liquid: Vec<Entity>,
     /// The impassable-chunk wall collider, a body of its own since its audience differs.
     wall: Option<Entity>,
+    /// wenilla: the terrain collider's pieces past the first, which rides the root; none on
+    /// native, whose terrain is one mesh (`collider::web_split`).
+    ground: Vec<Entity>,
     /// The per-chunk `ClutterChunk`s, whose meshes are children and despawn with them.
     clutter: Vec<Entity>,
     /// The welded doodad hull colliders of the placements that registered here first.
@@ -207,6 +210,7 @@ impl TileState {
             placements: Vec::new(),
             liquid: Vec::new(),
             wall: None,
+            ground: Vec::new(),
             clutter: Vec::new(),
             welds: Vec::new(),
             merged: Vec::new(),
@@ -1030,7 +1034,7 @@ fn spawn_streamed_tiles(
             },
         });
         // One static trimesh per tile from the drawn chunks, built off-thread, riding the root.
-        let collider_data = terrain_collider_data(&adt.chunks);
+        let mut collider_data = terrain_collider_pieces(&adt.chunks).into_iter();
         // The impassable-chunk fences are a second collider, on the walk layer only: the reference
         // emits them into the movement box gather alone, never its segment and ray path.
         let wall_data = impassable_wall_data(&adt.chunks);
@@ -1039,7 +1043,7 @@ fn spawn_streamed_tiles(
         // `furnish_tile_cells` spawns them a few per frame; the root keeps the visibility chain.
         let mut tile_ent = commands.spawn((Transform::IDENTITY, Visibility::default()));
         tile_ent.vis_chain_only();
-        if let Some((verts, tris)) = collider_data {
+        if let Some((verts, tris)) = collider_data.next() {
             // Terrain takes the selection ring and clamps the pick (the reference's world trace).
             tile_ent.insert((
                 PendingCollider::new(build_collider_task(verts, tris), None, true),
@@ -1048,6 +1052,18 @@ fn spawn_streamed_tiles(
             ));
         }
         tile.entity = Some(tile_ent.id());
+        // wenilla: a page's further terrain pieces, each as the root's.
+        tile.ground = collider_data
+            .map(|(verts, tris)| {
+                commands
+                    .spawn((
+                        PendingCollider::new(build_collider_task(verts, tris), None, true),
+                        GroundDecalSurface,
+                        PickOccluder,
+                    ))
+                    .id()
+            })
+            .collect();
         tile.wall = wall_data.map(|(verts, tris)| {
             commands
                 .spawn(PendingCollider::new(
@@ -1411,6 +1427,7 @@ fn despawn_tile_owned(commands: &mut Commands, t: &TileState) {
     for &e in t
         .liquid
         .iter()
+        .chain(&t.ground)
         .chain(&t.clutter)
         .chain(&t.welds)
         .chain(&t.merged)

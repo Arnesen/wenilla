@@ -24,6 +24,11 @@ mod pick;
 mod pool;
 mod render;
 
+#[cfg(target_os = "macos")]
+use bake::flush_static_gx;
+#[cfg(not(target_os = "macos"))]
+use bake::paced::flush_static_gx;
+
 /// The doodad spatial cell, a quarter ADT tile (133⅓ yd), as `terrain_stream::merge::CELL`.
 const CELL: f32 = 533.333_3 / 4.0;
 
@@ -251,6 +256,10 @@ struct GxCell {
     pick_bounds: Option<(Vec3, Vec3)>,
     /// An item without a bound: the cell is always walked.
     pick_unbounded: bool,
+    /// The bake in progress. While it stands the items it covers must keep their order and none
+    /// may go; new ones may follow them.
+    #[cfg(not(target_os = "macos"))]
+    partial: Option<Box<bake::paced::PartialBake>>,
 }
 
 impl GxCell {
@@ -618,6 +627,10 @@ impl StaticGx {
             let before = cell.items.len();
             cell.items.retain(|i| i.owner != owner);
             if cell.items.len() != before {
+                #[cfg(not(target_os = "macos"))]
+                {
+                    cell.partial = None; // its item indices moved
+                }
                 cell.rebuild_pick_bounds();
                 if !cell.dirty {
                     cell.dirty_since = frame;
@@ -700,11 +713,7 @@ impl Plugin for StaticGxPlugin {
             // exile flushed by an earlier sync point would be visible before bevy_pbr ticked its
             // specialization, a render panic (`bevy_pbr-0.18.1/material.rs:1061`); after it, the
             // exile shows the next frame, ticked. `chain_ignore_deferred` adds no sync points.
-            (
-                bake::flush_static_gx,
-                cull::cull_cells,
-                render::publish_gx_world,
-            )
+            (flush_static_gx, cull::cull_cells, render::publish_gx_world)
                 .chain_ignore_deferred()
                 .after(bevy::transform::TransformSystems::Propagate)
                 .after(bevy::camera::visibility::VisibilitySystems::CheckVisibility),

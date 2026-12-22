@@ -53,6 +53,9 @@ pub use m2::{
     ModelRibbon, PortraitCamera,
 };
 mod wmo;
+/// wenilla: only the browser build reads its groups over a network.
+#[cfg(any(test, target_arch = "wasm32"))]
+mod wmo_read_ahead;
 pub use benilla_formats::{WmoPortalInfo, WmoPortalRef};
 pub use wmo::{
     cap96, collision_tri_bounds, collision_tri_grids, floor168, footprint_tri_bounds,

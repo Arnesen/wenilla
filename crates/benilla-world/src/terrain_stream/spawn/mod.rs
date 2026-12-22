@@ -32,6 +32,7 @@ use crate::wmo_portal::{WmoGroupVis, WmoPortalInstance, WmoRoom};
 use benilla_assets::m2_url;
 use benilla_assets::materials::WowModelMaterial;
 
+use super::collider::map_object_collider_pieces;
 use super::collider::{
     build_collider_task, doodad_bodies_disabled, doodad_hulls_bare, placement_collider_data,
     PendingCollider,
@@ -486,8 +487,10 @@ pub(super) fn spawn_loaded_placements(
                     }
                     // Two colliders, each on its layer: the reference gathers different faces for
                     // the body (drops DETAIL) and the camera (drops NOCAMCOLLIDE, keeps DETAIL).
-                    if let Some((verts, tris)) =
-                        placement_collider_data(m.collision.as_ref(), &p.transform)
+                    // wenilla: a page builds each in pieces (`collider::web_split`), all of them the
+                    // root's entities, so the residency waits for the last.
+                    for (verts, tris) in
+                        map_object_collider_pieces(m.collision.as_ref(), &p.transform)
                     {
                         ents.push(
                             commands
@@ -506,8 +509,8 @@ pub(super) fn spawn_loaded_placements(
                                 .id(),
                         );
                     }
-                    if let Some((verts, tris)) =
-                        placement_collider_data(m.collision_camera.as_ref(), &p.transform)
+                    for (verts, tris) in
+                        map_object_collider_pieces(m.collision_camera.as_ref(), &p.transform)
                     {
                         ents.push(
                             commands

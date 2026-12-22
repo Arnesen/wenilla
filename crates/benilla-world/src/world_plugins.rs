@@ -140,6 +140,8 @@ impl Plugin for WorldFoundation {
             PostUpdate,
             bevy::light::SimulationLightSystems::CheckLightVisibility.run_if(any_bevy_light),
         );
+        #[cfg(not(target_os = "macos"))]
+        crate::collider_mass::skip_mass_recompute(app);
         // One solver substep, not avian's 6: with no dynamic bodies, kinematic motion is exact at
         // any count. Revisit when a dynamic body enters the world.
         app.insert_resource(SubstepCount(1))

@@ -29,5 +29,10 @@ wasm-bindgen = "=0.2.122"
 # shows with no message at all — the only way a wasm crash is diagnosable from just the page.
 console_error_panic_hook = "0.1"
 
+# The standard library's allocator as a crate, to set how much memory it asks the browser for at a
+# time (`src/heap.rs`).
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+dlmalloc = "0.2.14"
+
 [build-dependencies]
 benilla-buildstamp = { path = "../benilla-buildstamp" }

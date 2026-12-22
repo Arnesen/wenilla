@@ -567,16 +567,23 @@ fn prepare_effects(
                 EffectTopology::Quads => {
                     let mut b = draw.range.start;
                     while b < draw.range.end {
+                        #[cfg(target_os = "macos")]
                         for k in [b, b + 1, b + 2, b, b + 2, b + 3] {
                             meta.indices.push(k);
                         }
+                        #[cfg(not(target_os = "macos"))]
+                        meta.indices.extend([b, b + 1, b + 2, b, b + 2, b + 3]);
                         b += 4;
                     }
                 }
                 EffectTopology::Tris => {
+                    #[cfg(target_os = "macos")]
                     for k in draw.range.clone() {
                         meta.indices.push(k);
                     }
+                    // One reserve and a fill: full rain is tens of thousands of indices.
+                    #[cfg(not(target_os = "macos"))]
+                    meta.indices.extend(draw.range.clone());
                 }
             }
             let index_end = meta.indices.len() as u32;

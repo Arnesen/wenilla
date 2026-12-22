@@ -286,6 +286,10 @@ pub(super) fn publish_terrain_residency(
         if pending.contains(root) || t.wall.is_some_and(|w| pending.contains(w)) {
             continue;
         }
+        // wenilla: a page builds the terrain in pieces (`TileState::ground`).
+        if building(&t.ground) {
+            continue;
+        }
         next.insert(tx, ty);
     }
     if *residency != next {

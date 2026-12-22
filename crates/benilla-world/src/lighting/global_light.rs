@@ -17,6 +17,9 @@ use crate::dev_state::DebugState;
 use crate::view::ViewDistance;
 use crate::view::WorldCamera;
 
+#[cfg(not(target_os = "macos"))]
+mod reach;
+
 /// The shared light, std430-packed as `vec4<f32>` rows (all `vec4`, so std430 equals std140). Every
 /// shader that binds the buffer (`wow_model`, `terrain`, `liquid`, `wdl`, `wow_effect`,
 /// `static_gx`) mirrors this row order as a prefix; keep them in sync.
@@ -27,9 +30,9 @@ use crate::view::WorldCamera;
 ///   17 grade: `.x` the SIDN night fraction, `.yzw` the sun's SH DC at intensity 1 ·
 ///   18 wmo_fog_color · 19 wmo_fog_params (x=start y=end): the interior fog triple, read by
 ///      interior-tagged content in place of 4-5 ·
-///   20 point_count (x = live entries) · 21+ the point-light table, two rows per light,
-///      `[pos.xyz, range]` and `[rgb, 0]`, here because Bevy's clusterable buffer is
-///      fragment-only in the view layout and the point term is per vertex.
+///   20 point_count (x = live entries, yzw = the camera, see [`reach`]) · 21+ the point-light
+///      table, two rows per light, `[pos.xyz, range]` and `[rgb, reach]`, here because Bevy's
+///      clusterable buffer is fragment-only in the view layout and the point term is per vertex.
 ///
 /// The GPU buffer is larger: the interior-prop probes and the skin-palette regions follow this
 /// prefix. They stay out of this struct because the extract clones it by value every frame, and
@@ -265,6 +268,8 @@ fn build_light_data(
         fresh.points[2 * i] = [p.x, p.y, p.z, *range];
         fresh.points[2 * i + 1] = [rgb[0], rgb[1], rgb[2], 0.0];
     }
+    #[cfg(not(target_os = "macos"))]
+    reach::stamp(&mut fresh.rows[20], &mut fresh.points, cam_pos, &pts);
     // `WOW_POINTS_DUMP=1` prints the nearest 8 packed lights once a second; `=frame` every frame,
     // which a pool that changes frame to frame needs.
     static POINTS_DUMP: std::sync::OnceLock<Option<std::ffi::OsString>> =

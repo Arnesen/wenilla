@@ -6,11 +6,12 @@
 // synchronous XHR chain reads in ONE rAF task, the "unresponsive tab" window) — happens before
 // the first frame the app could draw. So the page owns a DOM overlay, and it does two jobs:
 //
-//   1. SHOW what is happening: a byte-counted wasm download bar (the counting stream is
-//      re-wrapped in a Response so `WebAssembly.compileStreaming` still streams), a
-//      "game data N/M" line for the prefetch, then indeterminate "Starting…" states driven by
-//      the client's own `window.__wenilla_progress(stage)` calls (benilla-app/src/webprogress.rs)
-//      until "ready" — the first glue screen — fades the overlay out.
+//   1. SHOW what is happening: the wasm download with its size over a moving bar, a
+//      "game data N/M" line for the prefetch, then "Starting…" states driven by the client's
+//      own `window.__wenilla_progress(stage)` calls (benilla-app/src/webprogress.rs) until
+//      "ready" — the first glue screen — fades the overlay out. The download is not counted
+//      byte by byte: that takes a script-made Response, and the browser keeps compiled code
+//      only for the one fetch() gave (see compileWasm).
 //   2. SHRINK the unresponsive window: `/data/*` is served immutable (max-age=1y), and a sync
 //      XHR is served from the HTTP cache when the same URL was fetch()ed first (verified live:
 //      transferSize 0, deliveryType "cache"). So the overlay prefetches the boot read-set — a
@@ -25,12 +26,9 @@
 // arms window.__wenilla_boottrace and skips the prefetch (a manifest-capture boot must show the
 // true read order); `?noprefetch=1` skips the prefetch only (the A/B lever).
 
-// The wasm travels brotli-compressed: content-length counts .br bytes while the counted stream
-// yields decompressed ones. Dividing the two on a real build gives ~5.0; it drifts a little per
-// build and that is cosmetic — the bar is clamped at 99% until the stream actually ends.
-const BR_RATIO = 5.0;
 const READY_TIMEOUT_MS = 20000;
 const PREFETCH_CONCURRENCY = 8;
+const ICON_CONCURRENCY = 2;
 
 export async function boot(init, opts = {}) {
   const q = new URLSearchParams(location.search);
@@ -48,9 +46,7 @@ export async function boot(init, opts = {}) {
   // Compile immediately: merely fetching a Response leaves its body backpressured until
   // someone consumes it. Instantiation must still wait for the cache warmup because the
   // game's Startup performs synchronous reads of the prefetched catalogs.
-  const wasm = compileWasm(new URL('./wenilla_bg.wasm', import.meta.url), (got, total) =>
-    ui.setWasmProgress(got, total)
-  );
+  const wasm = compileWasm(new URL('./wenilla_bg.wasm', import.meta.url), ui);
   let w;
   try {
     // Attach rejection handlers to both operations now, including while prefetch is pending.
@@ -68,47 +64,25 @@ export async function boot(init, opts = {}) {
   return w;
 }
 
-// Match wasm-bindgen's non-streaming fallback for servers without the WASM MIME type.
-// Choose before consuming the body, avoiding a cloned response buffering the whole module.
-async function compileWasm(url, onBytes) {
-  const response = await fetchWasm(url, onBytes);
+// The Response goes to compileStreaming untouched. Chromium stores the optimised code beside the
+// HTTP cache entry, and only for a Response that came straight from fetch(): one rebuilt around a
+// counting stream compiles too, but every visit then starts over in the baseline tier.
+//
+// The branch is wasm-bindgen's fallback for servers without the WASM MIME type, chosen before the
+// body is consumed (a clone would buffer the whole module, and lose the code cache again).
+async function compileWasm(url, ui) {
+  ui.setWasmSize(0);
+  const response = await fetch(url);
   if (!response.ok) throw new Error(`Client download failed (HTTP ${response.status})`);
-  if (typeof WebAssembly.compileStreaming === 'function' &&
-      response.headers.get('content-type')?.trim().toLowerCase() === 'application/wasm') {
-    return WebAssembly.compileStreaming(response);
-  }
-  return WebAssembly.compile(await response.arrayBuffer());
-}
-
-/// Byte-counting fetch of the wasm, re-wrapped so streaming compilation survives. Returns a
-/// Promise<Response> consumed immediately by compileWasm, before game instantiation.
-async function fetchWasm(url, onBytes) {
-  const r = await fetch(url);
-  if (!r.ok || !r.body) return r; // compileWasm surfaces HTTP errors / handles a missing stream
-  const contentLength = Number(r.headers.get('content-length')) || 0;
-  const compressed = !!(r.headers.get('content-encoding') || '').trim();
-  const total = contentLength ? contentLength * (compressed ? BR_RATIO : 1) : 0;
-  let got = 0;
-  const reader = r.body.getReader();
-  const counted = new ReadableStream({
-    async pull(c) {
-      const { done, value } = await reader.read();
-      if (done) {
-        onBytes(got, got); // the honest total, now that we know it
-        c.close();
-        return;
-      }
-      got += value.byteLength;
-      onBytes(got, total);
-      c.enqueue(value);
-    },
-    cancel(reason) {
-      return reader.cancel(reason);
-    },
-  });
-  // Headers are copied so Content-Type: application/wasm survives — compileStreaming
-  // refuses anything else.
-  return new Response(counted, { status: r.status, statusText: r.statusText, headers: r.headers });
+  // The bytes on the wire: the compressed size when the host sends .br or .gz.
+  ui.setWasmSize(Number(response.headers.get('content-length')) || 0);
+  const streams = typeof WebAssembly.compileStreaming === 'function' &&
+    response.headers.get('content-type')?.trim().toLowerCase() === 'application/wasm';
+  const module = streams
+    ? await WebAssembly.compileStreaming(response)
+    : await WebAssembly.compile(await response.arrayBuffer());
+  ui.setStage('Downloading client — done');
+  return module;
 }
 
 /// Warm the HTTP cache with a manifest's read-set: fetch the manifest, then a fixed-size pool of
@@ -141,6 +115,65 @@ async function prefetchManifest(manifestUrl, onProgress) {
   await Promise.all(Array.from({ length: PREFETCH_CONCURRENCY }, worker));
 }
 
+/// Warm the HTTP cache with every UI icon. The client reads an icon the first time it draws it,
+/// with a request that blocks the frame, and the world manifest holds only one character's. In a
+/// Worker, so neither the 5 MB name index it reads (cached by the client's own boot) nor two
+/// thousand small responses cost the page's thread anything. It stands still while the tab is
+/// hidden and never starts when the player asked the browser to save data.
+function warmIcons() {
+  if (typeof Worker !== 'function' || navigator.connection?.saveData) return;
+  const options = {
+    base: new URL('/data/', location.href).href, // a blob: worker has no page to be relative to
+    concurrency: ICON_CONCURRENCY,
+    hidden: document.hidden,
+  };
+  const src = `(${iconWorker})(${JSON.stringify(options)}).finally(() => postMessage('done'));`;
+  const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+  const worker = new Worker(url);
+  URL.revokeObjectURL(url);
+  const onVisibility = () => worker.postMessage({ hidden: document.hidden });
+  const end = () => {
+    document.removeEventListener('visibilitychange', onVisibility);
+    worker.terminate();
+  };
+  worker.onmessage = end;
+  worker.onerror = end;
+  document.addEventListener('visibilitychange', onVisibility);
+}
+
+/// The Worker's whole body, sent as source: it can use nothing outside itself. Exported for the
+/// tests.
+export async function iconWorker({ base, concurrency, hidden }) {
+  let waiting = [];
+  self.onmessage = (e) => {
+    hidden = e.data.hidden;
+    if (hidden) return;
+    for (const go of waiting) go();
+    waiting = [];
+  };
+  const r = await fetch(base + '__index', { priority: 'low' });
+  if (!r.ok) return;
+  // Lowercase, as the client asks: the index has the archives' own casing, and the HTTP cache is
+  // keyed by the exact URL.
+  const queue = [...new Set((await r.json())
+    .filter((name) => /^interface\\icons\\[^\\]+\.blp$/i.test(name))
+    .map((name) => name.toLowerCase()))];
+  const one = async () => {
+    for (;;) {
+      while (hidden) await new Promise((go) => waiting.push(go));
+      const name = queue.shift();
+      if (name === undefined) return;
+      try {
+        const resp = await fetch(base + encodeURIComponent(name), { priority: 'low' });
+        await resp.arrayBuffer(); // body fully read = body fully cached
+      } catch {
+        // offline blip: that icon loads the old way
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: concurrency }, one));
+}
+
 /// `window.__wenilla_progress(stage)` — the client's calls land here (webprogress.rs).
 ///
 /// `ready` also starts the SECOND prefetch: the world-entry read-set. Entering the world used
@@ -149,7 +182,7 @@ async function prefetchManifest(manifestUrl, onProgress) {
 /// cache. That set is location-independent, so `world-manifest.json` (captured the same way
 /// as the boot manifest, minus the boot set) is warmed while the player is at the glue screens,
 /// with a corner line so it is visible but never in the way. Whatever is still in flight when
-/// they click Enter World just loads the old way.
+/// they click Enter World just loads the old way. The icons follow it, at low priority, into play.
 function installProgressHook(ui, skipPrefetch) {
   window.__wenilla_progress = (stage) => {
     if (stage === 'startup') ui.setStage('Loading interface…');
@@ -161,7 +194,10 @@ function installProgressHook(ui, skipPrefetch) {
           corner.set(total > 0 && done < total ? `preparing world data — ${done}/${total}` : '')
         )
           .catch(() => {})
-          .finally(() => corner.remove());
+          .finally(() => {
+            corner.remove();
+            warmIcons();
+          });
       }
     }
   };
@@ -202,7 +238,7 @@ function createBootUi() {
       #wenilla-boot .stage { margin-bottom: .6rem; text-align: center; }
       #wenilla-boot .bar { height: 6px; background: #222; border-radius: 3px; overflow: hidden; }
       #wenilla-boot .bar > i { display: block; height: 100%; width: 0; background: #c9a227;
-        border-radius: 3px; transition: width .15s linear; }
+        border-radius: 3px; }
       #wenilla-boot .bar.pulse > i { width: 30% !important; animation: wboot-slide 1.2s ease-in-out infinite; }
       @keyframes wboot-slide { 0% { margin-left: 0 } 50% { margin-left: 70% } 100% { margin-left: 0 } }
       #wenilla-boot .data { margin-top: .5rem; text-align: center; font-size: 12px; color: #888;
@@ -217,25 +253,13 @@ function createBootUi() {
   document.body.appendChild(root);
   const stageEl = root.querySelector('.stage');
   const barEl = root.querySelector('.bar');
-  const fillEl = root.querySelector('.bar > i');
   const dataEl = root.querySelector('.data');
   let gone = false;
   let timeout = 0;
   const mb = (n) => (n / (1024 * 1024)).toFixed(0);
   return {
-    setWasmProgress(got, total) {
-      if (gone) return;
-      if (total > 0) {
-        const pct = Math.min(99, Math.floor((got / total) * 100));
-        const done = got >= total;
-        stageEl.textContent = done
-          ? 'Downloading client — done'
-          : `Downloading client — ${pct}% (${mb(got)} MB)`;
-        fillEl.style.width = (done ? 100 : pct) + '%';
-      } else {
-        stageEl.textContent = `Downloading client — ${mb(got)} MB`;
-        barEl.classList.add('pulse');
-      }
+    setWasmSize(bytes) {
+      this.setStage(bytes > 0 ? `Downloading client — ${mb(bytes)} MB` : 'Downloading client…');
     },
     setData(done, total) {
       if (gone) return;

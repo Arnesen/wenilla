@@ -21,6 +21,9 @@ use benilla_assets::LockRecover;
 use benilla_assets::{liquid_frame_array, RenderConfig, WorldAssets};
 use benilla_formats::{read_texture_mip_chain, BlpMipChain, LiquidKind, LiquidMesh};
 
+#[cfg(any(target_arch = "wasm32", test))]
+mod web_waterline;
+
 /// The shared liquid materials by [`LiquidKey`]; absent without client data.
 #[derive(Resource, Default)]
 pub(crate) struct LiquidAssets {
@@ -150,6 +153,8 @@ pub(crate) fn spawn_liquids<'a>(
     let Some(liquid) = liquid_assets else {
         return;
     };
+    #[cfg(target_arch = "wasm32")]
+    let mut drawn = Vec::new();
     for lq in liquids {
         // The scene fog (the ADT passes submit none and draw under the scene submit `0x66ff20`),
         // and never a scroll, though ADT magma is nibble 6: its kernel zeroes the v-translate.
@@ -183,12 +188,18 @@ pub(crate) fn spawn_liquids<'a>(
                 .insert(FoamPatch);
         }
         // The waterline for the camera sweep under `cameraWaterCollision`; nothing else queries it.
+        // wenilla: a page welds the tile's layers and queues the builds.
+        #[cfg(target_arch = "wasm32")]
+        drawn.push(lq);
+        #[cfg(not(target_arch = "wasm32"))]
         if let Some(collider) = liquid_collider(lq) {
             commands
                 .entity(*entities.last().expect("just pushed"))
                 .insert((collider, RigidBody::Static, liquid_layers()));
         }
     }
+    #[cfg(target_arch = "wasm32")]
+    web_waterline::spawn(commands, &drawn, entities);
 }
 
 /// The collision trimesh for one [`LiquidMesh`]: the render mesh's own wet-cell triangles, `None`
