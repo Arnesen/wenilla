@@ -660,8 +660,6 @@ const FOOT_SLACK: f32 = 1.0 / 36.0;
 /// The squared distance (yd²) from the walked pose at which a ground path's end point snaps the
 /// mover onto itself: `0x616d60` compares with 9.0 (`0x80c5bc`, at `0x616d90`).
 const PATH_END_SNAP_SQ: f32 = 9.0;
-/// The pitch (rad) a water-walker must exceed to gather the liquid: −37° (`0x80dfe8`, `0x63161e`).
-const WATER_WALK_PITCH: f32 = -0.645_771_8;
 /// The most a hovering faller's sweep reaches below its feet (yd): `0x632ba0` measures the drop
 /// to the floor from 1.0 (`0x632c8c`, `0x632a30`) and extends the volume down by it.
 const HOVER_FALL_DROP: f32 = 1.0;
@@ -676,7 +674,7 @@ const FALL_REFUSED: u32 = crate::creature_anim::move_flags::SWIMMING
     | crate::creature_anim::move_flags::FIXED_Z;
 /// The most of a frame the movement tick integrates per mover (ms, `0x616642`); `0x616620`
 /// skips the rest.
-const TICK_WINDOW_MAX_MS: u64 = 250;
+pub(super) const TICK_WINDOW_MAX_MS: u64 = 250;
 
 /// An idle unit's fall from where it stands, played frame by frame as the reference's movement
 /// tick integrates it (`0x616620`): the arc's clock `+0x78` from rest at the seat `+0x7c`
@@ -736,6 +734,7 @@ fn step_idle_fall(
         crate::player::edge::Sweep::Fall {
             drop: prev_y - next_y,
         },
+        crate::entities::CollisionBody::default(),
     );
     let top = prev_y + crate::player::CAPSULE_HEIGHT;
     if !world.gather_ready([lo[0], lo[1], next_y - reach], [hi[0], hi[1], top], class) {
@@ -769,43 +768,65 @@ struct WalkStep {
     ground: bool,
 }
 
-/// The walker's swept step from `from` (last frame's xz and Y) to `xz` with Δz = 0, step-up `H`
-/// 2.0, keeping only Y (`0x6367b0`, the ground step zeroing Δz at `0x616cb0`).
+/// A walker's reference body: its unit's collision size (`[CMovement+0xb0]`, `+0xb4`, `+0xb8`) and
+/// what its unit says of its mover ([`crate::player::MoverOwner`]).
+#[derive(Clone, Copy)]
+struct WalkerBody {
+    size: crate::entities::CollisionBody,
+    height: f32,
+    owner: crate::player::MoverOwner,
+}
+
+/// The walker's step from `from` (last frame's xz and Y) to `xz` with Δz = 0 (`0x616cb0` zeroes
+/// it for a ground path), through the walk resolver (`0x6367b0`, in `0x634040`) on the unit's own
+/// reference body: the step height and walkable limit `0x617430` and `0x5fa550` give (a creature's
+/// 2.0 and cos 80°), the class word `0x6315f0`'s. It keeps only Y; a walk that loses its floor (it
+/// would start a fall) is `y: None`.
 fn walker_step(
     world: &benilla_world::collision::WorldCollision,
-    capsule: &avian3d::prelude::Collider,
+    walker: WalkerBody,
     (pxz, py): ([f32; 2], f32),
     xz: [f32; 2],
     hover: bool,
     water: Option<f32>,
+    ms: i32,
 ) -> WalkStep {
-    let half_h = Vec3::Y * (crate::player::CAPSULE_HEIGHT * 0.5);
-    let from = Vec3::new(pxz[0], py, pxz[1]) + half_h;
-    // The frame's horizontal displacement as a one-second velocity: `grounded_step` travels
-    // `speed · dt`, and the reference's walk step takes a distance and a direction (`0x6367b0`).
-    let delta = Vec3::new(xz[0] - pxz[0], 0.0, xz[1] - pxz[1]);
-    let g = crate::player::mover::grounded_step(
-        world,
-        capsule,
-        from,
-        delta,
-        Duration::from_secs(1),
-        crate::player::mover::Support {
-            rise: crate::player::CREATURE_STEP_UP_HEIGHT,
-            offset: if hover {
-                crate::player::HOVER_HEIGHT
-            } else {
-                0.0
-            },
-            water,
-            // Per-frame state the memo does not keep; the path's next sample corrects a miss on a
-            // steep face.
-            steep: false,
-        },
-    );
+    let from = bevy_to_wow(Vec3::new(pxz[0], py, pxz[1]));
+    let to = bevy_to_wow(Vec3::new(xz[0], py, xz[1]));
+    let driven = walker.owner.driven;
+    let mut body = benilla_collision::assemble::Body::default();
+    body.st.pos = from;
+    body.st.radius = walker.size.radius;
+    body.st.vmax_land = crate::player::TERMINAL_VELOCITY;
+    body.st.vmax_swim = crate::player::FEATHER_TERMINAL_VELOCITY;
+    body.height = walker.height;
+    body.floor = from[2];
+    body.step_height = if driven {
+        walker.size.step
+    } else {
+        crate::player::CREATURE_STEP_UP_HEIGHT
+    };
+    body.player_driven = driven;
+    body.hover_rise = crate::player::HOVER_CLIMB_RATE;
+    body.support_pt = [0.0, 0.0, 1.0];
+    // A direction bit opens `0x634100`'s gate; HOVER keeps the body a yard up (`0x636e81`).
+    body.st.flags = 0x1 | if hover { 0x4000_0000 } else { 0 };
+    let d = [to[0] - from[0], to[1] - from[1], 0.0];
+    let travel = d[0].hypot(d[1]);
+    if travel > 0.0 {
+        body.st.f84 = travel / (ms.max(1) as f32 * 0.001);
+        body.st.f68 = d[0] / travel;
+        body.st.f6c = d[1] / travel;
+    }
+    // The liquid surface's Bevy y is its WoW z.
+    let mask = crate::player::mover::class_word(driven, water.is_some(), walker.owner.ghost);
+    // Over the frame's own ms: the tick's step `L` reaches `0x634040` as the pass's `r`
+    // (`0x6166fe` → `0x616de0`, `0x616f35` → `0x616cb0`, `0x616d14` → `0x634040`).
+    let r = crate::player::mover::resolve_body(&mut body, world, d, ms, mask, water);
+    let fell = body.st.flags & crate::creature_anim::move_flags::FALLING != 0;
     WalkStep {
-        y: g.unsupported.is_none().then_some(g.center.y - half_h.y),
-        ground: g.ground.is_some(),
+        y: (!fell && !r.gated).then(|| wow_to_bevy(body.st.pos).y),
+        ground: !fell && r.ground_record.is_some(),
     }
 }
 
@@ -832,6 +853,89 @@ pub(crate) fn grounded_y(
     y
 }
 
+/// The walkers a frame must have before [`ground_clamp_creatures`] spreads their sweeps over the
+/// compute pool: below it the tasks cost more than the sweeps they split.
+const PARALLEL_CLAMP_JOBS: usize = 16;
+
+/// One walker's sweep or settle ray in [`ground_clamp_creatures`], taken out of the query walk so
+/// the casts can run on the compute pool, and its answer.
+pub(crate) struct ClampJob {
+    entity: Entity,
+    walker: WalkerBody,
+    /// The frame's window (ms) the walk resolves over.
+    ms: i32,
+    display_id: Option<u32>,
+    xz: [f32; 2],
+    translation: Vec3,
+    seat_y: f32,
+    granted: crate::net::UnitMoveModes,
+    water_walking: bool,
+    hover: bool,
+    path: Option<(u32, Instant)>,
+    continuing: Option<([f32; 2], f32)>,
+    y: f32,
+    hit_ground: bool,
+    noflr: bool,
+    floor: Option<f32>,
+}
+
+/// Answer one [`ClampJob`]: the continuing walker's swept step, or a new path's settle ray.
+fn eval_clamp_job(
+    job: &mut ClampJob,
+    world: &benilla_world::collision::WorldCollision,
+    points: &benilla_world::world_point::WorldPoint,
+) {
+    let water = job
+        .water_walking
+        .then(|| {
+            let wow = bevy_to_wow(job.translation);
+            let who = benilla_world::world_point::Subject::Unit(job.entity);
+            points
+                .liquid_at(who, wow)
+                .map(|l| job.translation.y + (l.surface_z - wow[2]))
+        })
+        .flatten();
+    if let Some((pxz, py)) = job.continuing {
+        if job.ms == 0 {
+            // A frame under a whole ms runs no tick (`0x6166eb`): the walker holds its Y and the
+            // step's XZ waits for the next frame's, from where it last stood.
+            job.y = py;
+            job.xz = pxz;
+            return;
+        }
+        let g = walker_step(
+            world,
+            job.walker,
+            (pxz, py),
+            job.xz,
+            job.hover,
+            water,
+            job.ms,
+        );
+        // A walk that loses its floor, or whose world is not loaded, holds the server's pose.
+        job.y = g.y.unwrap_or(job.seat_y);
+        job.hit_ground = g.ground;
+        job.noflr = g.y.is_none();
+        job.floor = None;
+    } else {
+        // A new path's first frame settles from its seat, at most [`PATH_SETTLE_DOWN`], and a
+        // miss holds the seat. The settle sweeps the mover volume, whose foot is a pyramid
+        // `1.849·r` tall on the feet (`0x631440`), a face up to 1/36 yd behind it still
+        // counting (`0x632910`): a face already inside it stops the sweep at once.
+        let band = FOOT_RISE * crate::player::CAPSULE_RADIUS + FOOT_SLACK;
+        let origin = Vec3::new(job.translation.x, job.seat_y + band, job.translation.z);
+        // One-sided, as the player mover grounds: a face wound away is no floor.
+        let hit = world.ray_body(origin, Dir3::NEG_Y, band + PATH_SETTLE_DOWN);
+        let floor = hit
+            .as_ref()
+            .map(|h| (origin.y - h.distance).min(job.seat_y));
+        job.y = grounded_y(job.seat_y, floor, water, job.hover);
+        job.hit_ground = hit.is_some();
+        job.noflr = false;
+        job.floor = floor;
+    }
+}
+
 /// Grounds every [`ground_derived`] body on benilla's world: the 1.12 client zeroes a ground
 /// spline's Δz and takes Z from the walk step's world trace, from the path's first frame on. An
 /// idle unit is not integrated at all (`0x6166f5` skips a mover with no bit of 0x20ff), so it
@@ -846,21 +950,21 @@ pub(crate) fn grounded_y(
 /// and deck paths, and a swimming unit, whose wire Z is its depth (vmangos paths it in 3D without
 /// the flying flag, `MoveSplineInit.cpp:191`; the reference keeps Δz under SWIMMING,
 /// `[CMovement+0x40] & 0x200000` at `0x616cfa`).
-#[allow(clippy::type_complexity)] // one Bevy system's full input set
+#[allow(clippy::type_complexity, clippy::too_many_arguments)] // one Bevy system's full input set
 pub(in crate::net) fn ground_clamp_creatures(
     world: benilla_world::collision::WorldCollision,
     // The liquid query: a water-walker's floor is the surface.
     points: benilla_world::world_point::WorldPoint,
     epoch: Res<benilla_world::collision::ColliderEpoch>,
-    // The body a walker's step sweeps: the shared player capsule. The reference sweeps each
-    // unit's own `CreatureModelData` radius and height (`[CMovement+0xb0]`/`+0xb4`); per-unit
-    // extents are not built.
-    capsule: Res<crate::player::PlayerCapsule>,
     // The frame clock an idle fall steps by, as the movement tick reads its own (`0x616800`).
     time: Res<Time>,
     // A fall's landing raises the fall height `0x602d00` reads (`0x7c60c0`).
     mut landings: MessageWriter<crate::creature_anim::HardLanding>,
     mut commands: Commands,
+    mut jobs: Local<Vec<ClampJob>>,
+    // The units a possessed walker's `0x5fa550` follows its charm chain through.
+    stores: Query<&ObjectStore>,
+    index: Option<Res<GuidIndex>>,
     mut q: Query<
         (
             Entity,
@@ -880,6 +984,11 @@ pub(in crate::net) fn ground_clamp_creatures(
             Has<crate::transport::TransportRider>,
             // A create or movement block posed it this frame.
             Has<FromBlock>,
+            // The unit's own collision size (`[CMovement+0xb0]`, `+0xb4`, `+0xb8`), which its walk
+            // sweeps, and its descriptor, which says who drives its mover.
+            Option<&crate::entities::CollisionBody>,
+            Option<&CollisionHeight>,
+            Option<&ObjectStore>,
         ),
         // A mount is a model of its unit with no movement of its own (`0x607a00`), and its
         // `Transform` is host-local: a world probe there would sink it under the rider.
@@ -889,6 +998,10 @@ pub(in crate::net) fn ground_clamp_creatures(
     let cost = clamp_cost_enabled();
     let legacy = clamp_seat_disabled();
     let now_ms = time.elapsed().as_millis() as u64;
+    // The frame's window on a whole-ms clock, as the movement tick takes `now − previous`
+    // (`0x61662f`), so the fractions carry from frame to frame; at most 250 ms (`0x616642`).
+    let before_ms = time.elapsed().saturating_sub(time.delta()).as_millis() as u64;
+    let frame_ms = now_ms.saturating_sub(before_ms).min(TICK_WINDOW_MAX_MS) as i32;
     let t0 = cost.then(bevy::platform::time::Instant::now);
     let (mut visited, mut skipped, mut held, mut cast, mut swept, mut hit_n, mut moved) =
         (0u32, 0u32, 0u32, 0u32, 0u32, 0u32, 0u32);
@@ -900,6 +1013,7 @@ pub(in crate::net) fn ground_clamp_creatures(
     // What re-armed a cast: the unit's seat moved (`reseat`) or the colliders changed under it
     // (`armed`); a nonzero steady-state `armed` means the collider set is churning.
     let (mut reseat, mut armed) = (0u32, 0u32);
+    jobs.clear();
 
     for (
         entity,
@@ -913,8 +1027,28 @@ pub(in crate::net) fn ground_clamp_creatures(
         mut motion,
         rider,
         from_block,
+        size,
+        height,
+        store,
     ) in &mut q
     {
+        let walker = WalkerBody {
+            size: size.copied().unwrap_or_default(),
+            height: height.copied().unwrap_or_default().0,
+            owner: match store {
+                Some(s) => crate::player::mover_owner(&s.0, |guid| {
+                    stores
+                        .get(*index.as_deref()?.0.get(&guid)?)
+                        .ok()
+                        .map(|u| &u.0)
+                }),
+                // No descriptor yet: a player's mover is its own, a creature's nobody's.
+                None => crate::player::MoverOwner {
+                    driven: net.kind == EntityKind::Player,
+                    ghost: false,
+                },
+            },
+        };
         visited += 1;
         // The block's fall start is the status's, taken at this visit or not at all: a mover the
         // block left moving, swimming or on a path starts none (`0x61943c`).
@@ -990,8 +1124,10 @@ pub(in crate::net) fn ground_clamp_creatures(
         let move_word = motion.as_deref().map_or(0, |m| m.flags) | granted.0;
         // The liquid joins the mover's world off the swim and pitched above −37° (`0x631610`-
         // `0x63162e`).
-        let water_walking =
-            granted.water_walking() && motion.as_deref().is_none_or(|m| m.pitch > WATER_WALK_PITCH);
+        let water_walking = granted.water_walking()
+            && motion
+                .as_deref()
+                .is_none_or(|m| m.pitch > crate::player::WATER_WALK_PITCH_FLOOR);
         // A water-walker's floor is the surface, asked only where a step needs it.
         let water_at = |at: Vec3| {
             water_walking
@@ -1018,9 +1154,13 @@ pub(in crate::net) fn ground_clamp_creatures(
                 .filter(|c| !legacy && !starts && c.path.is_some())
                 .map(|c| (c.xz, c.y_written));
             if let Some(from) = ended {
+                if frame_ms == 0 {
+                    // No tick under a whole ms (`0x6166eb`): the end step waits for the next frame.
+                    continue;
+                }
                 let water = water_at(t.translation);
                 let raw = t.translation.y;
-                let walked = walker_step(&world, &capsule.0, from, xz, hover, water).y;
+                let walked = walker_step(&world, walker, from, xz, hover, water, frame_ms).y;
                 let y = walked
                     .filter(|w| (raw - w).powi(2) < PATH_END_SNAP_SQ)
                     .unwrap_or(raw);
@@ -1140,9 +1280,8 @@ pub(in crate::net) fn ground_clamp_creatures(
                 }
             }
         }
-        let water = water_at(t.translation);
-        // A continuing walker takes the swept step from last frame's pose with Δz = 0 (step-up
-        // `H` 2.0) and keeps only Y, so it rides a hill its chord cuts under. A new path settles
+        // A continuing walker takes the step from last frame's pose with Δz = 0 on its own body
+        // ([`walker_step`]) and keeps only Y, so it rides a hill its chord cuts under. A new path settles
         // down from its seat (`0x636dcd`-`0x636e45`, `d·1.849 + 1/36`).
         let path = spline.map(|s| (s.id, s.start));
         let continuing = clamped
@@ -1150,69 +1289,99 @@ pub(in crate::net) fn ground_clamp_creatures(
             .filter(|c| c.path == path)
             .map(|c| (c.xz, c.y_written));
         cast += 1;
-        let (y, hit_ground) = if let Some((pxz, py)) = continuing {
+        if continuing.is_some() {
             swept += 1;
-            let g = walker_step(&world, &capsule.0, (pxz, py), xz, hover, water);
-            let delta = Vec3::new(xz[0] - pxz[0], 0.0, xz[1] - pxz[1]);
-            // A sweep that finds no floor holds the server's pose, as `grounded_y` does: the step's
-            // no-floor drop would ratchet below a surface the one-sided cast cannot find again.
-            let y = g.y.unwrap_or(seat_y);
-            if benilla_assets::trace::enabled_for("clmp")
-                && clamp_trace_display().is_some_and(|d| net.display_id == Some(d))
-            {
+        }
+        jobs.push(ClampJob {
+            entity,
+            walker,
+            ms: frame_ms,
+            display_id: net.display_id,
+            xz,
+            translation: t.translation,
+            seat_y,
+            granted,
+            water_walking,
+            hover,
+            path,
+            continuing,
+            y: seat_y,
+            hit_ground: false,
+            noflr: false,
+            floor: None,
+        });
+    }
+
+    // The casts only read the world, so a crowd's split across the compute pool.
+    if jobs.len() >= PARALLEL_CLAMP_JOBS {
+        let pool = bevy::tasks::ComputeTaskPool::get();
+        let threads = pool.thread_num().max(1);
+        let chunk_size = jobs.len().div_ceil(threads).max(1);
+        let world_ref = &world;
+        let points_ref = &points;
+        pool.scope(|s| {
+            for chunk in jobs.chunks_mut(chunk_size) {
+                s.spawn(async move {
+                    for job in chunk {
+                        eval_clamp_job(job, world_ref, points_ref);
+                    }
+                });
+            }
+        });
+    } else {
+        for job in jobs.iter_mut() {
+            eval_clamp_job(job, &world, &points);
+        }
+    }
+
+    let trace_clmp = benilla_assets::trace::enabled_for("clmp");
+    for job in jobs.iter() {
+        let Ok((_, _, _, mut t, mut clamped, _, _, _, mut motion, ..)) = q.get_mut(job.entity)
+        else {
+            continue;
+        };
+        let (y, hit_ground) = (job.y, job.hit_ground);
+        if let Some((pxz, py)) = job.continuing {
+            if trace_clmp && clamp_trace_display().is_some_and(|d| job.display_id == Some(d)) {
+                let delta = Vec3::new(job.xz[0] - pxz[0], 0.0, job.xz[1] - pxz[1]);
                 let z_of = |y: f32| bevy_to_wow(Vec3::new(0.0, y, 0.0))[2];
                 benilla_assets::trace::line(
                     "clmp",
                     &format!(
                         "display={} walk from_z={:.3} seat_z={:.3} d={:.3} ground={} z={:.3}",
-                        net.display_id.unwrap_or(0),
+                        job.display_id.unwrap_or(0),
                         z_of(py),
-                        z_of(seat_y),
+                        z_of(job.seat_y),
                         delta.length(),
-                        g.ground as u8,
+                        hit_ground as u8,
                         z_of(y),
                     ),
                 );
             }
-            if g.y.is_none() {
+            if job.noflr {
                 noflr += 1;
-                if seat_y - y > 1.0e-4 {
+                if job.seat_y - y > 1.0e-4 {
                     ratchet += 1;
-                    if seat_y - y > deepest {
-                        deepest = seat_y - y;
-                        worst = Some((net.display_id.unwrap_or(0), xz, y));
+                    if job.seat_y - y > deepest {
+                        deepest = job.seat_y - y;
+                        worst = Some((job.display_id.unwrap_or(0), job.xz, y));
                     }
                 }
             }
-            (y, g.ground)
-        } else {
-            // A new path's first frame settles from its seat, at most [`PATH_SETTLE_DOWN`], and a
-            // miss holds the seat. The settle sweeps the mover volume, whose foot is a pyramid
-            // `1.849·r` tall on the feet (`0x631440`), a face up to 1/36 yd behind it still
-            // counting (`0x632910`): a face already inside it stops the sweep at once.
-            let band = FOOT_RISE * crate::player::CAPSULE_RADIUS + FOOT_SLACK;
-            let origin = Vec3::new(t.translation.x, seat_y + band, t.translation.z);
-            // One-sided, as the player mover grounds: a face wound away is no floor.
-            let hit = world.ray_body(origin, Dir3::NEG_Y, band + PATH_SETTLE_DOWN);
-            let floor = hit.as_ref().map(|h| (origin.y - h.distance).min(seat_y));
-            let y = grounded_y(seat_y, floor, water, hover);
-            if benilla_assets::trace::enabled_for("clmp")
-                && clamp_trace_display().is_some_and(|d| net.display_id == Some(d))
-            {
-                let z_of = |y: f32| bevy_to_wow(Vec3::new(0.0, y, 0.0))[2];
-                benilla_assets::trace::line(
-                    "clmp",
-                    &format!(
-                        "display={} path-start seat_z={:.3} floor_z={} z={:.3}",
-                        net.display_id.unwrap_or(0),
-                        z_of(seat_y),
-                        floor.map_or("-".to_string(), |f| format!("{:.3}", z_of(f))),
-                        z_of(y),
-                    ),
-                );
-            }
-            (y, hit.is_some())
-        };
+        } else if trace_clmp && clamp_trace_display().is_some_and(|d| job.display_id == Some(d)) {
+            let z_of = |y: f32| bevy_to_wow(Vec3::new(0.0, y, 0.0))[2];
+            benilla_assets::trace::line(
+                "clmp",
+                &format!(
+                    "display={} path-start seat_z={:.3} floor_z={} z={:.3}",
+                    job.display_id.unwrap_or(0),
+                    z_of(job.seat_y),
+                    job.floor
+                        .map_or("-".to_string(), |f| format!("{:.3}", z_of(f))),
+                    z_of(y),
+                ),
+            );
+        }
         if hit_ground {
             hit_n += 1;
         }
@@ -1228,13 +1397,13 @@ pub(in crate::net) fn ground_clamp_creatures(
             }
         }
         let state = GroundClamped {
-            xz,
-            seat_y,
+            xz: job.xz,
+            seat_y: job.seat_y,
             y_written: t.translation.y,
             hit: hit_ground,
             epoch: epoch.get(),
-            modes: granted,
-            path,
+            modes: job.granted,
+            path: job.path,
             fall: None,
             swam: false,
             flew: false,
@@ -1242,7 +1411,7 @@ pub(in crate::net) fn ground_clamp_creatures(
         match clamped.as_deref_mut() {
             Some(c) => *c = state,
             None => {
-                commands.entity(entity).insert(state);
+                commands.entity(job.entity).insert(state);
             }
         }
     }
@@ -1505,11 +1674,6 @@ mod under_floor {
         app.add_message::<crate::creature_anim::HardLanding>();
         // The liquid and room facade, seeded empty: no liquid anywhere.
         benilla_world::world_point::init_world_point_resources(app.world_mut());
-        // The body a walker's swept step sweeps.
-        app.insert_resource(crate::player::PlayerCapsule(Collider::capsule(
-            crate::player::CAPSULE_RADIUS,
-            crate::player::CAPSULE_HEIGHT - 2.0 * crate::player::CAPSULE_RADIUS,
-        )));
         // `update()` never runs plugin `finish()`, where avian adds its diagnostics resources.
         app.finish();
         app.cleanup();
@@ -1720,6 +1884,7 @@ mod under_floor {
                     last_apply_ms: 0.0,
                     last_apply_pos: [0.0; 3],
                     fired_at_ms: None,
+                    body: None,
                 },
             ))
             .id()
@@ -2464,11 +2629,6 @@ mod server_moved_players {
         app.init_asset::<Mesh>().init_resource::<ColliderEpoch>();
         app.add_message::<crate::creature_anim::HardLanding>();
         benilla_world::world_point::init_world_point_resources(app.world_mut());
-        // The body a walker's swept step sweeps.
-        app.insert_resource(crate::player::PlayerCapsule(Collider::capsule(
-            crate::player::CAPSULE_RADIUS,
-            crate::player::CAPSULE_HEIGHT - 2.0 * crate::player::CAPSULE_RADIUS,
-        )));
         app.finish();
         app.cleanup();
         // rim ─╮        ╭─ rim
@@ -2523,6 +2683,7 @@ mod server_moved_players {
             last_apply_ms: 0.0,
             last_apply_pos: [0.0; 3],
             fired_at_ms: None,
+            body: None,
         }
     }
 
@@ -2530,6 +2691,14 @@ mod server_moved_players {
         app.world_mut()
             .run_system_once(ground_clamp_creatures)
             .expect("run the clamp");
+    }
+
+    /// One 16 ms frame: the frame clock moves on, so the walk ticks (`0x6166eb`), then the clamp.
+    fn walk_frame(app: &mut App) {
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(Duration::from_millis(16));
+        clamp(app);
     }
 
     fn y_of(app: &App, e: Entity) -> f32 {
@@ -2572,6 +2741,56 @@ mod server_moved_players {
         }
     }
 
+    /// Where walkers at these `(x, z)` stand after a path's first frame, then after a step along it.
+    fn walk_together(spots: &[(f32, f32)]) -> Vec<[f32; 2]> {
+        let (mut app, _) = hollow(EntityKind::Unit);
+        let walkers: Vec<Entity> = spots
+            .iter()
+            .map(|&(x, z)| {
+                let net = NetEntity {
+                    kind: EntityKind::Unit,
+                    display_id: None,
+                    scale: 1.0,
+                };
+                let body = app
+                    .world_mut()
+                    .spawn((net, Transform::from_xyz(x, RIM_Z, z)))
+                    .id();
+                walking(&mut app, body);
+                body
+            })
+            .collect();
+        clamp(&mut app);
+        let settled: Vec<f32> = walkers.iter().map(|&e| y_of(&app, e)).collect();
+        for &e in &walkers {
+            let mut t = app.world_mut().get_mut::<Transform>(e).unwrap();
+            t.translation.x += 0.25;
+            t.translation.y = RIM_Z;
+        }
+        walk_frame(&mut app);
+        let stepped = walkers.iter().map(|&e| y_of(&app, e));
+        settled.into_iter().zip(stepped).map(Into::into).collect()
+    }
+
+    /// A crowd past the compute pool's threshold stands exactly where its walkers do in groups
+    /// below it, each on its own spot of the slopes and the floor.
+    #[test]
+    fn a_crowd_stands_where_its_walkers_do_alone() {
+        let spots: Vec<(f32, f32)> = (0..2 * super::PARALLEL_CLAMP_JOBS)
+            .map(|i| (i as f32 * 0.5 - 8.0, (i % 5) as f32 - 2.0))
+            .collect();
+        let few: Vec<[f32; 2]> = spots.chunks(4).flat_map(walk_together).collect();
+        assert!(
+            few.iter().all(|[_, y]| *y < RIM_Z),
+            "every walker steps down: {few:?}"
+        );
+        assert!(
+            few.iter().any(|[settled, stepped]| settled != stepped),
+            "a step along the slopes moves its walkers: {few:?}"
+        );
+        assert_eq!(walk_together(&spots), few);
+    }
+
     /// A flying path keeps its own Z for a player too: `0x616cec` reads the flags, not the kind.
     #[test]
     fn a_flying_path_is_left_alone() {
@@ -2605,7 +2824,7 @@ mod server_moved_players {
         // spline away.
         app.world_mut().entity_mut(body).remove::<Spline>();
         set_y(&mut app, body, RIM_Z);
-        clamp(&mut app);
+        walk_frame(&mut app);
         assert_grounded(&app, body, "the path's end keeps its walked Z");
         clamp(&mut app);
         assert_grounded(&app, body, "and stands");
@@ -2630,14 +2849,14 @@ mod server_moved_players {
         app.world_mut().entity_mut(body).remove::<Spline>();
         let far = FLOOR_Y + 3.01;
         set_y(&mut app, body, far);
-        clamp(&mut app);
+        walk_frame(&mut app);
         assert_eq!(y_of(&app, body), far, "3 yd on: the end point");
         let near = FLOOR_Y + 2.99;
         walking(&mut app, body);
         clamp(&mut app);
         app.world_mut().entity_mut(body).remove::<Spline>();
         set_y(&mut app, body, near);
-        clamp(&mut app);
+        walk_frame(&mut app);
         assert_grounded(&app, body, "under 3 yd: the walked Z");
     }
 
@@ -2934,11 +3153,6 @@ mod inside_a_hull {
         app.init_asset::<Mesh>().init_resource::<ColliderEpoch>();
         app.add_message::<crate::creature_anim::HardLanding>();
         benilla_world::world_point::init_world_point_resources(app.world_mut());
-        // The body a walker's swept step sweeps.
-        app.insert_resource(crate::player::PlayerCapsule(Collider::capsule(
-            crate::player::CAPSULE_RADIUS,
-            crate::player::CAPSULE_HEIGHT - 2.0 * crate::player::CAPSULE_RADIUS,
-        )));
         app.finish();
         app.cleanup();
         app
@@ -2986,6 +3200,14 @@ mod inside_a_hull {
         app.world_mut()
             .run_system_once(ground_clamp_creatures)
             .expect("run the clamp");
+    }
+
+    /// One 16 ms frame of a walker: the frame clock moves on, then the clamp.
+    fn walk_frame(app: &mut App) {
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(Duration::from_millis(16));
+        clamp(app);
     }
 
     fn y_of(app: &App, e: Entity) -> f32 {
@@ -3093,7 +3315,7 @@ mod inside_a_hull {
             let x = -6.0 + i as f32 * 0.1;
             let mut t = app.world_mut().get_mut::<Transform>(npc).unwrap();
             t.translation = Vec3::new(x, 0.0, 0.0);
-            clamp(&mut app);
+            walk_frame(&mut app);
             let y = y_of(&app, npc);
             let surface = if x.abs() < 5.0 {
                 2.9 * (1.0 - x.abs() / 5.0)
@@ -3107,6 +3329,151 @@ mod inside_a_hull {
             peak = peak.max(y);
         }
         assert!(peak > 2.5, "the walker climbed the hill: peak {peak}");
+    }
+
+    /// A hovering walker climbs back to its yard over the floor by `v·(ms·0.001) + c0` a frame,
+    /// capped at the gap (`0x637081`, `0x637119`): `v` the hover rise 7.0 (`0x7c61b0`), `ms` the
+    /// frame's own, `c0` the clearance before the move. From the floor at 16 ms a frame that is
+    /// 0.112 yd, then 0.336, 0.784 and the yard.
+    #[test]
+    fn a_hovering_walker_climbs_to_its_yard_at_the_hover_rise() {
+        let mut app = world();
+        floor_at(&mut app, 0.0);
+        let unit = spawn_unit(&mut app, Vec3::new(-4.0, 0.0, 0.0));
+        app.world_mut()
+            .entity_mut(unit)
+            .insert(crate::net::UnitMoveModes(
+                crate::creature_anim::move_flags::HOVER,
+            ));
+        app.update();
+        clamp(&mut app);
+        path(&mut app, unit, 7, [-4.0, 0.0, 0.0], [4.0, 0.0, 0.0], 4);
+        let mut ys = Vec::new();
+        for i in 1..=8 {
+            let x = -4.0 + i as f32 * 0.1;
+            let mut t = app.world_mut().get_mut::<Transform>(unit).unwrap();
+            t.translation = Vec3::new(x, t.translation.y, 0.0);
+            walk_frame(&mut app);
+            ys.push(y_of(&app, unit));
+        }
+        // The path's first frame settles from the seat; the walk climbs from the second on.
+        let v_dt = 7.0 * 0.016;
+        let mut c = 0.0f32;
+        for (i, y) in ys[1..].iter().enumerate() {
+            c = (2.0 * c + v_dt).min(1.0);
+            assert!(
+                (y - c).abs() < 0.005,
+                "walk frame {} climbs to {c:.3}: {ys:?}",
+                i + 1
+            );
+        }
+    }
+
+    /// The walk runs on the whole-ms clock (`0x61662f`): three 60 fps frames climb 16, 17 and
+    /// 17 ms of the hover rise, the fractions carried, and a frame under a ms ticks nothing
+    /// (`0x6166eb`), holding the walker and the step it owes for the next frame.
+    #[test]
+    fn a_walker_steps_whole_ms_and_carries_the_rest() {
+        let mut app = world();
+        floor_at(&mut app, 0.0);
+        let unit = spawn_unit(&mut app, Vec3::new(-4.0, 0.0, 0.0));
+        app.world_mut()
+            .entity_mut(unit)
+            .insert(crate::net::UnitMoveModes(
+                crate::creature_anim::move_flags::HOVER,
+            ));
+        app.update();
+        clamp(&mut app);
+        path(&mut app, unit, 7, [-4.0, 0.0, 0.0], [4.0, 0.0, 0.0], 4);
+        let mut x = -4.0f32;
+        let mut frame = |app: &mut App, advance: &dyn Fn(&mut Time)| {
+            x += 0.1;
+            let mut t = app.world_mut().get_mut::<Transform>(unit).unwrap();
+            t.translation = Vec3::new(x, t.translation.y, 0.0);
+            advance(&mut app.world_mut().resource_mut::<Time>());
+            clamp(app);
+            y_of(app, unit)
+        };
+        // The settle frame, ending on a whole ms.
+        frame(&mut app, &|t| {
+            let next = Duration::from_millis(t.elapsed().as_millis() as u64 + 1);
+            t.advance_to(next);
+        });
+        let mut c = 0.0f32;
+        for ms in [16.0, 17.0, 17.0] {
+            let y = frame(&mut app, &|t| {
+                t.advance_by(Duration::from_nanos(16_666_667))
+            });
+            c = (2.0 * c + 7.0 * ms * 0.001).min(1.0);
+            assert!((y - c).abs() < 0.002, "{ms} ms climbs to {c:.4}: {y}");
+        }
+        let (owed, held) = (
+            app.world().get::<GroundClamped>(unit).unwrap().xz,
+            y_of(&app, unit),
+        );
+        let y = frame(&mut app, &|t| t.advance_by(Duration::from_micros(400)));
+        assert_eq!(y, held, "under a ms the walker holds");
+        assert_eq!(
+            app.world().get::<GroundClamped>(unit).unwrap().xz,
+            owed,
+            "and the step waits to be taken from where it last stood"
+        );
+        let y = frame(&mut app, &|t| t.advance_by(Duration::from_millis(16)));
+        c = (2.0 * c + 7.0 * 0.016).min(1.0);
+        assert!((y - c).abs() < 0.002, "the next frame's 16 ms climbs: {y}");
+    }
+
+    /// A creature's walk stands on faces up to 80° from flat, a player's up to 50° (`0x5fa550`
+    /// false and true): a creature walks its path up a 65° ramp a player-type unit's walk cannot
+    /// climb.
+    #[test]
+    fn a_creature_walks_its_path_up_a_ramp_too_steep_for_a_player() {
+        // A 65° ramp from x = −2 up to a ledge, the profile in x, extruded across z.
+        let rise = 65f32.to_radians().tan() * 2.0;
+        let profile: [(f32, f32); 4] = [(-20.0, 0.0), (-2.0, 0.0), (0.0, rise), (20.0, rise)];
+        let walk = |kind: EntityKind| {
+            let mut app = world();
+            let mut verts = Vec::new();
+            let mut tris = Vec::new();
+            for (i, &(x, y)) in profile.iter().enumerate() {
+                verts.push(Vec3::new(x, y, -10.0));
+                verts.push(Vec3::new(x, y, 10.0));
+                if i > 0 {
+                    let b = (i as u32 - 1) * 2;
+                    tris.push([b, b + 1, b + 3]);
+                    tris.push([b, b + 3, b + 2]);
+                }
+            }
+            app.world_mut().spawn((
+                RigidBody::Static,
+                Collider::trimesh(verts, tris),
+                Transform::default(),
+            ));
+            let unit = spawn_unit(&mut app, Vec3::new(-4.0, 0.0, 0.0));
+            app.world_mut().get_mut::<NetEntity>(unit).unwrap().kind = kind;
+            app.update();
+            clamp(&mut app);
+            path(&mut app, unit, 7, [-4.0, 0.0, 0.0], [-1.0, 0.0, 0.0], 4);
+            let mut peak = f32::MIN;
+            for i in 1..=30 {
+                let x = -4.0 + i as f32 * 0.1;
+                let mut t = app.world_mut().get_mut::<Transform>(unit).unwrap();
+                t.translation = Vec3::new(x, 0.0, 0.0);
+                walk_frame(&mut app);
+                peak = peak.max(y_of(&app, unit));
+            }
+            peak
+        };
+        let creature = walk(EntityKind::Unit);
+        let player = walk(EntityKind::Player);
+        assert!(
+            creature > 1.5,
+            "the creature walked up the ramp: peak {creature}"
+        );
+        assert!(
+            player < 0.5,
+            "the player-type walk stopped at its foot: peak {player}"
+        );
     }
 
     /// The shipped `G_Cage.mdx` hull at its spawn (guid 29361), the terrain under it, and a unit
@@ -3172,7 +3539,7 @@ mod inside_a_hull {
         for i in 1..=5 {
             let mut t = app.world_mut().get_mut::<Transform>(npc).unwrap();
             t.translation = Vec3::new(i as f32 * 0.1, 2.1, 0.0);
-            clamp(&mut app);
+            walk_frame(&mut app);
         }
         // The floor lands under a walker mid-path: the path continues where it stood (under it).
         floor_at(&mut app, 2.0);
@@ -3180,7 +3547,7 @@ mod inside_a_hull {
         app.update();
         let mut t = app.world_mut().get_mut::<Transform>(npc).unwrap();
         t.translation = Vec3::new(0.6, 2.1, 0.0);
-        clamp(&mut app);
+        walk_frame(&mut app);
         assert!(
             y_of(&app, npc) < 1.0,
             "mid-path the walker continues from where it stood: {}",
@@ -3190,7 +3557,7 @@ mod inside_a_hull {
         path(&mut app, npc, 2, [0.6, 0.0, 2.1], [4.0, 0.0, 2.1], 2);
         let mut t = app.world_mut().get_mut::<Transform>(npc).unwrap();
         t.translation = Vec3::new(0.7, 2.1, 0.0);
-        clamp(&mut app);
+        walk_frame(&mut app);
         assert!(
             (y_of(&app, npc) - 2.0).abs() < 1e-3,
             "a new path is seated from the server's own Z: {}",

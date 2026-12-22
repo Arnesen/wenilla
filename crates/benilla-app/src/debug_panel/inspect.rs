@@ -124,6 +124,10 @@ pub(super) struct InspectStores<'w, 's> {
     /// The meeting-stone queue (`[0xb72038]`), part of MEETINGSTONE(23)'s highlightable term, so
     /// the card's `interact` verdict reads the same predicate as the cursor.
     stone: Option<Res<'w, crate::ui_dialog_verbs::MeetingStone>>,
+    /// `Lock.dbc`, for TRAP's lock-row term of the same predicate.
+    locks: Option<Res<'w, crate::go_templates::Locks>>,
+    /// The streamed objects, for TRAP's creator term of the same predicate.
+    net_objects: crate::net::Objects<'w, 's>,
     /// The published GameObject mouseover the tooltip reads; the card's own dev pick bypasses the
     /// publish, so this shows when the two differ.
     hovered_go: Res<'w, crate::target::HoveredObject>,
@@ -214,6 +218,8 @@ pub(super) fn inspect_ui(
     );
     let go_templates = &*stores.go_templates;
     let queued_area = stores.stone.as_deref().map_or(0, |s| s.area);
+    let locks = stores.locks.as_deref();
+    let net_objects = &stores.net_objects;
     let hovered_go = &*stores.hovered_go;
     // The picked submesh's shading payload, off the hit entity itself.
     let tag_line = mouseover
@@ -348,15 +354,15 @@ pub(super) fn inspect_ui(
             let reaction =
                 crate::target::cursor_mode::go_reaction(factions, s.0.gameobject_faction(), self_store);
             let go_guid = net_entity.and_then(|p| guids.get(p).ok()).map(|g| g.0);
-            let overrides = crate::target::cursor_mode::GoOverrides {
-                channel_owned: crate::target::cursor_mode::fishing_channel_owned(
-                    self_store, go_guid,
-                ),
-                meeting_stone_queued: crate::target::cursor_mode::meeting_stone_queued(
-                    go_templates.of(&s.0).and_then(|t| Some(t.meeting_stone?.area)),
-                    queued_area,
-                ),
-            };
+            let overrides = crate::target::cursor_mode::go_overrides(
+                s,
+                go_guid,
+                self_store,
+                go_templates,
+                locks,
+                queued_area,
+                net_objects,
+            );
             let interact = if crate::target::cursor_mode::go_highlightable(s, reaction, overrides) {
                 "interact ✓"
             } else {

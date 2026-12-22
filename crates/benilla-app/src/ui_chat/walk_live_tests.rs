@@ -92,6 +92,10 @@ fn client(zone: u32, held: Option<&[(u16, u32)]>) -> Client {
     app.insert_resource(State::new(crate::client_state::ClientState::InWorld));
     let world = app.world_mut();
     benilla_world::world_point::init_world_point_resources(world);
+    world.insert_resource(benilla_world::terrain_stream::ViewFocus::body(
+        [0.0, 0.0, 0.0],
+        true,
+    ));
     world.insert_resource(benilla_world::terrain_stream::CurrentArea(Some(zone)));
     let mut player = crate::player::Player::default();
     player.active = true;

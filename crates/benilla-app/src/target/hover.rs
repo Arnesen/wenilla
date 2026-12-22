@@ -2,7 +2,7 @@
 //! GameObject into [`super::HoveredObject`], as the reference's pick (`0x481190` → `0x7089c0`)
 //! finds them.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use benilla_assets::ModelAnimations;
 use benilla_protocol::EntityKind;
@@ -18,7 +18,8 @@ use crate::ui_script::PointerOverUi;
 use benilla_world::billboard::BillboardCard;
 use benilla_world::collision::PickOccluder;
 use benilla_world::interact::{
-    ray_mesh_bounds, ray_posed_mesh, CreaturePickPart, DoodadOccluders, GoPickPart, PickParts,
+    cast_pick_ray, cast_pick_ray_inflated, ray_mesh_bounds, ray_posed_mesh, CreaturePickPart,
+    DoodadOccluders, GoPickPart, PickMesh, PickParts,
 };
 use benilla_world::view::WorldCamera;
 
@@ -282,8 +283,27 @@ pub(super) struct UnitPicker<'w, 's> {
         ),
         With<CreaturePickPart>,
     >,
+    // A unit's billboard batches: world roots, each following a joint or anchor under its unit.
+    #[allow(clippy::type_complexity)]
+    cards:
+        Query<'w, 's, (Entity, &'static BillboardCard), (With<CreaturePickPart>, With<PickMesh>)>,
+    // The cards' narrow phase, the one the GameObject pick casts.
+    card_geo: PickParts<'w, 's>,
+    // The climb from a card's followed entity to its unit.
+    child_of: Query<'w, 's, &'static ChildOf>,
     // The pick's guid and kind; the kind decides which slot of `Hovered` a hit lands in.
     units: Query<'w, 's, (&'static Guid, &'static NetEntity)>,
+}
+
+/// A unit's rank on the pick's halo ladder (`0x480c90`): alive 3; a dead unit 2 when lootable
+/// (`0x6003a0`, dynamic flag 0x1) and a corpse 2 when `CORPSE_DYNFLAG_LOOTABLE` (`0x480cec`), else
+/// 0, below a GameObject's 1.
+fn halo_rank(dead: bool, lootable: bool) -> u8 {
+    match (dead, lootable) {
+        (false, _) => 3,
+        (true, true) => 2,
+        (true, false) => 0,
+    }
 }
 
 /// A pick candidate: the unit, its pass-2 priority, its parts' mesh ids and its posed palette.
@@ -307,7 +327,7 @@ impl UnitPicker<'_, '_> {
     /// against the playing sequence's bounds sphere. Pass 1: the ray against the posed render mesh,
     /// nearest wins. Pass 2, the mouse pick's retry when pass 1 hit nothing anywhere: every vertex
     /// pushed 1 model unit along its skinned normal, a halo of about a yard, won by the last pick,
-    /// else the higher priority (alive 3, dead 2), else the nearer. Every model chained to a unit
+    /// else the higher rank ([`halo_rank`]), else the nearer. Every model chained to a unit
     /// is its geometry ([`pick_model_roots`]); a unit with no skinned parts takes a box test at
     /// pass-1 level. A world hit nearer than `limit` drops the pick. `sticky` is the last pick, which
     /// outranks everything in pass 2 (the reference's anti-flicker cache).
@@ -325,6 +345,9 @@ impl UnitPicker<'_, '_> {
             child_sets,
             parts,
             meshes,
+            cards,
+            card_geo,
+            child_of,
             units,
         } = self;
 
@@ -332,6 +355,9 @@ impl UnitPicker<'_, '_> {
         let mut candidates: Vec<Candidate> = Vec::new();
         // Units with skinned parts: out of the box fallback even when the broad phase rejects them.
         let mut faithful: HashSet<Entity> = HashSet::new();
+        // Every unit past the filters and the broad phase, with its pass-2 priority: the units a
+        // billboard card's hit may name.
+        let mut admitted: HashMap<Entity, u8> = HashMap::new();
         for (entity, is_self, gt, net, anims, drv, store, children, mount_child, drawn, held) in
             roots.iter()
         {
@@ -346,10 +372,19 @@ impl UnitPicker<'_, '_> {
                 continue;
             }
             let Some(children) = children else { continue };
+            // A corpse has no UNIT block, so its health reads 0 and `unit_is_dead()` would answer
+            // dead for it.
+            let priority = match (net.kind == EntityKind::Corpse, store) {
+                (true, s) => halo_rank(true, s.is_some_and(|s| s.0.corpse_lootable())),
+                (false, Some(s)) if s.0.unit_is_dead() => halo_rank(true, s.0.unit_lootable()),
+                (false, _) => halo_rank(false, false),
+            };
             let worn = held.map_or(&[][..], |h| h.spawned_slots().as_slice());
             // Membership in `faithful` is decided before the broad phase rejects; the parts are
             // collected below, for the survivors only.
             if !children.iter().any(|c| parts.contains(c)) && worn.iter().all(Option::is_none) {
+                // Its cards still take the narrow test: no skeleton's sphere bounds them.
+                admitted.insert(entity, priority);
                 continue; // static/cube unit → the AABB fallback below
             }
             faithful.insert(entity);
@@ -370,6 +405,7 @@ impl UnitPicker<'_, '_> {
                     continue;
                 }
             }
+            admitted.insert(entity, priority);
             // The skinning matrices of one skeleton's parts, as of last frame's propagated pose.
             let palette_of =
                 |sk: &[(&Mesh3d, &benilla_world::rig_palette::RigPart)]| -> Option<Vec<Mat4>> {
@@ -378,16 +414,6 @@ impl UnitPicker<'_, '_> {
                         pose.palettes.world_palette(rig.slot, rig.bones() as usize)
                     })
                 };
-            // The pass-2 ladder (`0x480c90`): alive 3, dead 2, a corpse 2 when
-            // `CORPSE_DYNFLAG_LOOTABLE`, else 0 (`0x480cec`). A corpse has no UNIT block, so its
-            // health reads 0 and `unit_is_dead()` would answer dead for it.
-            let priority = if net.kind == EntityKind::Corpse {
-                u8::from(store.is_some_and(|s| s.0.corpse_lootable())) * 2
-            } else if store.is_some_and(|s| s.0.unit_is_dead()) {
-                2
-            } else {
-                3
-            };
             // One candidate per model instance, all resolving to this unit. A partless body is no
             // reason to stop: a trigger creature's whole visible self can be what it wears.
             for root in pick_model_roots(entity, worn, mount_child.map(|mc| mc.0)) {
@@ -407,6 +433,27 @@ impl UnitPicker<'_, '_> {
             }
         }
 
+        // The admitted units' billboard batches, by card. The narrow phase walks every batch of the
+        // model, billboards included (`0x7089c0`), but not one drawn at alpha 0 (`0x7090c2`): a
+        // card then hides (`0x707b3a`), and the cast tests only what was drawn. A dead ghost's hood shadow (`Creature\Ghost2\Ghost2.m2` batch
+        // 2, black32) fades in as its death sequence fades the body out: its corpse's one batch.
+        let card_unit = |card: &BillboardCard| -> Option<(Entity, u8)> {
+            let mut cur = card.follows()?;
+            for _ in 0..NET_WALK_HOPS {
+                if units.contains(cur) {
+                    return admitted.get(&cur).map(|&p| (cur, p));
+                }
+                cur = child_of.get(cur).ok()?.parent();
+            }
+            None
+        };
+        let card_units: HashMap<Entity, (Entity, u8)> = cards
+            .iter()
+            .filter_map(|(e, card)| card_unit(card).map(|owner| (e, owner)))
+            .collect();
+        let card_set: bevy::platform::collections::HashSet<Entity> =
+            card_units.keys().copied().collect();
+
         // Pass 1: the exact posed mesh, nearest wins, unbounded as in the reference; occlusion is
         // one compare on the result, below.
         let mut best: Option<(f32, Entity)> = None;
@@ -418,6 +465,11 @@ impl UnitPicker<'_, '_> {
                 if best.is_none_or(|(bt, _)| t < bt) {
                     best = Some((t, *entity));
                 }
+            }
+        }
+        if let Some((card, hit)) = cast_pick_ray(ray, &card_set, card_geo, false).first() {
+            if best.is_none_or(|(bt, _)| hit.distance < bt) {
+                best = Some((hit.distance, card_units[card].0));
             }
         }
 
@@ -452,22 +504,36 @@ impl UnitPicker<'_, '_> {
         }
 
         // Pass 2, when nothing hit exactly: the halo, won by the priority ladder, not distance.
+        let mut halo = None;
         if best.is_none() {
             let mut best2: Option<(f32, u32, Entity)> = None;
-            for (entity, priority, mesh_ids, palette) in &candidates {
-                let hit = mesh_ids
-                    .iter()
-                    .filter_map(|id| ray_posed_mesh(mesh_assets, *id, palette, origin, dir, true))
-                    .min_by(f32::total_cmp);
-                let Some(t) = hit else { continue };
-                let prio = if *sticky == Some(*entity) {
+            let posed = candidates
+                .iter()
+                .filter_map(|(entity, rank, mesh_ids, palette)| {
+                    mesh_ids
+                        .iter()
+                        .filter_map(|id| {
+                            ray_posed_mesh(mesh_assets, *id, palette, origin, dir, true)
+                        })
+                        .min_by(f32::total_cmp)
+                        .map(|t| (*entity, *rank, t))
+                });
+            let carded = cast_pick_ray_inflated(ray, &card_set, card_geo)
+                .into_iter()
+                .map(|(card, hit)| {
+                    let (unit, rank) = card_units[&card];
+                    (unit, rank, hit.distance)
+                });
+            for (entity, rank, t) in posed.chain(carded) {
+                let prio = if *sticky == Some(entity) {
                     u32::MAX // the sticky cache outranks everything
                 } else {
-                    *priority as u32
+                    u32::from(rank)
                 };
                 let wins = best2.is_none_or(|(bt, bp, _)| prio > bp || (prio == bp && t < bt));
                 if wins {
-                    best2 = Some((t, prio, *entity));
+                    best2 = Some((t, prio, entity));
+                    halo = Some(u32::from(rank));
                 }
             }
             best = best2.map(|(t, _, e)| (t, e));
@@ -504,6 +570,7 @@ impl UnitPicker<'_, '_> {
             }
             // Set on every arm, the refusal included (`Hovered::refused`).
             hovered.distance = t;
+            hovered.halo = halo;
         }
         *sticky = best.map(|(_, e)| e);
         hovered
@@ -644,20 +711,42 @@ fn net_entity_of(
 }
 
 /// What the GameObject gates read beside the object's store: the template cache (GENERIC's
-/// eligibility is its `data[1]`, MEETINGSTONE's its `data[2]`), the faction catalog, and the
-/// meeting-stone queue, the reference's `[0xb72038]`.
+/// eligibility is its `data[1]`, MEETINGSTONE's its `data[2]`), the faction catalog, the
+/// meeting-stone queue, the reference's `[0xb72038]`, and a trap's lock row and creator.
 #[derive(bevy::ecs::system::SystemParam)]
-pub(crate) struct GoGateInputs<'w> {
+pub(crate) struct GoGateInputs<'w, 's> {
     pub(crate) templates: Res<'w, crate::go_templates::GameObjectTemplates>,
     pub(crate) factions: Option<Res<'w, super::ring::Factions>>,
     /// Absent in a net-less build, read as the reference's zeroed `[0xb72038]`: not queued.
     pub(crate) stone: Option<Res<'w, crate::ui_dialog_verbs::MeetingStone>>,
+    /// `Lock.dbc`, for a trap's lock row (`0x5f8180`).
+    pub(crate) locks: Option<Res<'w, crate::go_templates::Locks>>,
+    /// The streamed objects, for a trap's creator (`0x5f2ffe`).
+    pub(crate) objects: crate::net::Objects<'w, 's>,
 }
 
-impl GoGateInputs<'_> {
+impl GoGateInputs<'_, '_> {
     /// `[0xb72038]`, the area we are queued at, or 0.
     pub(crate) fn queued_area(&self) -> u32 {
         self.stone.as_deref().map_or(0, |s| s.area)
+    }
+
+    /// The gate's inputs for the GameObject `go`.
+    fn overrides(
+        &self,
+        go: &ObjectStore,
+        go_guid: Option<u64>,
+        self_store: Option<&ObjectStore>,
+    ) -> crate::target::cursor_mode::GoOverrides {
+        crate::target::cursor_mode::go_overrides(
+            go,
+            go_guid,
+            self_store,
+            &self.templates,
+            self.locks.as_deref(),
+            self.queued_area(),
+            &self.objects,
+        )
     }
 }
 
@@ -667,7 +756,7 @@ pub(super) struct ObjectPicker<'w, 's> {
     child_of: Query<'w, 's, &'static ChildOf>,
     guids: Query<'w, 's, &'static Guid>,
     stores: Query<'w, 's, &'static ObjectStore>,
-    go_gate: GoGateInputs<'w>,
+    go_gate: GoGateInputs<'w, 's>,
     self_q: Query<'w, 's, &'static ObjectStore, With<crate::net::SelfPlayer>>,
     parts: PickParts<'w, 's>,
     cache: GoPickSet<'w, 's>,
@@ -699,6 +788,7 @@ impl ObjectPicker<'_, '_> {
             target: None,
             guid: None,
             distance: f32::MAX,
+            halo: None,
         };
         let Self {
             child_of,
@@ -778,11 +868,14 @@ impl ObjectPicker<'_, '_> {
 
         // Pass 2, only when nothing hit anywhere, units included (one resolve in the reference):
         // the geometry pushed 1 model unit along its normals, a halo of about a yard that makes a
-        // wispy herb clickable around its leaves. Every unit outranks every GameObject on that
-        // ladder, so a unit hover keeps it shut. The reference's sticky pick is cross-type and can
-        // hold a GameObject over a unit's halo; here the unit wins that pick.
+        // wispy herb clickable around its leaves. A GameObject ranks at most 1 on that ladder, so
+        // an exact unit hit or a halo ranked above it keeps it shut ([`go_is_nearest`] settles a
+        // dead unit's 0). The reference's sticky pick is cross-type and can hold a GameObject over
+        // a unit's halo; here each pick keeps its own, and the ladder ranks decide between them.
+        let mut halo = None;
         if best.is_none() {
-            if unit_hovered.target.is_some() {
+            let unit_holds = unit_hovered.any().is_some() || unit_hovered.refused;
+            if unit_holds && unit_hovered.halo.is_none_or(|rank| rank > 1) {
                 *sticky = None;
                 return nothing;
             }
@@ -790,40 +883,30 @@ impl ObjectPicker<'_, '_> {
             for (part, hit) in benilla_world::interact::cast_pick_ray_inflated(ray, pickable, parts)
             {
                 let net = resolve_net(part);
+                // `0x480c90`: highlightable 1, else 0. A store not yet streamed reads
+                // highlightable, the eligibility gate's own default.
+                let rank = stores.get(net).map_or(1, |s| {
+                    let reaction = crate::target::cursor_mode::go_reaction(
+                        go_gate.factions.as_deref(),
+                        s.0.gameobject_faction(),
+                        self_store,
+                    );
+                    let go_guid = guids.get(net).ok().map(|g| g.0);
+                    let overrides = go_gate.overrides(s, go_guid, self_store);
+                    u32::from(crate::target::cursor_mode::go_highlightable(
+                        s, reaction, overrides,
+                    ))
+                });
                 let prio = if *sticky == Some(net) {
                     u32::MAX // the sticky cache outranks everything
                 } else {
-                    // `0x480c90`: highlightable 1, else 0. A store not yet streamed reads
-                    // highlightable, the eligibility gate's own default.
-                    stores.get(net).map_or(1, |s| {
-                        let reaction = crate::target::cursor_mode::go_reaction(
-                            go_gate.factions.as_deref(),
-                            s.0.gameobject_faction(),
-                            self_store,
-                        );
-                        let go_guid = guids.get(net).ok().map(|g| g.0);
-                        let overrides = crate::target::cursor_mode::GoOverrides {
-                            channel_owned: crate::target::cursor_mode::fishing_channel_owned(
-                                self_store, go_guid,
-                            ),
-                            meeting_stone_queued: crate::target::cursor_mode::meeting_stone_queued(
-                                go_gate
-                                    .templates
-                                    .of(&s.0)
-                                    .and_then(|t| t.meeting_stone)
-                                    .map(|m| m.area),
-                                go_gate.queued_area(),
-                            ),
-                        };
-                        u32::from(crate::target::cursor_mode::go_highlightable(
-                            s, reaction, overrides,
-                        ))
-                    })
+                    rank
                 };
                 let wins =
                     best2.is_none_or(|(bt, bp, _)| prio > bp || (prio == bp && hit.distance < bt));
                 if wins {
                     best2 = Some((hit.distance, prio, part));
+                    halo = Some(rank);
                 }
             }
             best = best2.map(|(t, _, e)| (t, e));
@@ -865,16 +948,7 @@ impl ObjectPicker<'_, '_> {
                 store.0.gameobject_dynamic_flags(),
                 tmpl.map(|t| t.highlight_column),
                 reaction,
-                crate::target::cursor_mode::GoOverrides {
-                    channel_owned: crate::target::cursor_mode::fishing_channel_owned(
-                        self_store,
-                        Some(guid.0),
-                    ),
-                    meeting_stone_queued: crate::target::cursor_mode::meeting_stone_queued(
-                        tmpl.and_then(|t| t.meeting_stone).map(|m| m.area),
-                        go_gate.queued_area(),
-                    ),
-                },
+                go_gate.overrides(store, Some(guid.0), self_store),
             ) {
                 if probing {
                     cache.report.say(format!(
@@ -916,6 +990,7 @@ impl ObjectPicker<'_, '_> {
             target: Some(net_entity),
             guid: Some(guid.0),
             distance,
+            halo,
         }
     }
 }
@@ -1041,6 +1116,15 @@ mod tests {
     use super::*;
     use crate::spell::targeting::corpse_fixture as fx;
     use bevy::ecs::system::RunSystemOnce;
+
+    /// A dead unit that is not lootable (looted, or someone else's tag) ranks 0 on the halo
+    /// ladder, below a GameObject's 1, so a herb beside it takes the pick (`0x480c90`).
+    #[test]
+    fn a_dead_unit_ranks_on_the_halo_ladder_only_while_lootable() {
+        assert_eq!(halo_rank(false, false), 3);
+        assert_eq!(halo_rank(true, true), 2);
+        assert_eq!(halo_rank(true, false), 0);
+    }
 
     /// The plate hover the pick reads is this frame's walk's: a plate's leave publishes the loss
     /// inside the walk (`0x7cb8b0`), so a pick a frame behind would publish the plate again.
@@ -1580,6 +1664,59 @@ mod tests {
             fx::caster(1.5),
         ));
         world
+    }
+
+    /// A dead Writhing Highborne (`Creature\Ghost2\Ghost2.m2`): its death sequence fades both body
+    /// batches to alpha 0, so they park, and fades in batch 2, a billboard card on bone 0 that is a
+    /// world root following a joint under the unit. The narrow phase walks every drawn batch,
+    /// billboards included (`0x7089c0`), so the card picks its unit, and not once it hides.
+    #[test]
+    fn a_dead_units_billboard_card_takes_the_pick() {
+        use bevy::camera::visibility::SetViewVisibility;
+
+        let mut world = unit_pick_world();
+        let body = world
+            .spawn((
+                Guid(0xf130_0008_8100_9251),
+                NetEntity {
+                    kind: EntityKind::Unit,
+                    display_id: None,
+                    scale: 1.0,
+                },
+                GlobalTransform::default(),
+                InheritedVisibility::VISIBLE,
+                unit_store(2, 0, 0),
+            ))
+            .id();
+        // The rig: model root, then the bone-0 joint the card follows. No part is drawn.
+        let root = world.spawn(ChildOf(body)).id();
+        let joint = world.spawn(ChildOf(root)).id();
+        // A small card facing the camera at the origin: the plane WoW x = 0.
+        let shadow = std::sync::Arc::new(benilla_formats::RenderSubmesh {
+            positions: vec![[0.0, -0.2, -0.2], [0.0, 0.2, -0.2], [0.0, 0.0, 0.2]],
+            indices: vec![0, 1, 2],
+            ..Default::default()
+        });
+        let card = world
+            .spawn((
+                card(0, joint),
+                PickMesh(shadow),
+                CreaturePickPart,
+                GlobalTransform::default(),
+                ViewVisibility::HIDDEN,
+            ))
+            .id();
+        // Drawn this frame.
+        world.get_mut::<ViewVisibility>(card).unwrap().set_visible();
+        let hovered = pick_under(&mut world, None);
+        assert_eq!(hovered.target, Some(body), "the card picks its dead unit");
+
+        world.entity_mut(card).insert(ViewVisibility::HIDDEN);
+        assert_eq!(
+            pick_under(&mut world, None).target,
+            None,
+            "a card at alpha 0 hides and leaves the pick"
+        );
     }
 
     /// `0x480610` while a word stands: a unit the word cannot take is no candidate, so the one
@@ -2136,6 +2273,61 @@ mod tests {
         let chest = chest_at(&mut world, 0xF110_0000_0700_0001, 7, 0.0, 0x10);
         assert_eq!(go_pick_under(&mut world, None), None, "not eligible");
         assert_eq!(go_pick_under(&mut world, Some(0x4800)), Some(chest));
+    }
+
+    /// The TRAP arm of `0x5f2f80`: a lock row first (`0x5f2fb4`), then a streamed player creator
+    /// must carry `UNIT_FLAG_PVP` (`0x5f3019`). Any other creator, or one not streamed, passes.
+    #[test]
+    fn a_trap_is_hovered_by_its_lock_row_and_its_creators_pvp_flag() {
+        use benilla_protocol::field::FIELD_OBJECT_ENTRY;
+        const CREATOR: u64 = 0x42;
+        const NPC: u64 = 0xF130_0000_0100_0001;
+        let hovered = |lock_id: i32, created_by: u64, streamed: Option<(u64, u32, u32)>| {
+            let mut world = go_pick_world();
+            let mut data = [0; 24];
+            data[0] = lock_id;
+            world
+                .resource_mut::<crate::go_templates::GameObjectTemplates>()
+                .insert(9, 6, "Trap".into(), &data);
+            let trap = chest_at(&mut world, 0xF110_0000_0900_0003, 9, 0.0, 0);
+            world
+                .entity_mut(trap)
+                .insert(ObjectStore(benilla_protocol::ObjectFields::from_pairs(&[
+                    (2, 0x21),
+                    (FIELD_OBJECT_ENTRY, 9),
+                    (6, created_by as u32),
+                    (7, (created_by >> 32) as u32),
+                    (20, 14), // a faction, unresolved here, which the inverted term passes
+                    (21, 6),
+                ])));
+            if let Some((guid, object_type, unit_flags)) = streamed {
+                let creator = world
+                    .spawn((
+                        Guid(guid),
+                        ObjectStore(benilla_protocol::ObjectFields::from_pairs(&[
+                            (2, object_type),
+                            (46, unit_flags),
+                        ])),
+                    ))
+                    .id();
+                let mut index = world.resource_mut::<crate::net::GuidIndex>();
+                index.0.insert(guid, creator);
+            }
+            go_pick_under(&mut world, None) == Some(trap)
+        };
+        assert!(hovered(55, 0, None), "a locked trap nobody made");
+        assert!(!hovered(0, 0, None), "lockId 0");
+        assert!(!hovered(99, 0, None), "a lockId with no row");
+        assert!(hovered(55, CREATOR, None), "its creator is not streamed");
+        assert!(
+            !hovered(55, CREATOR, Some((CREATOR, 0x19, 0x8))),
+            "unflagged"
+        );
+        assert!(
+            hovered(55, CREATOR, Some((CREATOR, 0x19, 0x1008))),
+            "flagged"
+        );
+        assert!(hovered(55, NPC, Some((NPC, 0x9, 0))), "a creature's trap");
     }
 
     /// Naxxramas's "Unholy Axe" is an `InvisibleStalker` body with no vertices holding a real axe,

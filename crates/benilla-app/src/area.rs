@@ -218,6 +218,12 @@ pub(crate) fn feed_zone_events(
         if me.is_empty() {
             return None;
         }
+        // The leaf and the indoor claim come from one node in one pass (`0x67e510`). While the
+        // body's world streams in, the leaf still holds the old place's answer and the claim is
+        // already the new one's, so nothing commits until both are the body's.
+        if !world.area_settled() {
+            return None;
+        }
         let leaf = world.area()?;
         // An unknown id keeps the last state, as the resolver does for areaId 0.
         let leaf_row = areas.0.get(leaf)?;
@@ -668,6 +674,10 @@ mod tests {
         let mut app = crate::game_plugins::schedule_tests::headless_client_unrun();
         let world = app.world_mut();
         benilla_world::world_point::init_world_point_resources(world);
+        world.insert_resource(benilla_world::terrain_stream::ViewFocus::body(
+            [0.0, 0.0, 0.0],
+            true,
+        ));
         let (tx, _rx) = crossbeam_channel::unbounded();
         world.insert_resource(NetCommands(tx));
         world.resource_mut::<SelfGuid>().0 = Some(ME);
@@ -728,6 +738,10 @@ mod tests {
         let mut app = crate::game_plugins::schedule_tests::headless_client_unrun();
         let world = app.world_mut();
         benilla_world::world_point::init_world_point_resources(world);
+        world.insert_resource(benilla_world::terrain_stream::ViewFocus::body(
+            [0.0, 0.0, 0.0],
+            true,
+        ));
         let (tx, _rx) = crossbeam_channel::unbounded();
         world.insert_resource(NetCommands(tx));
         world.resource_mut::<SelfGuid>().0 = Some(ME);
@@ -795,6 +809,10 @@ mod tests {
         let mut app = crate::game_plugins::schedule_tests::headless_client_unrun();
         let world = app.world_mut();
         benilla_world::world_point::init_world_point_resources(world);
+        world.insert_resource(benilla_world::terrain_stream::ViewFocus::body(
+            [0.0, 0.0, 0.0],
+            true,
+        ));
         world.resource_mut::<SelfGuid>().0 = Some(ME);
         world.insert_resource(AreaTableRes(AreaTableCatalog::from_rows(vec![
             (
@@ -872,5 +890,120 @@ mod tests {
             "The Great Forge"
         ));
         assert!(whole_wmo_name_takes_the_zone("Ironforge", ""));
+    }
+
+    /// A far teleport into a building resolves the new zone only once the area leaf catches up:
+    /// the Deadmines, then the abbey's hall while the leaf is still the old place's (unsettled),
+    /// then the abbey's leaf once settled.
+    #[test]
+    fn a_teleport_into_a_building_names_the_new_zone() {
+        use crate::net::{Guid, GuidIndex, ObjectStore, SelfGuid, SelfPlayer};
+        use benilla_formats::{WmoArea, WmoAreaCatalog};
+        use benilla_protocol::messages::ObjectType;
+        use benilla_protocol::ObjectFields;
+        use benilla_ui::script::UiScript;
+        use benilla_world::terrain_stream::{CurrentArea, ViewFocus};
+        use benilla_world::wmo_portal::{CurrentAreaInterior, WmoInteriorKeys};
+
+        const ME: u64 = 0x7;
+        const WESTFALL: u32 = 40;
+        const DEADMINES: u32 = 1581;
+        const ELWYNN: u32 = 12;
+        const ABBEY: u32 = 24;
+
+        let mut app = crate::game_plugins::schedule_tests::headless_client_unrun();
+        let world = app.world_mut();
+        benilla_world::world_point::init_world_point_resources(world);
+        world.resource_mut::<SelfGuid>().0 = Some(ME);
+        world.insert_resource(AreaTableRes(AreaTableCatalog::from_rows(vec![
+            (
+                WESTFALL,
+                AreaTableRow {
+                    name: "Westfall".into(),
+                    ..row(0, 0)
+                },
+            ),
+            (
+                DEADMINES,
+                AreaTableRow {
+                    name: "The Deadmines".into(),
+                    zone_id: WESTFALL,
+                    ..row(0, 0)
+                },
+            ),
+            (
+                ELWYNN,
+                AreaTableRow {
+                    name: "Elwynn Forest".into(),
+                    ..row(0, 0)
+                },
+            ),
+            (
+                ABBEY,
+                AreaTableRow {
+                    name: "Northshire Abbey".into(),
+                    zone_id: ELWYNN,
+                    ..row(0, 0)
+                },
+            ),
+        ])));
+        let wmo_row = |id: u32, name: &str| WmoArea {
+            id,
+            sound_provider: [0; 2],
+            ambience: 0,
+            zone_music: 0,
+            intro_sound: 0,
+            area_table_id: 0,
+            name: name.into(),
+        };
+        benilla_world::wmo_portal::seat_wmo_areas(
+            world,
+            WmoAreaCatalog::from_rows([
+                (59, 1, 0, wmo_row(1, "Northshire Abbey")),
+                (59, 1, 1934, wmo_row(2, "Main Hall")),
+            ]),
+        );
+        world.insert_non_send_resource(UiScript::new().unwrap());
+        let store = ObjectStore(ObjectFields::from_pairs(&[]).into_created(ObjectType::Player));
+        let me = world.spawn((SelfPlayer, Guid(ME), store)).id();
+        world.resource_mut::<GuidIndex>().0.insert(ME, me);
+
+        let poll_zone = |app: &mut App| -> Option<String> {
+            let world = app.world_mut();
+            for _ in 0..10 {
+                world.run_system_cached(feed_zone_events).unwrap();
+            }
+            crate::script_calls::with_hosted_vm(world, |s| {
+                s.expect("a VM")
+                    .eval::<Option<String>>("return GetRealZoneText()")
+                    .unwrap()
+            })
+        };
+
+        let pos = [-8914.0, -136.0, 82.0];
+        // In the Deadmines, settled.
+        app.world_mut()
+            .insert_resource(CurrentArea(Some(DEADMINES)));
+        app.world_mut().insert_resource(ViewFocus::body(pos, true));
+        assert_eq!(poll_zone(&mut app).as_deref(), Some("Westfall"));
+
+        // Ported into the abbey's hall: the interior claim is the hall's, leaf still unsettled.
+        app.world_mut()
+            .insert_resource(CurrentAreaInterior(Some(WmoInteriorKeys {
+                wmo_id: 59,
+                name_set: 1,
+                group_area_id: 1934,
+            })));
+        app.world_mut().insert_resource(ViewFocus::body(pos, false));
+        assert_eq!(
+            poll_zone(&mut app).as_deref(),
+            Some("Westfall"),
+            "nothing resolves while the leaf still holds the old place"
+        );
+
+        // Settled: the leaf is the abbey's, the claim unchanged (standing still in the hall).
+        app.world_mut().insert_resource(CurrentArea(Some(ABBEY)));
+        app.world_mut().insert_resource(ViewFocus::body(pos, true));
+        assert_eq!(poll_zone(&mut app).as_deref(), Some("Elwynn Forest"));
     }
 }

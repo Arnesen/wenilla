@@ -1,7 +1,7 @@
 //! Remote-player dead-reckoning from relayed `MSG_MOVE_*`: flag-driven locomotion between the
 //! 500 ms heartbeats, and a jump played locally as a ballistic arc.
 
-use benilla_assets::coords::{bevy_to_wow, wow_to_bevy};
+use benilla_assets::coords::wow_to_bevy;
 use benilla_protocol::{JumpInfo, MoveSpeeds};
 use bevy::prelude::*;
 use bevy::time::Real;
@@ -45,6 +45,9 @@ pub(crate) struct RemoteMotion {
     /// runs on from it, not from the frame's start ([`drain_pending_moves`]). `None`, the
     /// whole frame.
     pub(crate) fired_at_ms: Option<f64>,
+    /// The mover's reference body between moves ([`RemoteBody`]); `None` until a step builds it
+    /// from the last applied move.
+    pub(crate) body: Option<RemoteBody>,
 }
 
 /// A relayed pose's height in both frames its packet carries: the world's, and the deck's while
@@ -147,6 +150,7 @@ pub(in crate::net) fn trace_relay(
         benilla_protocol::RelayVerb::Teleport => "tp",
         benilla_protocol::RelayVerb::Root(_) => "rt",
         benilla_protocol::RelayVerb::Pose => "tr",
+        benilla_protocol::RelayVerb::StopSwim => "ss",
         benilla_protocol::RelayVerb::Speed => "sp",
     };
     benilla_assets::trace::line(
@@ -363,6 +367,8 @@ pub(in crate::net) fn apply_move(
     rm.jump_xy_vel = jump_xy_vel;
     rm.last_apply_ms = now_ms;
     rm.last_apply_pos = ev.position;
+    // The move re-seeds the mover's reference body ([`reckon`] rebuilds it from the move).
+    rm.body = None;
 }
 
 /// The movement clock a relayed move is due by at its arrival: the time the movement tick last
@@ -398,14 +404,32 @@ pub(in crate::net) fn drain_pending_moves(
     tick.0 = Some(now_ms);
 }
 
-/// What a remote mover's step meets in the world: our own controller's sweep and capsule, as the
-/// reference drives every mover through one controller, and the liquid a water-walker stands on,
-/// which is queried, not swept.
+/// A remote mover's reference body (`CMovement`'s collision fields), kept between frames for what
+/// the wire does not carry: the steep-support bit and its anchor `+0x80`, and a fall the body
+/// started or ended on its own. Each applied move drops it ([`apply_move`]), and the next step
+/// rebuilds it from the move ([`reckon`]).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct RemoteBody {
+    pub(crate) body: benilla_collision::assemble::Body,
+    /// The fraction of a millisecond the last step left unresolved: the layer runs in whole ms.
+    pub(crate) carry_ms: f32,
+}
+
+/// What a remote mover's step meets in the world: the world's facets the reference layer resolves
+/// over (`0x6721b0`), each mover's own collision size (`+0xb0`, `+0xb4`, `+0xb8`), and the liquid a
+/// water-walker stands on, which is queried, not swept.
 #[derive(bevy::ecs::system::SystemParam)]
 pub(in crate::net) struct MoverWorld<'w, 's> {
     world: benilla_world::collision::WorldCollision<'w, 's>,
     liquid: benilla_world::world_point::UnitLiquid<'w, 's>,
-    capsule: Res<'w, crate::player::PlayerCapsule>,
+    bodies: Query<
+        'w,
+        's,
+        (
+            Option<&'static crate::entities::CollisionBody>,
+            Option<&'static crate::entities::CollisionHeight>,
+        ),
+    >,
 }
 
 /// One dead-reckoned step of a remote mover ([`reckon`]).
@@ -416,89 +440,116 @@ pub(in crate::net) struct Reckoned {
     pub(in crate::net) speed: f32,
     /// The horizontal travel the world took away.
     pub(in crate::net) held: f32,
+    /// The reference body after the step, for the caller to keep ([`RemoteBody`]); `None` when
+    /// the step was not resolved.
+    pub(in crate::net) body: Option<RemoteBody>,
 }
 
-/// `rm`'s step over `dt` from where it stands: its flags' advance ([`RemoteMotion::advance`]), then
-/// the world's say, grounded the swept capsule and step election, airborne the walls alone, since
-/// the arc owns its Z. The reference steps the tick and the late start's catch-up alike through
-/// `0x7c5360` and `0x616cb0` → `0x634040`. A flag-still mover is not resolved: `CMovement::Update`'s
-/// substep loop (`0x616e20`) and the per-mover tick (`0x6166f5`) both bail on `0x20ff`, which also
-/// keeps a standing mover from sinking where a WMO floor collider has not attached yet. A swimmer
-/// (the wire Z is its depth) and a rider (a deck-local pose) are not resolved either; with no
-/// `world`, nothing is. `modes` is the whole flags word, granted modes included.
+/// `rm`'s step over `dt` from where it stands: its flags' advance ([`RemoteMotion::advance`]) gives
+/// the facing and the gait, and the world has its say through the mover's reference body
+/// ([`RemoteBody`]), as the reference steps every listed mover (`0x615b10` → `0x616620`): the
+/// substep loop `0x616de0` hands `0x634040` the displacement `0x7c5360` gives (`0x616cb0` zeroes
+/// its vertical), grounded the direction bits' velocity, falling the locked heading at `+0x84`, and
+/// the fall's own arc lands it where the world stops it. The tick and the late start's catch-up
+/// step alike. A flag-still mover is not resolved: `CMovement::Update`'s substep loop (`0x616e20`)
+/// and the per-mover tick (`0x6166f5`) both bail on `0x20ff`, which also keeps a standing mover
+/// from sinking where a WMO floor collider has not attached yet. A swimmer (the wire Z is its
+/// depth) and a rider (a deck-local pose) are not resolved either; with no `world`, nothing is.
+/// `modes` is the whole flags word, granted modes included; `owner` what its unit says of it.
+#[allow(clippy::too_many_arguments)] // the step's whole input
 pub(in crate::net) fn reckon(
     e: Entity,
     rm: &RemoteMotion,
     speeds: MoveSpeeds,
     modes: u32,
+    owner: crate::player::MoverOwner,
     riding: bool,
     dt: std::time::Duration,
     world: Option<&MoverWorld>,
 ) -> Reckoned {
     let dt_s = dt.as_secs_f32();
-    let (mut pos, orientation, vertical_velocity, speed) = rm.advance(speeds, dt_s);
+    let (mut pos, orientation, mut vertical_velocity, speed) = rm.advance(speeds, dt_s);
     let mut held = 0.0f32;
-    let airborne = rm.flags & move_flags::FALLING != 0;
     let afloat = rm.flags & move_flags::SWIMMING != 0;
     let integrating = rm.flags & move_flags::INTEGRATED != 0 || idle_gate_disabled();
     let resolver = world.filter(|_| integrating && !afloat && !riding && !flat_extrapolation());
+    let mut kept = None;
     if let Some(MoverWorld {
         world,
         liquid,
-        capsule,
+        bodies,
     }) = resolver
     {
-        let half_h = Vec3::Y * (crate::player::CAPSULE_HEIGHT * 0.5);
-        let from = wow_to_bevy(rm.wow_pos) + half_h;
-        // Grounded this is horizontal; airborne it carries the arc's vertical.
-        let vel = if dt_s > 1.0e-6 {
-            (wow_to_bevy(pos) + half_h - from) / dt_s
+        let (size, height) = bodies.get(e).unwrap_or((None, None));
+        let size = size.copied().unwrap_or_default();
+        let (mut body, carry) = rm
+            .body
+            .map_or_else(|| (body_from_move(rm), 0.0), |b| (b.body, b.carry_ms));
+        body.st.pos = rm.wow_pos;
+        body.st.radius = size.radius;
+        body.height = height.copied().unwrap_or_default().0;
+        // `0x617430`: `+0xb8` while a player drives the unit, else 2.0; `0x5fa550` also picks the
+        // walkable limit, cos 50° or cos 80°.
+        body.step_height = if owner.driven {
+            size.step
         } else {
-            Vec3::ZERO
+            crate::player::CREATURE_STEP_UP_HEIGHT
         };
-        let resolved_center = if airborne {
-            crate::player::mover::airborne_step(world, &capsule.0, from, vel, dt)
+        body.player_driven = owner.driven;
+        body.hover_rise = crate::player::HOVER_CLIMB_RATE;
+        body.st.vmax_land = TERMINAL_VELOCITY;
+        body.st.vmax_swim = crate::player::FEATHER_TERMINAL_VELOCITY;
+        // The wire's motion bits with the body's own fall, steep-support and falling-far state,
+        // which the body keeps between moves; the granted hover raises it a yard (`0x636e81`).
+        const OWN: u32 = move_flags::FALLING | 0x0400_0000 | 0x4000;
+        body.st.flags =
+            (rm.flags & !OWN & !0x4000_0000) | (body.st.flags & OWN) | (modes & move_flags::HOVER);
+        body.walk = rm.walk_velocity(speeds, orientation);
+        // `0x7c5360`'s displacement: falling, the locked heading at the locked speed; grounded,
+        // the direction bits' velocity, which is the current speed and heading too.
+        // The layer runs in whole ms; the displacement covers exactly those, the fraction carried.
+        let total = dt_s * 1000.0 + carry;
+        let ms = total.floor().max(0.0);
+        let carry_out = total - ms;
+        let secs = ms * 0.001;
+        let disp = if body.st.flags & move_flags::FALLING != 0 {
+            let v = body.st.f84 * secs;
+            [body.st.f68 * v, body.st.f6c * v, 0.0]
         } else {
-            // The mover's granted modes: `HOVER` raises it a yard (`0x636e81`), and
-            // `WATER_WALKING` makes the liquid plane floor (`0x63162e`) unless swimming
-            // (`0x631617`). The local mover's aim-pitch gate has no meaning here. No steep-support
-            // bit is carried between packets; the next packet's Z corrects that.
-            let water = (modes & move_flags::WATER_WALKING != 0
-                && modes & move_flags::SWIMMING == 0)
-                .then(|| {
-                    liquid
-                        .liquid_at(e, pos)
-                        .map(|hit| wow_to_bevy(pos).y + (hit.surface_z - pos[2]))
-                })
-                .flatten();
-            let g = crate::player::mover::grounded_step(
-                world,
-                &capsule.0,
-                from,
-                vel,
-                dt,
-                crate::player::mover::Support {
-                    // `0x5fa550` is true for an uncharmed player, so the step height is 1.0.
-                    rise: crate::player::STEP_UP_HEIGHT,
-                    offset: if modes & move_flags::HOVER != 0 {
-                        crate::player::HOVER_HEIGHT
-                    } else {
-                        0.0
-                    },
-                    water,
-                    steep: false,
-                },
-            );
-            // No floor found: a remote has no fall election, so keep the packet's height and
-            // take only the horizontal.
-            match g.unsupported {
-                Some(_) => Vec3::new(g.center.x, from.y, g.center.z),
-                None => g.center,
+            let [x, y] = body.walk;
+            let speed = x.hypot(y);
+            body.st.f84 = speed;
+            if speed > 0.0 {
+                body.st.f68 = x / speed;
+                body.st.f6c = y / speed;
             }
+            [x * secs, y * secs, 0.0]
         };
-        let resolved = bevy_to_wow(resolved_center - half_h);
-        held = (pos[0] - resolved[0]).hypot(pos[1] - resolved[1]);
+        let intended = [rm.wow_pos[0] + disp[0], rm.wow_pos[1] + disp[1]];
+        // `WATER_WALKING` makes the liquid plane floor unless swimming or pitched at or below −37°
+        // (`0x631610`-`0x63162e`).
+        let water_walk = modes & move_flags::WATER_WALKING != 0
+            && modes & move_flags::SWIMMING == 0
+            && rm.pitch > crate::player::WATER_WALK_PITCH_FLOOR;
+        let water = water_walk
+            .then(|| liquid.liquid_at(e, rm.wow_pos).map(|hit| hit.surface_z))
+            .flatten();
+        let mask = crate::player::mover::class_word(owner.driven, water.is_some(), owner.ghost);
+        // A pass whose world query fails, over a world not loaded, skips the time left
+        // (`0x634154` → `0x615ae0`, `0x6342a3`): the mover stands where it got to.
+        crate::player::mover::resolve_body(&mut body, world, disp, ms as i32, mask, water);
+        let resolved = body.st.pos;
+        held = (intended[0] - resolved[0]).hypot(intended[1] - resolved[1]);
         pos = resolved;
+        vertical_velocity = if body.st.flags & move_flags::FALLING != 0 {
+            -crate::player::mover::reference_fall_speed(&body.st)
+        } else {
+            0.0
+        };
+        kept = Some(RemoteBody {
+            body,
+            carry_ms: carry_out,
+        });
     }
     Reckoned {
         pos,
@@ -506,7 +557,47 @@ pub(in crate::net) fn reckon(
         vertical_velocity,
         speed,
         held,
+        body: kept,
     }
+}
+
+/// A remote mover's reference body as its last applied move leaves it: the pose and flags, a fall
+/// re-seeded at the current height with the arc's current vertical speed (`+0xa0`, up negative;
+/// the same parabola as the packet's own launch and fall time), and its frozen horizontal.
+fn body_from_move(rm: &RemoteMotion) -> benilla_collision::assemble::Body {
+    let mut body = benilla_collision::assemble::Body::default();
+    body.st.pos = rm.wow_pos;
+    body.floor = rm.wow_pos[2];
+    body.support_pt = [0.0, 0.0, 1.0];
+    if rm.flags & move_flags::FALLING != 0 {
+        // The wire's falling-far bit rides with the fall (`0x4000`, set by `0x633240`).
+        body.st.flags = rm.flags & (move_flags::FALLING | 0x4000);
+        body.st.fa0 = -rm.vertical_velocity;
+        body.st.f78 = 0;
+        body.st.f7c = rm.wow_pos[2];
+        let speed = rm.jump_xy_vel[0].hypot(rm.jump_xy_vel[1]);
+        body.st.f84 = speed;
+        if speed > 0.0 {
+            body.st.f68 = rm.jump_xy_vel[0] / speed;
+            body.st.f6c = rm.jump_xy_vel[1] / speed;
+        }
+    }
+    body
+}
+
+/// What a relayed mover's unit says of it ([`crate::player::mover_owner`]), off its descriptor and
+/// `find`, the units in view by guid; with no descriptor yet, a player's.
+pub(in crate::net) fn owner_of<'a>(
+    store: Option<&'a crate::net::ObjectStore>,
+    find: impl Fn(u64) -> Option<&'a crate::net::ObjectStore>,
+) -> crate::player::MoverOwner {
+    store.map_or(
+        crate::player::MoverOwner {
+            driven: true,
+            ghost: false,
+        },
+        |s| crate::player::mover_owner(&s.0, |guid| find(guid).map(|u| &u.0)),
+    )
 }
 
 /// The late start's catch-up (`0x618bb0`, called at `0x618e5d` with the fire-time and the movement
@@ -524,6 +615,7 @@ pub(in crate::net) fn catch_up(
     late_ms: f64,
     speeds: MoveSpeeds,
     modes: u32,
+    owner: crate::player::MoverOwner,
     riding: bool,
     world: Option<&MoverWorld>,
 ) -> bool {
@@ -531,7 +623,8 @@ pub(in crate::net) fn catch_up(
         return false;
     }
     let late = std::time::Duration::from_secs_f64(late_ms / 1000.0);
-    let step = reckon(e, rm, speeds, modes, false, late, world);
+    let step = reckon(e, rm, speeds, modes, owner, false, late, world);
+    rm.body = step.body;
     rm.wow_pos = step.pos;
     rm.orientation = step.orientation;
     rm.vertical_velocity = step.vertical_velocity;
@@ -547,6 +640,9 @@ pub(in crate::net) fn extrapolate_remote_units(
     time: Res<Time<Real>>,
     mut commands: Commands,
     world: MoverWorld,
+    // The units a charmed mover's `0x5fa550` follows its charm chain through.
+    units: Query<&crate::net::ObjectStore>,
+    index: Option<Res<crate::net::GuidIndex>>,
     // The runaway watch's last reported silent second per mover.
     mut warned: Local<bevy::platform::collections::HashMap<Entity, u32>>,
     // When each mover last wrote a `rem` line.
@@ -583,7 +679,12 @@ pub(in crate::net) fn extrapolate_remote_units(
                 std::time::Duration::from_secs_f64(rest)
             }
             None => time.delta(),
-        };
+        }
+        // A window over 250 ms steps its last 250 and skips the rest (`0x616642` →
+        // `0x61665f`, `0x615ae0`), which for a remote moves nothing.
+        .min(std::time::Duration::from_millis(
+            super::spline::TICK_WINDOW_MAX_MS,
+        ));
         let dt = step.as_secs_f32();
         if benilla_assets::trace::enabled() {
             let silent = now_ms - rm.last_apply_ms;
@@ -602,13 +703,18 @@ pub(in crate::net) fn extrapolate_remote_units(
         // `modes` is the whole flags word and feeds the step's support; its gate reads only the
         // pose's bits.
         let modes = rm.flags | granted.map_or(0, |m| m.0);
+        let owner = owner_of(store, |guid| {
+            units.get(*index.as_deref()?.0.get(&guid)?).ok()
+        });
         let Reckoned {
             mut pos,
             mut orientation,
             vertical_velocity,
             speed,
             held,
-        } = reckon(e, &rm, s, modes, riding, step, Some(&world));
+            body,
+        } = reckon(e, &rm, s, modes, owner, riding, step, Some(&world));
+        rm.body = body;
         // The pre-fire reconcile toward the queued head, facing (armed by `0x619030`) and position
         // (`0x619090`); a teleport arms neither (`@0x61904b`, `@0x6190bb`).
         if let Some(ev) = rm.pending.front() {
@@ -769,6 +875,55 @@ impl RemoteMotion {
         self.pending.is_empty() && tick.is_some_and(|t| fire_ms <= t)
     }
 
+    /// The direction bits' axis at `orientation`, unnormalised (`0x7c5a20`): forward less back,
+    /// left less right. Swimming, the forward axis is pitched: `0x7c5880` writes
+    /// `(cosY cosP, sinY cosP, sinP)`; the strafe axis stays level.
+    fn heading(flags: u32, pitch: f32, orientation: f32) -> [f32; 3] {
+        let swimming = flags & move_flags::SWIMMING != 0;
+        let (hp, vp) = if swimming {
+            (pitch.cos(), pitch.sin())
+        } else {
+            (1.0, 0.0)
+        };
+        let (fwd, left) = (
+            [orientation.cos(), orientation.sin()],
+            [-orientation.sin(), orientation.cos()],
+        );
+        let mut fwd_amt = 0.0f32;
+        if flags & move_flags::FORWARD != 0 {
+            fwd_amt += 1.0;
+        }
+        if flags & move_flags::BACKWARD != 0 {
+            fwd_amt -= 1.0;
+        }
+        let mut left_amt = 0.0f32;
+        if flags & move_flags::STRAFE_LEFT != 0 {
+            left_amt += 1.0;
+        }
+        if flags & move_flags::STRAFE_RIGHT != 0 {
+            left_amt -= 1.0;
+        }
+        [
+            fwd_amt * fwd[0] * hp + left_amt * left[0],
+            fwd_amt * fwd[1] * hp + left_amt * left[1],
+            fwd_amt * vp,
+        ]
+    }
+
+    /// The velocity (yd/s, WoW x and y) the direction bits give on the ground at `orientation`:
+    /// the speed `0x7c4c90(0)` along the heading `0x7c5a20` builds, zero with no direction bit
+    /// ([`benilla_collision::assemble::Body::walk`]). Read as the ground's whatever the fall bit.
+    pub(super) fn walk_velocity(&self, speeds: MoveSpeeds, orientation: f32) -> [f32; 2] {
+        let flags = self.flags & !(move_flags::FALLING | move_flags::SWIMMING);
+        let [dx, dy, _] = Self::heading(flags, 0.0, orientation);
+        let len = dx.hypot(dy);
+        if len <= 1.0e-4 {
+            return [0.0; 2];
+        }
+        let base = crate::net::current_speed(&speeds, flags);
+        [dx * base / len, dy * base / len]
+    }
+
     /// One frame of dead-reckoning: `(position, facing, vertical speed, horizontal speed)`.
     pub(super) fn advance(&self, speeds: MoveSpeeds, dt: f32) -> ([f32; 3], f32, f32, f32) {
         // Airborne, the direction and turn flags are ignored.
@@ -800,36 +955,7 @@ impl RemoteMotion {
         }
         let orientation = self.orientation + turn * speeds.turn_rate * dt;
 
-        // Swimming, the forward axis is pitched: `0x7c5880` writes `(cosY cosP, sinY cosP, sinP)`;
-        // the strafe axis stays level.
-        let swimming = self.flags & move_flags::SWIMMING != 0;
-        let (hp, vp) = if swimming {
-            (self.pitch.cos(), self.pitch.sin())
-        } else {
-            (1.0, 0.0)
-        };
-        let (fwd, left) = (
-            [orientation.cos(), orientation.sin()],
-            [-orientation.sin(), orientation.cos()],
-        );
-        let mut fwd_amt = 0.0f32;
-        if self.flags & move_flags::FORWARD != 0 {
-            fwd_amt += 1.0;
-        }
-        if self.flags & move_flags::BACKWARD != 0 {
-            fwd_amt -= 1.0;
-        }
-        let mut left_amt = 0.0f32;
-        if self.flags & move_flags::STRAFE_LEFT != 0 {
-            left_amt += 1.0;
-        }
-        if self.flags & move_flags::STRAFE_RIGHT != 0 {
-            left_amt -= 1.0;
-        }
-        let dx = fwd_amt * fwd[0] * hp + left_amt * left[0];
-        let dy = fwd_amt * fwd[1] * hp + left_amt * left[1];
-        let dz = fwd_amt * vp;
-
+        let [dx, dy, dz] = Self::heading(self.flags, self.pitch, orientation);
         let len = (dx * dx + dy * dy + dz * dz).sqrt();
         // `GetCurrentSpeed` (`0x7c4c90`), shared with the local controller; its walk arm
         // (`0x7c4d11`) comes before the run arm (`0x7c4d1d`), so a walking backpedal is a walk.
@@ -861,7 +987,6 @@ mod under_floor {
 
     use super::{extrapolate_remote_units, RelayChain, RemoteMotion};
     use crate::creature_anim::move_flags;
-    use crate::player::{PlayerCapsule, CAPSULE_HEIGHT, CAPSULE_RADIUS};
     use benilla_world::collision::ColliderEpoch;
 
     /// A building in Auberdine: terrain, the floor above it, and a wire Z a hair over the floor.
@@ -903,6 +1028,7 @@ mod under_floor {
             last_apply_ms: 0.0,
             last_apply_pos: [0.0, 0.0, wow_z],
             fired_at_ms: None,
+            body: None,
         }
     }
 
@@ -921,10 +1047,6 @@ mod under_floor {
         app.init_asset::<Mesh>().init_resource::<ColliderEpoch>();
         // An empty liquid world: no water anywhere.
         benilla_world::world_point::init_world_point_resources(app.world_mut());
-        app.insert_resource(PlayerCapsule(Collider::capsule(
-            CAPSULE_RADIUS,
-            CAPSULE_HEIGHT - 2.0 * CAPSULE_RADIUS,
-        )));
         // `update()` never runs plugin `finish()`, where avian seats its diagnostics resources.
         app.finish();
         app.cleanup();
@@ -1045,6 +1167,42 @@ mod under_floor {
         );
     }
 
+    /// A frame past 250 ms steps 250 of it and skips the rest (`0x616642` → `0x61665f`,
+    /// `0x615ae0`), so a one-second hitch moves a runner as far as a quarter second does.
+    #[test]
+    fn a_long_frame_steps_its_last_quarter_second() {
+        let run = |window: Duration| {
+            let (mut app, e) = half_arrived_world(move_flags::FORWARD);
+            app.world_mut().entity_mut(e).insert(crate::net::UnitSpeeds(
+                benilla_protocol::events::MoveSpeeds {
+                    walk: 2.0,
+                    run: 2.0,
+                    run_back: 2.0,
+                    swim: 2.0,
+                    swim_back: 2.0,
+                    turn_rate: 0.0,
+                },
+            ));
+            floor_at(&mut app, FLOOR_Y);
+            app.world_mut().resource_mut::<ColliderEpoch>().bump();
+            app.update();
+            let x0 = app.world().get::<RemoteMotion>(e).unwrap().wow_pos[0];
+            app.world_mut()
+                .resource_mut::<Time<Real>>()
+                .advance_by(window);
+            app.world_mut()
+                .run_system_once(extrapolate_remote_units)
+                .expect("extrapolate");
+            app.world().get::<RemoteMotion>(e).unwrap().wow_pos[0] - x0
+        };
+        let quarter = run(Duration::from_millis(250));
+        assert!(
+            (quarter - 0.5).abs() < 1.0e-3,
+            "a quarter second at 2 yd/s runs half a yard: {quarter}"
+        );
+        assert_eq!(run(Duration::from_secs(1)), quarter);
+    }
+
     /// The lever sinks a standing mover; it runs only with the env var set, since the lever is a
     /// process-wide `OnceLock`.
     #[test]
@@ -1063,5 +1221,253 @@ mod under_floor {
             z_of(&app, e) < TERRAIN_Y + 0.1,
             "with the idle gate off, a standing mover sinks onto the terrain under the building"
         );
+    }
+}
+
+/// A remote mover stepped on its own reference body ([`super::reckon`]).
+#[cfg(test)]
+mod on_its_body {
+    use avian3d::prelude::*;
+    use bevy::ecs::system::RunSystemOnce;
+    use bevy::prelude::*;
+    use std::time::Duration;
+
+    use super::{reckon, MoverWorld, RelayChain, RemoteMotion};
+    use crate::creature_anim::move_flags;
+    use crate::player::MoverOwner;
+    use benilla_protocol::MoveSpeeds;
+
+    /// 60 fps.
+    const FRAME: Duration = Duration::from_nanos(16_666_667);
+    const PLAYER: MoverOwner = MoverOwner {
+        driven: true,
+        ghost: false,
+    };
+
+    /// A headless world from a `(x, height)` polyline along WoW x (Bevy x), extruded 3 yd either
+    /// side, every face wound up and back at a body coming from −x.
+    fn world_from_profile(profile: &[(f32, f32)]) -> App {
+        const W: f32 = 3.0;
+        let mut app = App::new();
+        app.init_resource::<benilla_world::collision::MoverTraceExclusions>();
+        app.add_plugins((
+            MinimalPlugins,
+            bevy::transform::TransformPlugin,
+            bevy::asset::AssetPlugin::default(),
+            bevy::scene::ScenePlugin,
+            PhysicsPlugins::new(bevy::app::PostUpdate),
+        ));
+        app.init_asset::<Mesh>();
+        benilla_world::world_point::init_world_point_resources(app.world_mut());
+        let (mut verts, mut tris) = (Vec::new(), Vec::new());
+        for w in profile.windows(2) {
+            let (&(x0, y0), &(x1, y1)) = (&w[0], &w[1]);
+            let b = verts.len() as u32;
+            // WoW x is Bevy −z: the profile turned a quarter about up, which keeps the winding.
+            verts.extend([
+                Vec3::new(-W, y0, -x0),
+                Vec3::new(-W, y1, -x1),
+                Vec3::new(W, y1, -x1),
+                Vec3::new(W, y0, -x0),
+            ]);
+            tris.extend([[b, b + 2, b + 1], [b, b + 3, b + 2]]);
+        }
+        app.world_mut().spawn((
+            RigidBody::Static,
+            Collider::trimesh(verts, tris),
+            Transform::default(),
+        ));
+        app.finish();
+        app.cleanup();
+        app.update();
+        app
+    }
+
+    fn speeds() -> MoveSpeeds {
+        MoveSpeeds {
+            walk: 2.5,
+            run: 7.0,
+            run_back: 4.5,
+            swim: 4.0,
+            swim_back: 0.0,
+            turn_rate: std::f32::consts::PI,
+        }
+    }
+
+    fn mover(flags: u32, wow_pos: [f32; 3]) -> RemoteMotion {
+        RemoteMotion {
+            wow_pos,
+            orientation: 0.0,
+            flags,
+            pitch: 0.0,
+            speed: 0.0,
+            vertical_velocity: 0.0,
+            jump_xy_vel: [0.0; 2],
+            fall_start: None,
+            pending: std::collections::VecDeque::new(),
+            relay: RelayChain::default(),
+            last_apply_ms: 0.0,
+            last_apply_pos: wow_pos,
+            fired_at_ms: None,
+            body: None,
+        }
+    }
+
+    /// `n` frames of `rm`'s step, kept as [`super::extrapolate_remote_units`] keeps them.
+    fn step(app: &mut App, rm: RemoteMotion, owner: MoverOwner, n: usize) -> RemoteMotion {
+        step_by(app, rm, owner, vec![FRAME; n])
+    }
+
+    /// `rm`'s step over each of `frames` in turn.
+    fn step_by(
+        app: &mut App,
+        mut rm: RemoteMotion,
+        owner: MoverOwner,
+        frames: Vec<Duration>,
+    ) -> RemoteMotion {
+        app.world_mut()
+            .run_system_once(move |world: MoverWorld| {
+                for &frame in &frames {
+                    let r = reckon(
+                        Entity::PLACEHOLDER,
+                        &rm,
+                        speeds(),
+                        rm.flags,
+                        owner,
+                        false,
+                        frame,
+                        Some(&world),
+                    );
+                    rm.body = r.body;
+                    rm.wow_pos = r.pos;
+                    rm.orientation = r.orientation;
+                    rm.vertical_velocity = r.vertical_velocity;
+                    rm.speed = r.speed;
+                }
+                rm.clone()
+            })
+            .unwrap()
+    }
+
+    /// The arc flies on the body (`0x634040` → `0x635b00`), which lands where the world stops it
+    /// and ends its own fall before the server's landing arrives.
+    #[test]
+    fn a_falling_remote_lands_on_the_floor_on_its_own_body() {
+        let mut app = world_from_profile(&[(-20.0, 0.0), (20.0, 0.0)]);
+        let rm = step(
+            &mut app,
+            mover(move_flags::FALLING, [0.0, 0.0, 2.0]),
+            PLAYER,
+            60,
+        );
+        assert!(
+            rm.wow_pos[2].abs() < 1.0e-3,
+            "a 2 yd drop ends standing on the floor: z {}",
+            rm.wow_pos[2]
+        );
+        let body = rm.body.expect("the step keeps its body");
+        assert_eq!(
+            body.body.st.flags & move_flags::FALLING,
+            0,
+            "the landing ended the body's fall"
+        );
+        assert_eq!(rm.vertical_velocity, 0.0, "a landed body falls no more");
+    }
+
+    /// The tick runs whole ms (`0x61662f`): a frame under one moves nothing and its fraction
+    /// carries, so two 0.6 ms frames move a runner one ms of its run, no more and no less.
+    #[test]
+    fn a_remote_runs_whole_ms_and_carries_the_rest() {
+        let mut app = world_from_profile(&[(-20.0, 0.0), (20.0, 0.0)]);
+        let sub = Duration::from_micros(600);
+        let rm = step_by(
+            &mut app,
+            mover(move_flags::FORWARD, [0.0; 3]),
+            PLAYER,
+            vec![sub],
+        );
+        assert_eq!(rm.wow_pos[0], 0.0, "under a ms nothing steps");
+        let rm = step_by(&mut app, rm, PLAYER, vec![sub]);
+        assert!(
+            (rm.wow_pos[0] - 0.007).abs() < 1.0e-5,
+            "1.2 ms runs 1 ms at 7 yd/s: {}",
+            rm.wow_pos[0]
+        );
+    }
+
+    /// A unit no player drives (feared, charmed, confused: `0x5fa550` false) steps with 2.0, not
+    /// its `+0xb8` (`0x617430`), so it runs up a 1.5 yd riser a player-driven one stops at.
+    #[test]
+    fn a_remote_no_player_drives_steps_two_yards() {
+        let mut app = world_from_profile(&[(-20.0, 0.0), (5.0, 0.0), (5.0, 1.5), (20.0, 1.5)]);
+        let run = |app: &mut App, driven: bool| {
+            let owner = MoverOwner {
+                driven,
+                ghost: false,
+            };
+            step(app, mover(move_flags::FORWARD, [3.0, 0.0, 0.0]), owner, 60).wow_pos
+        };
+        let driven = run(&mut app, true);
+        let feared = run(&mut app, false);
+        assert!(
+            driven[0] < 5.0 && driven[2] < 0.01,
+            "a player-driven unit stops at the riser: {driven:?}"
+        );
+        assert!(
+            feared[0] > 6.0 && (feared[2] - 1.5).abs() < 0.01,
+            "a unit no player drives steps up it: {feared:?}"
+        );
+    }
+
+    /// The facts a remote's mover reads off its unit (`0x5fa550`, `0x631640`-`0x631656`): a player
+    /// drives its own mover unless feared, confused or move-disabled; a creature's is driven only
+    /// through a possession by a driven player; the ghost bit counts on a player alone.
+    #[test]
+    fn a_remotes_mover_reads_its_driver_and_ghost_off_its_unit() {
+        use benilla_protocol::field::{FIELD_PLAYER_FLAGS, FIELD_UNIT_FLAGS};
+        use benilla_protocol::ObjectFields;
+        const TYPE: u16 = 2;
+        let player = |flags: u32, pflags: u32| {
+            crate::net::ObjectStore(ObjectFields::from_pairs(&[
+                (TYPE, 0x19),
+                (FIELD_UNIT_FLAGS, flags),
+                (FIELD_PLAYER_FLAGS, pflags),
+            ]))
+        };
+        let creature = crate::net::ObjectStore(ObjectFields::from_pairs(&[
+            (TYPE, 0x09),
+            (FIELD_PLAYER_FLAGS, 0x10),
+        ]));
+        let owner = |s: &crate::net::ObjectStore| super::owner_of(Some(s), |_| None);
+        assert_eq!(owner(&player(0, 0)), PLAYER);
+        assert!(!owner(&player(0x0080_0000, 0)).driven, "fleeing");
+        assert!(!owner(&player(0x0040_0000, 0)).driven, "confused");
+        assert!(owner(&player(0, 0x10)).ghost, "a ghost player");
+        assert_eq!(
+            owner(&creature),
+            MoverOwner {
+                driven: false,
+                ghost: false
+            },
+            "a creature: nobody drives it, and its ghost bit is no player's"
+        );
+        assert_eq!(super::owner_of(None, |_| None), PLAYER, "no descriptor yet");
+    }
+
+    /// Over a world not loaded the step's world query fails, and the reference skips the time
+    /// (`0x634154` → `0x615ae0`): a running remote stands where it was.
+    #[test]
+    fn an_unloaded_world_leaves_a_running_remote_where_it_was() {
+        let mut app = world_from_profile(&[(-20.0, 0.0), (20.0, 0.0)]);
+        app.insert_resource(benilla_world::terrain_stream::TerrainResidency::with_tiles(
+            [],
+        ));
+        let rm = step(
+            &mut app,
+            mover(move_flags::FORWARD, [3.0, 0.0, 0.0]),
+            PLAYER,
+            30,
+        );
+        assert_eq!(rm.wow_pos, [3.0, 0.0, 0.0], "no tile under it is resident");
     }
 }
