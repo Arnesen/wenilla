@@ -790,8 +790,7 @@ fn classify_part(
         Some(n) => (n.clone(), true),
         None => (mat.0.clone(), false),
     };
-    // The current verdict: the marker, or the handle for the batches this system swaps itself.
-    let far_now = marked || swapped;
+    let far_now = side_now(authority_owned, marked, swapped);
     let qualifies = match materials.get(near.id()) {
         Some(m) => {
             matches!(m.base.alpha_mode, AlphaMode::Blend)
@@ -842,6 +841,11 @@ fn classify_part(
     let far = !straddles
         && crate::particles::far_side_of_water(interleave, Some(entity), gt.translation());
     if far == far_now {
+        // A near verdict on a swapped batch whose handle another writer already set back: drop
+        // the marker that outlived it.
+        if !far && marked && !authority_owned {
+            commands.entity(entity).remove::<FarSideOfWater>();
+        }
         return;
     }
     trace_side(if far { "far-side" } else { "near-side" }, entity, gt);
@@ -857,6 +861,18 @@ fn classify_part(
         if !authority_owned {
             mat.0 = near;
         }
+    }
+}
+
+/// A batch's current side: the marker for an authority-owned batch, whose owner composes the far
+/// pick, and the handle for the batches [`classify_part`] swaps itself, since a writer that does
+/// not compose the far pick (an interior's part law, or a fade before its pick's twin exists) can
+/// set the near handle back under a standing marker.
+fn side_now(authority_owned: bool, marked: bool, swapped: bool) -> bool {
+    if authority_owned {
+        marked
+    } else {
+        swapped
     }
 }
 
@@ -1017,6 +1033,22 @@ pub struct ModelVisSet;
 mod tests {
     use super::replace_fog_policy;
     use benilla_formats::FogPolicy;
+
+    /// A self-swapped batch is on the far side only while it holds the far twin: a near handle
+    /// written back over a standing marker reads near, so the next classify swaps it again.
+    #[test]
+    fn a_swapped_batch_reads_its_side_off_its_handle() {
+        use super::side_now;
+        assert!(
+            !side_now(false, true, false),
+            "marker outlived by a near handle"
+        );
+        assert!(side_now(false, true, true));
+        assert!(!side_now(false, false, false));
+        // An authority-owned batch keeps its near handle; the marker is its verdict.
+        assert!(side_now(true, true, false));
+        assert!(!side_now(true, false, false));
+    }
 
     #[test]
     fn replace_fog_policy_preserves_pipeline_markers() {
