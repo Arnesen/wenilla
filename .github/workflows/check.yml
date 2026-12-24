@@ -104,4 +104,4 @@ jobs:
       - name: the film program
         run: cargo check -p wenilla-film --all-targets
       - name: the replay, inside the client
-        run: cargo test -p benilla-app --lib studio:: --features studio
+        run: "cargo test -p benilla-app --lib --features studio studio::"
