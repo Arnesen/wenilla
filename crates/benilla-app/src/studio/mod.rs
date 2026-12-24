@@ -8,8 +8,10 @@
 //!
 //! - [`replay`]: the take, fed into the net drain where the socket's thread would.
 //! - [`film`]: the clock, from an empty world to the last frame, and the camera.
+//! - [`direct`]: what the shot has the actors do, and its lights.
 //! - `frames`: the finished pictures, sent to an encoder. Desktop only; nothing else here is.
 
+mod direct;
 mod film;
 #[cfg(not(target_arch = "wasm32"))]
 mod frames;

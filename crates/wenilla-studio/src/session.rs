@@ -254,6 +254,18 @@ impl Session {
     /// Bring everyone in `names` into the director's group, as a raid past five. A bot does not
     /// answer an invitation unprompted; `accept` tells the one named to say yes.
     pub fn gather(&mut self, names: &[&str], accept: impl Fn(&str) -> Result<()>) -> Result<()> {
+        // The raid of another scene outlives its recording, and may be full.
+        self.wait(Duration::from_secs(1))?;
+        let strangers = |s: &Shared| {
+            lock(&s.group)
+                .iter()
+                .any(|(n, _)| !names.contains(&n.as_str()))
+        };
+        if strangers(&self.shared) {
+            lock(&self.shared.writer).group_disband()?;
+            lock(&self.shared.group).clear();
+            self.wait(Duration::from_secs(1))?;
+        }
         for name in names {
             if lock(&self.shared.group).iter().any(|(n, _)| n == name) {
                 continue;

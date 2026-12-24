@@ -2,7 +2,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use benilla_protocol::messages::parse_server_with_tail;
+use benilla_protocol::messages::{parse_server_with_tail, ObjectFields};
 use benilla_protocol::{decode, EntityKind, SessionEvent};
 use wenilla_take::{Entry, Take};
 
@@ -16,7 +16,12 @@ pub(super) struct Replay {
     pub(super) map: u32,
     pub(super) cast: Cast,
     hidden: Hidden,
+    /// Whether players keep their guild tabards on.
+    tabards: bool,
 }
+
+/// The equipment slot of the tabard.
+const TABARD: u8 = 18;
 
 /// Whom the shot leaves out.
 #[derive(Default)]
@@ -36,8 +41,14 @@ pub(super) struct Cast {
 }
 
 impl Cast {
-    /// The guids that go by `name` now: a player, or every creature of that name.
+    /// The guids that go by `name` now: a player, or every creature of that name; with `#2` after
+    /// it, the second of them.
     pub(super) fn find(&self, name: &str) -> Vec<u64> {
+        let one = name.split_once('#');
+        if let Some((name, n)) = one.and_then(|(name, n)| Some((name, n.parse::<usize>().ok()?))) {
+            let found = self.find(name).into_iter();
+            return found.skip(n.max(1) - 1).take(1).collect();
+        }
         if let Some(guid) = self.players.get(name) {
             return vec![*guid];
         }
@@ -95,7 +106,12 @@ impl Replay {
     /// The take as the shot at second `from` needs it: the world begins at the last map change
     /// before then, and what was learned earlier comes along as the returned events. Everyone
     /// named in `hide` is left out.
-    pub(super) fn new(take: &Take, from: f64, hide: &[String]) -> (Self, Vec<SessionEvent>) {
+    pub(super) fn new(
+        take: &Take,
+        from: f64,
+        hide: &[String],
+        tabards: bool,
+    ) -> (Self, Vec<SessionEvent>) {
         let mut packets = Vec::new();
         for (micros, entry) in &take.entries {
             if let Entry::Packet { opcode, body } = entry {
@@ -121,6 +137,7 @@ impl Replay {
             map,
             cast: Cast::default(),
             hidden: Hidden::default(),
+            tabards,
         };
         if !hide.is_empty() {
             // From the whole take: a name is only asked for once its owner has been seen.
@@ -161,7 +178,9 @@ impl Replay {
             for ev in events(*opcode, body) {
                 if !self.is_the_cameras(&ev) && !self.is_hidden(&ev) {
                     self.cast.note(&ev);
+                    let bare = self.takes_a_tabard_off(&ev);
                     out.push(ev);
+                    out.extend(bare);
                 }
             }
             self.next += 1;
@@ -186,6 +205,20 @@ impl Replay {
             _ => return false,
         };
         self.hidden.guids.contains(guid)
+    }
+
+    /// After an event that puts a tabard on somebody, one that takes it off again.
+    fn takes_a_tabard_off(&self, ev: &SessionEvent) -> Option<SessionEvent> {
+        let (SessionEvent::ObjectCreate { guid, fields, .. }
+        | SessionEvent::ObjectValues { guid, fields }) = ev
+        else {
+            return None;
+        };
+        let worn = fields.player_visible_item_entry(TABARD).is_some();
+        (worn && !self.tabards).then(|| SessionEvent::ObjectValues {
+            guid: *guid,
+            fields: ObjectFields::from_pairs(&[(258 + 12 * u16::from(TABARD) + 2, 0)]),
+        })
     }
 
     /// Whether an event is the recording character's own business: its body, which is not in the
@@ -286,7 +319,7 @@ mod tests {
 
     #[test]
     fn the_world_begins_at_the_last_map_change_and_keeps_the_names() {
-        let (mut replay, known) = Replay::new(&take(), 7.0, &[]);
+        let (mut replay, known) = Replay::new(&take(), 7.0, &[], false);
         assert_eq!(replay.map, 409);
         assert_eq!(replay.begins(), 6.0);
         assert!(gone(&known).is_empty());
@@ -299,7 +332,7 @@ mod tests {
 
     #[test]
     fn a_shot_before_the_journey_stays_on_the_first_map() {
-        let (replay, known) = Replay::new(&take(), 3.0, &[]);
+        let (replay, known) = Replay::new(&take(), 3.0, &[], false);
         assert_eq!((replay.map, known.len()), (0, 0));
     }
 
@@ -324,7 +357,7 @@ mod tests {
         }
         let shown = |hide: &[&str]| -> Vec<u64> {
             let hide: Vec<String> = hide.iter().map(|n| n.to_string()).collect();
-            let (mut replay, _) = Replay::new(&take, 7.0, &hide);
+            let (mut replay, _) = Replay::new(&take, 7.0, &hide, false);
             let events = replay.until(100.0);
             let guids = events.iter().filter_map(|ev| match ev {
                 SessionEvent::ObjectValues { guid, .. } => Some(*guid),
@@ -336,10 +369,36 @@ mod tests {
         assert_eq!(shown(&["Ada", "Bo", "Nobody"]), [11]);
     }
 
+    #[test]
+    fn a_tabard_comes_off_unless_the_shot_wants_it() {
+        // One object, whose field 476 is set: the 29th bit of the 15th word.
+        let mut body = vec![1, 0, 0, 0, 0, 0, 1, 9, 15];
+        body.extend_from_slice(&[0; 14 * 4]);
+        body.extend_from_slice(&(1u32 << 28).to_le_bytes());
+        body.extend_from_slice(&5976u32.to_le_bytes());
+        let mut take = take();
+        let opcode = SMSG_UPDATE_OBJECT;
+        take.entries
+            .push((9_000_000, Entry::Packet { opcode, body }));
+        let worn = |tabards: bool| -> Vec<Option<u32>> {
+            let (mut replay, _) = Replay::new(&take, 7.0, &[], tabards);
+            let events = replay.until(100.0);
+            let fields = events.iter().filter_map(|ev| match ev {
+                SessionEvent::ObjectValues { fields, .. } => Some(fields),
+                _ => None,
+            });
+            fields
+                .map(|f| f.player_visible_item_entry(TABARD))
+                .collect()
+        };
+        assert_eq!(worn(true), [Some(5976)]);
+        assert_eq!(worn(false), [Some(5976), None]);
+    }
+
     /// The journey itself is the camera's business and must not move the film's world.
     #[test]
     fn the_recorders_own_travels_are_left_out() {
-        let (mut replay, _) = Replay::new(&take(), 3.0, &[]);
+        let (mut replay, _) = Replay::new(&take(), 3.0, &[], false);
         let all = replay.until(100.0);
         assert_eq!(gone(&all), [100, 200, 300]);
         assert!(!all

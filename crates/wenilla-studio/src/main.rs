@@ -14,6 +14,8 @@ mod places;
 mod realm;
 mod scene;
 mod session;
+mod sound;
+mod words;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -96,15 +98,16 @@ fn main() -> Result<()> {
                 None => std::env::current_exe()?
                     .with_file_name(format!("wenilla-film{}", std::env::consts::EXE_SUFFIX)),
             };
-            let (width, height, fps) = if *draft {
-                (540, 960, 30)
+            let (width, height, fps, samples) = if *draft {
+                (540, 960, 30, 6)
             } else {
-                (1080, 1920, 60)
+                (1080, 1920, 60, 256)
             };
             let format = edit::Format {
                 width,
                 height,
                 fps,
+                samples,
                 jobs: *jobs,
             };
             edit::make(edit, &film, out, &format)
