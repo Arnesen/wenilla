@@ -1,6 +1,6 @@
 //! A take as the client's inbound events, each at the second it arrived.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use benilla_protocol::messages::parse_server_with_tail;
 use benilla_protocol::{decode, EntityKind, SessionEvent};
@@ -15,6 +15,15 @@ pub(super) struct Replay {
     /// The map the shot is on.
     pub(super) map: u32,
     pub(super) cast: Cast,
+    hidden: Hidden,
+}
+
+/// Whom the shot leaves out.
+#[derive(Default)]
+struct Hidden {
+    /// Creature templates.
+    entries: HashSet<u32>,
+    guids: HashSet<u64>,
 }
 
 /// Names by guid, from the answers the recorder asked for.
@@ -84,8 +93,9 @@ impl Cast {
 
 impl Replay {
     /// The take as the shot at second `from` needs it: the world begins at the last map change
-    /// before then, and what was learned earlier comes along as the returned events.
-    pub(super) fn new(take: &Take, from: f64) -> (Self, Vec<SessionEvent>) {
+    /// before then, and what was learned earlier comes along as the returned events. Everyone
+    /// named in `hide` is left out.
+    pub(super) fn new(take: &Take, from: f64, hide: &[String]) -> (Self, Vec<SessionEvent>) {
         let mut packets = Vec::new();
         for (micros, entry) in &take.entries {
             if let Entry::Packet { opcode, body } = entry {
@@ -110,7 +120,22 @@ impl Replay {
             next: begin,
             map,
             cast: Cast::default(),
+            hidden: Hidden::default(),
         };
+        if !hide.is_empty() {
+            // From the whole take: a name is only asked for once its owner has been seen.
+            let mut all = Cast::default();
+            for (_, opcode, body) in &replay.packets {
+                for ev in events(*opcode, body) {
+                    all.note(&ev);
+                }
+            }
+            for name in hide {
+                let entries = all.creature_names.get(name).into_iter().flatten();
+                replay.hidden.entries.extend(entries);
+                replay.hidden.guids.extend(all.players.get(name));
+            }
+        }
         let mut known = Vec::new();
         for (_, opcode, body) in &replay.packets[..begin] {
             known.extend(events(*opcode, body).into_iter().filter(outlives_the_map));
@@ -134,7 +159,7 @@ impl Replay {
                 break;
             }
             for ev in events(*opcode, body) {
-                if !self.is_the_cameras(&ev) {
+                if !self.is_the_cameras(&ev) && !self.is_hidden(&ev) {
                     self.cast.note(&ev);
                     out.push(ev);
                 }
@@ -142,6 +167,25 @@ impl Replay {
             self.next += 1;
         }
         out
+    }
+
+    /// Whether an event puts someone in the scene whom the shot leaves out. The client passes over
+    /// what else is said of a unit it was never shown.
+    fn is_hidden(&mut self, ev: &SessionEvent) -> bool {
+        let guid = match ev {
+            SessionEvent::ObjectCreate { guid, fields, .. } => {
+                if fields
+                    .object_entry()
+                    .is_some_and(|e| self.hidden.entries.contains(&e))
+                {
+                    self.hidden.guids.insert(*guid);
+                }
+                guid
+            }
+            SessionEvent::ObjectValues { guid, .. } => guid,
+            _ => return false,
+        };
+        self.hidden.guids.contains(guid)
     }
 
     /// Whether an event is the recording character's own business: its body, which is not in the
@@ -187,6 +231,7 @@ mod tests {
     use super::*;
     use benilla_protocol::messages::opcode::{
         SMSG_DESTROY_OBJECT, SMSG_LOGIN_VERIFY_WORLD, SMSG_NAME_QUERY_RESPONSE, SMSG_NEW_WORLD,
+        SMSG_UPDATE_OBJECT,
     };
     use wenilla_take::Header;
 
@@ -241,7 +286,7 @@ mod tests {
 
     #[test]
     fn the_world_begins_at_the_last_map_change_and_keeps_the_names() {
-        let (mut replay, known) = Replay::new(&take(), 7.0);
+        let (mut replay, known) = Replay::new(&take(), 7.0, &[]);
         assert_eq!(replay.map, 409);
         assert_eq!(replay.begins(), 6.0);
         assert!(gone(&known).is_empty());
@@ -254,14 +299,47 @@ mod tests {
 
     #[test]
     fn a_shot_before_the_journey_stays_on_the_first_map() {
-        let (replay, known) = Replay::new(&take(), 3.0);
+        let (replay, known) = Replay::new(&take(), 3.0, &[]);
         assert_eq!((replay.map, known.len()), (0, 0));
+    }
+
+    /// Ada's name comes a second before she does, and Bo's a second after him.
+    #[test]
+    fn whoever_the_shot_hides_never_comes_into_view() {
+        // One block that sets the entry field of one object.
+        let seen = |guid: u8| {
+            let mut body = vec![1, 0, 0, 0, 0, 0, 1, guid, 1, 8, 0, 0, 0];
+            body.extend_from_slice(&5u32.to_le_bytes());
+            body
+        };
+        let mut take = take();
+        for (s, opcode, body) in [
+            (9, SMSG_UPDATE_OBJECT, seen(9)),
+            (9, SMSG_UPDATE_OBJECT, seen(10)),
+            (9, SMSG_UPDATE_OBJECT, seen(11)),
+            (10, SMSG_NAME_QUERY_RESPONSE, named(10, "Bo")),
+        ] {
+            take.entries
+                .push((s * 1_000_000, Entry::Packet { opcode, body }));
+        }
+        let shown = |hide: &[&str]| -> Vec<u64> {
+            let hide: Vec<String> = hide.iter().map(|n| n.to_string()).collect();
+            let (mut replay, _) = Replay::new(&take, 7.0, &hide);
+            let events = replay.until(100.0);
+            let guids = events.iter().filter_map(|ev| match ev {
+                SessionEvent::ObjectValues { guid, .. } => Some(*guid),
+                _ => None,
+            });
+            guids.collect()
+        };
+        assert_eq!(shown(&[]), [9, 10, 11]);
+        assert_eq!(shown(&["Ada", "Bo", "Nobody"]), [11]);
     }
 
     /// The journey itself is the camera's business and must not move the film's world.
     #[test]
     fn the_recorders_own_travels_are_left_out() {
-        let (mut replay, _) = Replay::new(&take(), 3.0);
+        let (mut replay, _) = Replay::new(&take(), 3.0, &[]);
         let all = replay.until(100.0);
         assert_eq!(gone(&all), [100, 200, 300]);
         assert!(!all

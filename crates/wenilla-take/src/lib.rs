@@ -7,5 +7,5 @@
 pub mod shot;
 pub mod take;
 
-pub use shot::{Pose, Shot};
+pub use shot::{Key, Pose, Shot};
 pub use take::{Entry, Header, Take, TakeWriter};
