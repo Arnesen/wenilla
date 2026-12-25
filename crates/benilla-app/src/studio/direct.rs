@@ -2,6 +2,7 @@
 //! move with a voice, a body carried through the air, and the lamps the scene is lit with.
 
 use benilla_assets::coords::wow_to_bevy;
+use benilla_assets::{AnimClip, ModelAnimations};
 use benilla_world::lighting::{
     LightingConsumeSet, LightingResolveSet, WorldPointLight, WowLighting,
 };
@@ -25,8 +26,21 @@ const JAW_REACH: f32 = 24.0;
 /// A body turns over about its middle, yards above its feet.
 const MIDDLE: f32 = 1.0;
 
+/// A floor is looked for this far above a place, yards, and twice as far below it.
+const FLOOR_REACH: f32 = 3.0;
+
+/// The `AnimationData.dbc` row of standing about.
+const STAND: u16 = 0;
+
 pub(super) fn build(app: &mut App) {
     app.add_systems(Update, (carry, light).chain().after(WorldStage::Net))
+        // Before the animations are chosen, so that a new body's first is not a fidget either.
+        .add_systems(
+            Update,
+            settle
+                .after(WorldStage::Net)
+                .before(crate::vm_pass::VmPass::End),
+        )
         .add_systems(
             Update,
             expose.after(LightingResolveSet).before(LightingConsumeSet),
@@ -55,6 +69,37 @@ fn face_bones(race: u8, gender: u8) -> Option<[usize; 3]> {
         (8, 1) => [26, 66, 80],
         _ => return None,
     })
+}
+
+/// The names of those whose face the shot moves.
+fn faces(shot: &wenilla_take::Shot) -> Vec<&str> {
+    let mut names: Vec<&str> = Vec::new();
+    let talkers = shot.talk.iter().map(|t| t.who.as_str());
+    for name in talkers.chain(shot.gaze.iter().map(|g| g.who.as_str())) {
+        if !names.contains(&name) {
+            names.push(name);
+        }
+    }
+    names
+}
+
+/// Whoever the shot directs does not fidget: a stretch or a look around comes at random, and
+/// takes them out of a close picture.
+fn settle(film: Res<Film>, index: Res<GuidIndex>, mut units: Query<&mut ModelAnimations>) {
+    for name in faces(film.shot()) {
+        let Some(&entity) = film.guid(name).and_then(|g| index.0.get(&g)) else {
+            continue;
+        };
+        let Ok(mut anims) = units.get_mut(entity) else {
+            continue;
+        };
+        let fidgets = |c: &AnimClip| c.anim_id == STAND && c.variation_next.is_some();
+        if anims.clips.iter().any(fidgets) {
+            for clip in anims.clips.iter_mut().filter(|c| fidgets(c)) {
+                clip.variation_next = None;
+            }
+        }
+    }
 }
 
 /// A face the shot moves.
@@ -86,14 +131,7 @@ fn act(
 ) {
     let shot = film.shot();
     let t = film.shot_time();
-    let mut names: Vec<&str> = Vec::new();
-    let talkers = shot.talk.iter().map(|t| t.who.as_str());
-    for name in talkers.chain(shot.gaze.iter().map(|g| g.who.as_str())) {
-        if !names.contains(&name) {
-            names.push(name);
-        }
-    }
-    for name in names {
+    for name in faces(shot) {
         let Some(&entity) = film.guid(name).and_then(|g| index.0.get(&g)) else {
             continue;
         };
@@ -114,8 +152,7 @@ fn act(
         let gaze = shot
             .gaze
             .iter()
-            .filter(|g| g.who == name && g.at <= t.max(0.0))
-            .next_back();
+            .rfind(|g| g.who == name && g.at <= t.max(0.0));
         let (turn, tilt) = gaze.map_or((0.0, 0.0), |g| {
             let there = g.toward.as_deref().and_then(|n| film.place(n));
             let there = there.zip(film.place(name)).map_or(0.0, |(to, from)| {
@@ -193,6 +230,8 @@ fn act(
 fn carry(
     film: Res<Film>,
     index: Res<GuidIndex>,
+    points: benilla_world::world_point::WorldPoint,
+    solid: benilla_world::collision::WorldCollision,
     mut units: Query<(&mut Transform, Option<&mut RemoteMotion>)>,
 ) {
     let t = film.shot_time();
@@ -203,13 +242,23 @@ fn carry(
         let Ok((mut at, motion)) = units.get_mut(entity) else {
             continue;
         };
-        let place = path.at(t.max(0.0));
+        let mut place = path.at(t.max(0.0));
+        if path.ground {
+            let ground = points.terrain_height_under(wow_to_bevy(place.place));
+            place.place[2] += ground.unwrap_or(0.0);
+        }
+        if path.floor {
+            let from = wow_to_bevy(place.place) + Vec3::Y * FLOOR_REACH;
+            if let Some(hit) = solid.ray_body(from, Dir3::NEG_Y, 3.0 * FLOOR_REACH) {
+                place.place[2] += FLOOR_REACH - hit.distance;
+            }
+        }
         let (spot, turn) = stand(&place);
         at.translation = spot;
         at.rotation = turn;
         if let Some(mut motion) = motion {
             motion.wow_pos = place.place;
-            motion.orientation = place.yaw.to_radians();
+            motion.orientation = place.yaw.unwrap_or(0.0).to_radians();
             motion.body = None;
             motion.jump_xy_vel = [0.0; 2];
             motion.pending.clear();
@@ -227,7 +276,7 @@ fn carry(
 
 /// A place as a body's transform, turned over about its middle and not its feet.
 fn stand(p: &Place) -> (Vec3, Quat) {
-    let turn = Quat::from_rotation_y(p.yaw.to_radians())
+    let turn = Quat::from_rotation_y(p.yaw.unwrap_or(0.0).to_radians())
         * Quat::from_axis_angle(wow_to_bevy([0.0, 1.0, 0.0]), -p.pitch.to_radians())
         * Quat::from_axis_angle(wow_to_bevy([1.0, 0.0, 0.0]), p.roll.to_radians());
     let middle = Vec3::Y * MIDDLE;
@@ -330,7 +379,7 @@ mod tests {
         let place = |pitch| Place {
             at: 0.0,
             place: [1.0, 2.0, 3.0],
-            yaw: 90.0,
+            yaw: Some(90.0),
             pitch,
             roll: 0.0,
         };

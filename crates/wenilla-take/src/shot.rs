@@ -15,7 +15,8 @@
 //!
 //! [[key]]                # at least one; the camera passes through each on a smooth curve
 //! at = 0.0               # seconds into the shot
-//! around = "Magmadar"    # the unit to frame, by name; leave out for a fixed point
+//! around = "Magmadar"    # the unit to frame, by name; leave out for a fixed point.
+//!                        # "Magmadar's head" follows the head, wherever the unit's pose puts it
 //! look = [0.0, 0.0, 2.0] # what to look at: an offset from the unit, or a world point
 //! distance = 18.0        # yards from there
 //! angle = 200.0          # degrees around it, in world directions (0 = north, 90 = west)
@@ -75,10 +76,31 @@
 //! [[path]]               # carries a unit off, whatever the take says it did
 //! who = "Bo"
 //! how = "fall"           # or "run", "stand": what its legs do. "stand" when left out
+//! ground = false         # heights in `place` are above the ground there
+//! floor = false          # or, indoors: puts them on the floor within a few yards of `place`
 //! key = [{ at = 0.0, place = [0.0, 0.0, 9.0], yaw = 90.0 }, { at = 1.0, place = [0.0, 5.0, 0.0], pitch = 200.0 }]
+//!                        # who runs without a `yaw` faces where they are going
+//! ```
+//!
+//! And whom the take has never seen:
+//!
+//! ```toml
+//! [[guest]]
+//! who = "Morticus"       # the name they go by in this shot
+//! take = "takes/cast.take" # another take they are in, as they were when it ended
+//! is = "Lost Dragon"     # their name there, when it is not `who`: the same one can come twice
+//! # or, any creature without a take:
+//! # model = 8570         # a `CreatureDisplayInfo.dbc` row
+//! place = [1.0, 2.0, 0.0]
+//! yaw = 90.0
+//! ground = true          # as a path's; a [[path]] of the same name carries them on
+//! scale = 1.0            # their own when left out
+//! mount = 2404           # what they ride, a `CreatureDisplayInfo.dbc` row
+//! state = 10             # what they keep doing, an `Emotes.dbc` row: 10 dances
+//! without = [0, 15]      # equipment slots left empty: 0 the helmet, 15 to 17 the weapons
 //! ```
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
@@ -126,6 +148,31 @@ pub struct Shot {
     pub gaze: Vec<Gaze>,
     #[serde(default)]
     pub path: Vec<Route>,
+    #[serde(default)]
+    pub guest: Vec<Guest>,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Guest {
+    pub who: String,
+    pub take: Option<PathBuf>,
+    pub is: Option<String>,
+    pub model: Option<u32>,
+    pub place: [f32; 3],
+    #[serde(default)]
+    pub yaw: f32,
+    #[serde(default)]
+    pub ground: bool,
+    #[serde(default)]
+    pub floor: bool,
+    pub scale: Option<f32>,
+    #[serde(default)]
+    pub mount: u32,
+    #[serde(default)]
+    pub state: u32,
+    #[serde(default)]
+    pub without: Vec<u8>,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
@@ -198,6 +245,10 @@ pub struct Route {
     pub who: String,
     #[serde(default)]
     pub how: Gait,
+    #[serde(default)]
+    pub ground: bool,
+    #[serde(default)]
+    pub floor: bool,
     pub key: Vec<Place>,
 }
 
@@ -217,8 +268,7 @@ pub struct Place {
     pub at: f64,
     pub place: [f32; 3],
     /// Degrees, 0 = north, 90 = west.
-    #[serde(default)]
-    pub yaw: f32,
+    pub yaw: Option<f32>,
     /// Degrees, head back.
     #[serde(default)]
     pub pitch: f32,
@@ -339,6 +389,13 @@ impl Shot {
                 bail!("{}'s path needs keys, each later than the last", p.who);
             }
         }
+        if let Some(g) = shot
+            .guest
+            .iter()
+            .find(|g| g.take.is_some() == g.model.is_some())
+        {
+            bail!("{} comes from a `take` or is a `model`: one of them", g.who);
+        }
         Ok(shot)
     }
 
@@ -430,6 +487,17 @@ impl Shot {
 impl Route {
     /// The unit's place `t` seconds into the shot, on a smooth curve through the keys.
     pub fn at(&self, t: f64) -> Place {
+        let yaw = || self.on_curve(t, |p| p.yaw.unwrap_or(0.0));
+        Place {
+            at: t,
+            place: [0, 1, 2].map(|a| self.on_curve(t, |p| p.place[a])),
+            yaw: Some(self.heading(t).unwrap_or_else(yaw)),
+            pitch: self.on_curve(t, |p| p.pitch),
+            roll: self.on_curve(t, |p| p.roll),
+        }
+    }
+
+    fn on_curve(&self, t: f64, of: impl Fn(&Place) -> f32) -> f32 {
         let i = self.key.iter().rposition(|k| k.at <= t).unwrap_or(0);
         let last = self.key.len() - 1;
         let around = [i.saturating_sub(1), i, (i + 1).min(last), (i + 2).min(last)];
@@ -440,14 +508,19 @@ impl Route {
         } else {
             0.0
         };
-        let c = |f: fn(&Place) -> f32| through(around.map(|k| f(&self.key[k])), times, u);
-        Place {
-            at: t,
-            place: [c(|p| p.place[0]), c(|p| p.place[1]), c(|p| p.place[2])],
-            yaw: c(|p| p.yaw),
-            pitch: c(|p| p.pitch),
-            roll: c(|p| p.roll),
+        through(around.map(|k| of(&self.key[k])), times, u)
+    }
+
+    /// Where someone running looks when no key says: the way they go, or last went.
+    fn heading(&self, t: f64) -> Option<f32> {
+        const STEP: f64 = 0.05;
+        if self.how != Gait::Run || self.key.iter().any(|k| k.yaw.is_some()) {
+            return None;
         }
+        let (first, last) = (self.key.first()?.at, self.key.last()?.at);
+        let t = t.clamp(first, (last - STEP).max(first));
+        let [from, to] = [t, t + STEP].map(|t| [0, 1, 2].map(|a| self.on_curve(t, |p| p.place[a])));
+        (from != to).then(|| bearing(from, to))
     }
 }
 
@@ -646,16 +719,48 @@ mod tests {
 
     /// A straight throw at one speed stays at that speed, ends included.
     #[test]
+    fn a_runner_faces_where_they_go_unless_told() {
+        let route = |keys: &str, how: &str| -> Route {
+            let text = format!("who = \"Bo\"\nhow = \"{how}\"\nkey = [{keys}]");
+            toml::from_str(&text).unwrap()
+        };
+        let west = "{ at = 0, place = [0, 0, 0] }, { at = 2, place = [0, 9, 0] }";
+        let yaw = |r: &Route, t| r.at(t).yaw.unwrap();
+        for t in [-1.0, 0.0, 1.0, 2.0, 5.0] {
+            assert!((yaw(&route(west, "run"), t) - 90.0).abs() < 0.1, "{t}");
+        }
+        assert_eq!(yaw(&route(west, "stand"), 1.0), 0.0);
+        let told =
+            "{ at = 0, place = [0, 0, 0], yaw = 10 }, { at = 2, place = [0, 9, 0], yaw = 10 }";
+        assert!((yaw(&route(told, "run"), 1.0) - 10.0).abs() < 1e-3);
+    }
+
+    #[test]
+    fn a_guest_comes_from_one_place() {
+        let guest = |more: &str| {
+            Shot::parse(&format!(
+                "seconds = 1\n[[key]]\nat = 0\nlook = [0, 0, 0]\ndistance = 1\nangle = 0\nheight = 0\n[[guest]]\nwho = \"Bo\"\nplace = [0, 0, 0]\n{more}"
+            ))
+        };
+        assert!(guest("model = 8570").is_ok());
+        assert!(guest("take = \"a.take\"\nis = \"Ada\"").is_ok());
+        assert!(guest("").is_err());
+        assert!(guest("model = 8570\ntake = \"a.take\"").is_err());
+    }
+
+    #[test]
     fn a_path_does_not_ease() {
         let place = |at: f64, x: f32| Place {
             at,
             place: [x, 0.0, 0.0],
-            yaw: 0.0,
+            yaw: None,
             pitch: 0.0,
             roll: 0.0,
         };
         let p = Route {
             who: "Bo".into(),
+            ground: false,
+            floor: false,
             how: Gait::Fall,
             key: vec![place(0.0, 0.0), place(1.0, 10.0), place(2.0, 20.0)],
         };

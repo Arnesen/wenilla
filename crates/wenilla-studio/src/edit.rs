@@ -4,6 +4,7 @@
 //! ```toml
 //! seconds = 69.6
 //! song = "song.mp3"            # paths are relative to this file; may be left out
+//! loud = -14.0                 # LUFS, what the apps play videos at, and this when left out
 //! gamma = 1.2                  # above 1 lifts the dark parts; 1 when left out
 //! fps = 24                     # 60 when left out, which is what a game looks like; 24 is film
 //! grade = "vignette=PI/5"      # an ffmpeg filter over the finished picture, under the words
@@ -14,6 +15,8 @@
 //! take = "takes/fight.take"
 //! samples = 32
 //! shutter = 0.5
+//! [actor.Morticus]             # what a [[guest]] of this name is that does not say otherwise, so
+//! take = "takes/cast.take"     # that a cut only has to say where they stand
 //! [look.close]                 # and what those have that are `like = "close"`
 //! aperture = 0.03
 //!
@@ -76,6 +79,8 @@ pub struct Edit {
     fonts: Option<PathBuf>,
     #[serde(default = "one")]
     gamma: f64,
+    #[serde(default = "as_the_apps")]
+    pub loud: f64,
     /// Read by [`Edit::read`], since most of a cut is a shot.
     #[serde(skip)]
     pub cut: Vec<Cut>,
@@ -133,6 +138,10 @@ struct Said {
 
 fn say_size() -> f64 {
     84.0
+}
+
+fn as_the_apps() -> f64 {
+    -14.0
 }
 
 fn default_font() -> String {
@@ -205,6 +214,8 @@ impl Edit {
         let none = || toml::Value::Table(toml::Table::new());
         let every: toml::Table = part("every").unwrap_or_else(none).try_into()?;
         let looks: BTreeMap<String, toml::Table> = part("look").unwrap_or_else(none).try_into()?;
+        let actors = part("actor").unwrap_or_else(none);
+        let actors: BTreeMap<String, toml::Table> = actors.try_into()?;
         let mut edit: Self = whole.try_into()?;
         for (i, cut) in cuts.iter().enumerate() {
             let base = match cut.get("like").and_then(|v| v.as_str()) {
@@ -216,7 +227,16 @@ impl Edit {
                 }
                 None => every.clone(),
             };
-            let cut = Cut::read(laid(&base, cut)).with_context(|| format!("cut {i}"))?;
+            let mut cut = laid(&base, cut);
+            if let Some(guests) = cut.get_mut("guest").and_then(|g| g.as_array_mut()) {
+                for guest in guests.iter_mut().filter_map(|g| g.as_table_mut()) {
+                    let who = guest.get("who").and_then(|w| w.as_str());
+                    if let Some(actor) = who.and_then(|w| actors.get(w)) {
+                        *guest = laid(actor, guest);
+                    }
+                }
+            }
+            let cut = Cut::read(cut).with_context(|| format!("cut {i}"))?;
             edit.cut.push(cut);
         }
         Ok(edit)
@@ -351,6 +371,9 @@ pub fn make(path: &Path, film: &Path, out: &Path, f: &Format) -> Result<()> {
     let mut films = Vec::new();
     for (i, (cut, mut shot)) in edit.cut.iter().zip(edit.shots(f.fps, &mouths)).enumerate() {
         shot.samples = shot.samples.min(f.samples);
+        for take in shot.guest.iter_mut().filter_map(|g| g.take.as_mut()) {
+            *take = std::path::absolute(base.join(&*take))?;
+        }
         let take = base.join(&cut.take);
         let text = toml::to_string(&shot)?;
         Shot::parse(&text).with_context(|| format!("cut {i}, at {}", cut.at))?;
@@ -443,7 +466,7 @@ pub fn make(path: &Path, film: &Path, out: &Path, f: &Format) -> Result<()> {
         .arg(format!(
             "{picture}[p{}]ass=over.ass:fontsdir=fonts,format=yuv420p[v];{}",
             pictures.len(),
-            edit.mix()
+            edit.mix(edit.off_by(base)?)
         ))
         .args(["-map", "[v]", "-map", "[a]", "-t"])
         .arg(edit.seconds.to_string())
@@ -521,6 +544,17 @@ pub mod tests {
         text = "4{0}"
         colour = "FF8000"
     "#;
+
+    #[test]
+    fn a_guest_is_what_their_actor_says() {
+        let cast = "[actor.Ada]\ntake = \"cast.take\"\nscale = 2.0\n";
+        let guest = "take = \"a.take\"\n        guest = [{ who = \"Ada\", place = [1, 2, 3], scale = 3.0 }]";
+        let edit = EDIT.replacen("take = \"a.take\"", guest, 1);
+        let read = Edit::parse(&format!("{edit}\n{cast}")).unwrap();
+        let ada = &read.cut[0].shot.guest[0];
+        assert_eq!(ada.take.as_deref(), Some(Path::new("cast.take")));
+        assert_eq!(ada.scale, Some(3.0));
+    }
 
     #[test]
     fn the_cuts_fill_the_song_to_the_picture() {

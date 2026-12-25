@@ -198,7 +198,7 @@ impl Film {
 }
 
 pub(super) fn build(app: &mut App, plugin: &StudioPlugin) {
-    let shot = plugin.shot.clone();
+    let mut shot = plugin.shot.clone();
     let mark = shot.mark.as_deref().map_or(0.0, |name| {
         plugin.take.mark(name).unwrap_or_else(|| {
             error!("studio: the take has no mark `{name}`; counting from its start");
@@ -206,7 +206,13 @@ pub(super) fn build(app: &mut App, plugin: &StudioPlugin) {
         })
     });
     let from = mark + shot.from;
-    let (replay, known) = Replay::new(&plugin.take, from, &shot.hide, shot.tabards);
+    let (mut replay, known) = Replay::new(&plugin.take, from, &shot.hide, shot.tabards);
+    match super::guest::arrive(&shot) {
+        Ok(guests) => replay.invite(guests),
+        Err(e) => error!("studio: a guest is missing: {e:#}"),
+    }
+    let still = super::guest::places(&shot);
+    shot.path.extend(still);
     let (wire, events) = crossbeam_channel::unbounded();
     crate::film_clock::set(Duration::ZERO);
     let mut acts: Vec<(f64, wenilla_take::Act)> = Vec::new();
@@ -351,6 +357,12 @@ fn run_clock(
     *strategy = TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(step));
 }
 
+/// The attachment at a model's mouth, which `Ada's head` in a shot stands for.
+const MOUTH: u16 = 17;
+/// The part of the way to a head the camera has left after a second: it follows as a person
+/// would, not nailed to every nod.
+const HEAD_LAG: f32 = 0.02;
+
 /// Put the camera where the shot has it now.
 fn aim(
     mut film: ResMut<Film>,
@@ -359,19 +371,28 @@ fn aim(
     units: Query<&Transform, Without<WorldCamera>>,
     mut camera: Query<(&mut Transform, &mut Camera), With<WorldCamera>>,
     mut zoom: ResMut<FovZoom>,
+    points: crate::entities::AttachPoints,
+    time: Res<Time>,
 ) {
     let film = &mut *film;
-    for name in film.shot.subjects() {
-        let at = film
-            .replay
-            .cast
-            .find(name)
-            .into_iter()
-            .find_map(|guid| units.get(*index.0.get(&guid)?).ok());
-        if let Some(at) = at {
-            film.seen
-                .insert(name.to_string(), bevy_to_wow(at.translation));
+    let follow = 1.0 - HEAD_LAG.powf(time.delta_secs());
+    for subject in film.shot.subjects() {
+        let of_head = subject.strip_suffix("'s head");
+        let name = of_head.unwrap_or(subject);
+        let at = film.replay.cast.find(name).into_iter().find_map(|guid| {
+            let entity = *index.0.get(&guid)?;
+            Some((entity, units.get(entity).ok()?.translation))
+        });
+        let Some((entity, mut at)) = at else {
+            continue;
+        };
+        if of_head.is_some() {
+            at = points.point(entity, MOUTH, at);
+            if let Some(&last) = film.seen.get(subject) {
+                at = wow_to_bevy(last).lerp(at, follow);
+            }
         }
+        film.seen.insert(subject.to_string(), bevy_to_wow(at));
     }
     let t = film.shot_time().max(0.0);
     let Some(pose) = film.shot.pose(t, |name| film.seen.get(name).copied()) else {

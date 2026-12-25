@@ -1,0 +1,7 @@
+# What a storyboard makes: voices, the game's own files, takes, edits and videos.
+/storyboard/*/voice/
+/storyboard/*/props/
+/storyboard/*/edit.toml
+/storyboard/**/*.take
+/storyboard/**/*.mp4
+/storyboard/**/*.shots/

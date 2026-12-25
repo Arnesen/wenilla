@@ -1,0 +1,398 @@
+# One of everything, at the size the game gives it, on the empty Shimmering Flats: creatures for
+# other shots to borrow as guests. `storyboard/how-big` is made from this.
+
+[[bot]]
+name = "Grosh"
+class = "warrior"
+race = "orc"
+gender = "male"
+role = "dps"
+
+[[bot]]
+name = "Morticus"
+class = "priest"
+race = "undead"
+gender = "male"
+role = "healer"
+
+[[step]]
+wait = 0.0
+gm = ".gm on"
+
+[[step]]
+wait = 0.0
+gm = ".gm visible off"
+
+[[step]]
+wait = 1.0
+gm = ".go xy -6200 -3900 1"
+
+[[step]]
+wait = 4.0
+mark = "begin"
+
+[[step]]
+wait = 0.0
+gm = ".groupgo Lens"
+
+# Rat
+[[step]]
+wait = 0.3
+gm = ".go xy -6200 -3900 1"
+
+[[step]]
+wait = 0.5
+gm = ".npc tempspawn 4075 200000"
+
+[[step]]
+wait = 0.6
+every = 4075
+gm = ".modify faction 35"
+
+# Mechanical Chicken
+[[step]]
+wait = 0.3
+gm = ".go xy -6182 -3900 1"
+
+[[step]]
+wait = 0.5
+gm = ".npc tempspawn 8376 200000"
+
+[[step]]
+wait = 0.6
+every = 8376
+gm = ".modify faction 35"
+
+# Murloc Forager
+[[step]]
+wait = 0.3
+gm = ".go xy -6164 -3900 1"
+
+[[step]]
+wait = 0.5
+gm = ".npc tempspawn 46 200000"
+
+[[step]]
+wait = 0.6
+every = 46
+gm = ".modify faction 35"
+
+# Hogger
+[[step]]
+wait = 0.3
+gm = ".go xy -6146 -3900 1"
+
+[[step]]
+wait = 0.5
+gm = ".npc tempspawn 448 200000"
+
+[[step]]
+wait = 0.6
+every = 448
+gm = ".modify faction 35"
+
+# Stitches
+[[step]]
+wait = 0.3
+gm = ".go xy -6128 -3900 1"
+
+[[step]]
+wait = 0.5
+gm = ".npc tempspawn 412 200000"
+
+[[step]]
+wait = 0.6
+every = 412
+gm = ".modify faction 35"
+
+# Edwin VanCleef
+[[step]]
+wait = 0.3
+gm = ".go xy -6200 -3882 1"
+
+[[step]]
+wait = 0.5
+gm = ".npc tempspawn 639 200000"
+
+[[step]]
+wait = 0.6
+every = 639
+gm = ".modify faction 35"
+
+# Thrall
+[[step]]
+wait = 0.3
+gm = ".go xy -6182 -3882 1"
+
+[[step]]
+wait = 0.5
+gm = ".npc tempspawn 4949 200000"
+
+[[step]]
+wait = 0.6
+every = 4949
+gm = ".modify faction 35"
+
+# Cairne Bloodhoof
+[[step]]
+wait = 0.3
+gm = ".go xy -6164 -3882 1"
+
+[[step]]
+wait = 0.5
+gm = ".npc tempspawn 3057 200000"
+
+[[step]]
+wait = 0.6
+every = 3057
+gm = ".modify faction 35"
+
+# Molten Giant
+[[step]]
+wait = 0.3
+gm = ".go xy -6146 -3882 1"
+
+[[step]]
+wait = 0.5
+gm = ".npc tempspawn 11658 200000"
+
+[[step]]
+wait = 0.6
+every = 11658
+gm = ".modify faction 35"
+
+# Golemagg the Incinerator
+[[step]]
+wait = 0.3
+gm = ".go xy -6128 -3882 1"
+
+[[step]]
+wait = 0.5
+gm = ".npc tempspawn 11988 200000"
+
+[[step]]
+wait = 0.6
+every = 11988
+gm = ".modify faction 35"
+
+# Magmadar
+[[step]]
+wait = 0.3
+gm = ".go xy -6200 -3864 1"
+
+[[step]]
+wait = 0.5
+gm = ".npc tempspawn 11982 200000"
+
+[[step]]
+wait = 0.6
+every = 11982
+gm = ".modify faction 35"
+
+# Lord Kazzak
+[[step]]
+wait = 0.3
+gm = ".go xy -6182 -3864 1"
+
+[[step]]
+wait = 0.5
+gm = ".npc tempspawn 12397 200000"
+
+[[step]]
+wait = 0.6
+every = 12397
+gm = ".modify faction 35"
+
+# Azuregos
+[[step]]
+wait = 0.3
+gm = ".go xy -6164 -3864 1"
+
+[[step]]
+wait = 0.5
+gm = ".npc tempspawn 6109 200000"
+
+[[step]]
+wait = 0.6
+every = 6109
+gm = ".modify faction 35"
+
+# Devilsaur
+[[step]]
+wait = 0.3
+gm = ".go xy -6146 -3864 1"
+
+[[step]]
+wait = 0.5
+gm = ".npc tempspawn 6498 200000"
+
+[[step]]
+wait = 0.6
+every = 6498
+gm = ".modify faction 35"
+
+# King Mosh
+[[step]]
+wait = 0.3
+gm = ".go xy -6128 -3864 1"
+
+[[step]]
+wait = 0.5
+gm = ".npc tempspawn 6584 200000"
+
+[[step]]
+wait = 0.6
+every = 6584
+gm = ".modify faction 35"
+
+# Onyxia
+[[step]]
+wait = 0.3
+gm = ".go xy -6200 -3846 1"
+
+[[step]]
+wait = 0.5
+gm = ".npc tempspawn 10184 200000"
+
+[[step]]
+wait = 0.6
+every = 10184
+gm = ".modify faction 35"
+
+# Ossirian the Unscarred
+[[step]]
+wait = 0.3
+gm = ".go xy -6182 -3846 1"
+
+[[step]]
+wait = 0.5
+gm = ".npc tempspawn 15339 200000"
+
+[[step]]
+wait = 0.6
+every = 15339
+gm = ".modify faction 35"
+
+# The Prophet Skeram
+[[step]]
+wait = 0.3
+gm = ".go xy -6164 -3846 1"
+
+[[step]]
+wait = 0.5
+gm = ".npc tempspawn 15263 200000"
+
+[[step]]
+wait = 0.6
+every = 15263
+gm = ".modify faction 35"
+
+# Ysondre
+[[step]]
+wait = 0.3
+gm = ".go xy -6146 -3846 1"
+
+[[step]]
+wait = 0.5
+gm = ".npc tempspawn 14887 200000"
+
+[[step]]
+wait = 0.6
+every = 14887
+gm = ".modify faction 35"
+
+# Buru the Gorger
+[[step]]
+wait = 0.3
+gm = ".go xy -6128 -3846 1"
+
+[[step]]
+wait = 0.5
+gm = ".npc tempspawn 15370 200000"
+
+[[step]]
+wait = 0.6
+every = 15370
+gm = ".modify faction 35"
+
+# Ragnaros
+[[step]]
+wait = 0.3
+gm = ".go xy -6200 -3828 1"
+
+[[step]]
+wait = 0.5
+gm = ".npc tempspawn 11502 200000"
+
+[[step]]
+wait = 0.6
+every = 11502
+gm = ".modify faction 35"
+
+# Sapphiron
+[[step]]
+wait = 0.3
+gm = ".go xy -6182 -3828 1"
+
+[[step]]
+wait = 0.5
+gm = ".npc tempspawn 15989 200000"
+
+[[step]]
+wait = 0.6
+every = 15989
+gm = ".modify faction 35"
+
+# Nefarian
+[[step]]
+wait = 0.3
+gm = ".go xy -6164 -3828 1"
+
+[[step]]
+wait = 0.5
+gm = ".npc tempspawn 11583 200000"
+
+[[step]]
+wait = 0.6
+every = 11583
+gm = ".modify faction 35"
+
+# Kel'Thuzad
+[[step]]
+wait = 0.3
+gm = ".go xy -6146 -3828 1"
+
+[[step]]
+wait = 0.5
+gm = ".npc tempspawn 15990 200000"
+
+[[step]]
+wait = 0.6
+every = 15990
+gm = ".modify faction 35"
+
+# C'Thun
+[[step]]
+wait = 0.3
+gm = ".go xy -6128 -3828 1"
+
+[[step]]
+wait = 0.5
+gm = ".npc tempspawn 15727 200000"
+
+[[step]]
+wait = 0.6
+every = 15727
+gm = ".modify faction 35"
+
+[[step]]
+wait = 1.0
+gm = ".go xy -6165 -3865 1"
+
+[[step]]
+wait = 6.0
+mark = "zoo"
+
+[[step]]
+wait = 8.0
+mark = "end"

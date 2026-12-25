@@ -10,7 +10,7 @@ pub mod take;
 pub mod track;
 
 pub use shot::{
-    bearing, Act, Gait, Gaze, Key, Light, Place, Pose, Route, Shot, Talk, MOUTHS_PER_SECOND,
+    bearing, Act, Gait, Gaze, Guest, Key, Light, Place, Pose, Route, Shot, Talk, MOUTHS_PER_SECOND,
 };
 pub use take::{Entry, Header, Take, TakeWriter};
 pub use track::{Frame, Track};

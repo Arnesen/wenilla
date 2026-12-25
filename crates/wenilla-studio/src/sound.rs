@@ -38,8 +38,37 @@ impl Edit {
             .chain(self.sound.iter().map(|s| &s.file))
     }
 
-    /// The ffmpeg filter that lays [`Self::heard`]'s files, inputs 1 and on, into `[a]`.
-    pub fn mix(&self) -> String {
+    /// By how many decibels the mix has to change to be as loud as the edit wants it.
+    pub fn off_by(&self, base: &Path) -> Result<f64> {
+        if self.heard().next().is_none() {
+            return Ok(0.0);
+        }
+        let mut listen = Command::new("ffmpeg");
+        // Input 0 is the picture's.
+        listen.args(["-hide_banner", "-f", "lavfi", "-i", "anullsrc"]);
+        for file in self.heard() {
+            listen.arg("-i").arg(base.join(file));
+        }
+        let heard = listen
+            .args([
+                "-filter_complex",
+                &format!("{};[a]ebur128[m]", self.mix(0.0)),
+            ])
+            .args(["-map", "[m]", "-t", &self.seconds.to_string()])
+            .args(["-f", "null", "-"])
+            .output()
+            .context("starting ffmpeg")?;
+        let said = String::from_utf8_lossy(&heard.stderr);
+        let Some(loud) = loudness(&said) else {
+            bail!("ffmpeg could not measure the mix: {said}");
+        };
+        // Silence is -70, and no gain makes it a voice.
+        Ok(if loud > -60.0 { self.loud - loud } else { 0.0 })
+    }
+
+    /// The ffmpeg filter that lays [`Self::heard`]'s files, inputs 1 and on, into `[a]`, `gain`
+    /// decibels louder than they are.
+    pub fn mix(&self, gain: f64) -> String {
         let mut out = String::new();
         let (mut over, mut under, mut voices) = (String::new(), String::new(), String::new());
         let mut input = 0;
@@ -97,10 +126,20 @@ impl Edit {
         if last.is_empty() {
             out.push_str("anullsrc=r=48000:cl=stereo[a]");
         } else {
-            let _ = write!(out, "{},alimiter=limit=0.84:level=0,apad[a]", mixed(&last));
+            let _ = write!(
+                out,
+                "{},volume={gain:.2}dB,alimiter=limit=0.84:level=0,apad[a]",
+                mixed(&last)
+            );
         }
         out
     }
+}
+
+/// The loudness of the whole, from what ffmpeg's `ebur128` prints: the last of its `I:`s.
+fn loudness(said: &str) -> Option<f64> {
+    let (_, after) = said.rsplit_once("I:")?;
+    after.split_whitespace().next()?.parse().ok()
 }
 
 /// How the mouth of whoever says `file` moves: its loudness, as [`Talk::mouth`] has it.
@@ -154,7 +193,7 @@ mod tests {
 
     #[test]
     fn the_music_steps_back_for_a_voice() {
-        let mix = Edit::parse(&format!("{EDIT}{TALK}")).unwrap().mix();
+        let mix = Edit::parse(&format!("{EDIT}{TALK}")).unwrap().mix(0.0);
         // Input 1 is the song, 2 the voice, 3 the music under it, 4 the splash.
         assert!(mix.contains("[s2]amix=inputs=1"), "{mix}");
         assert!(mix.contains("[s3]amix=inputs=1"), "{mix}");
@@ -163,11 +202,21 @@ mod tests {
             "{mix}"
         );
         assert!(mix.contains("afade=t=out:st=1.5:d=0.5"), "{mix}");
-        let alone = Edit::parse(EDIT).unwrap().mix();
+        let alone = Edit::parse(EDIT).unwrap().mix(0.0);
         assert!(
             alone.contains("[s1]amix=inputs=1") && !alone.contains("ducked"),
             "{alone}"
         );
+    }
+
+    #[test]
+    fn the_whole_is_measured_and_not_a_moment() {
+        let said = "t: 0.1 M: -20.0 S: -70.0 I: -30.0 LUFS\n Summary:\n  I:  -18.4 LUFS\n";
+        assert_eq!(loudness(said), Some(-18.4));
+        assert_eq!(loudness("no such filter"), None);
+        // Nothing to hear is nothing to change.
+        let still = Edit::parse(&EDIT.replace("song = ", "grade = ")).unwrap();
+        assert_eq!(still.off_by(Path::new(".")).unwrap(), 0.0);
     }
 
     #[test]

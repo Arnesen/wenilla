@@ -192,7 +192,8 @@ fn cast(login: &Login, scene: &Scene) -> Result<()> {
     for bot in &scene.bot {
         loop {
             match realm::gear_score(login, &bot.name)? {
-                Some(score) if score > 0 => {
+                // A beginner's clothes score nothing.
+                Some(score) if score > 0 || bot.level < 10 => {
                     println!("{} is ready, gear score {score}", bot.name);
                     break;
                 }

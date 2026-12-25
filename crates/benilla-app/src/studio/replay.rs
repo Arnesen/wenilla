@@ -18,10 +18,17 @@ pub(super) struct Replay {
     hidden: Hidden,
     /// Whether players keep their guild tabards on.
     tabards: bool,
+    /// Those the shot brings along, until they have come in.
+    guests: Vec<SessionEvent>,
 }
 
 /// The equipment slot of the tabard.
 const TABARD: u8 = 18;
+
+/// The field that says what a player is seen wearing in an equipment slot.
+pub(super) fn worn(slot: u8) -> u16 {
+    260 + 12 * u16::from(slot)
+}
 
 /// Whom the shot leaves out.
 #[derive(Default)]
@@ -66,7 +73,7 @@ impl Cast {
         found
     }
 
-    fn note(&mut self, ev: &SessionEvent) {
+    pub(super) fn note(&mut self, ev: &SessionEvent) {
         match ev {
             SessionEvent::PlayerName { guid, name, .. } => {
                 self.players.insert(name.clone(), *guid);
@@ -138,6 +145,7 @@ impl Replay {
             cast: Cast::default(),
             hidden: Hidden::default(),
             tabards,
+            guests: Vec::new(),
         };
         if !hide.is_empty() {
             // From the whole take: a name is only asked for once its owner has been seen.
@@ -168,9 +176,20 @@ impl Replay {
         self.packets.get(self.next).map_or(0.0, |(at, ..)| *at)
     }
 
+    /// Have these come in first of all.
+    pub(super) fn invite(&mut self, guests: Vec<SessionEvent>) {
+        self.guests = guests;
+    }
+
     /// Everything that has arrived by second `now` and was not handed out before.
     pub(super) fn until(&mut self, now: f64) -> Vec<SessionEvent> {
         let mut out = Vec::new();
+        for ev in std::mem::take(&mut self.guests) {
+            self.cast.note(&ev);
+            let bare = self.takes_a_tabard_off(&ev);
+            out.push(ev);
+            out.extend(bare);
+        }
         while let Some((at, opcode, body)) = self.packets.get(self.next) {
             if *at > now {
                 break;
@@ -214,10 +233,10 @@ impl Replay {
         else {
             return None;
         };
-        let worn = fields.player_visible_item_entry(TABARD).is_some();
-        (worn && !self.tabards).then(|| SessionEvent::ObjectValues {
+        let on = fields.player_visible_item_entry(TABARD).is_some();
+        (on && !self.tabards).then(|| SessionEvent::ObjectValues {
             guid: *guid,
-            fields: ObjectFields::from_pairs(&[(258 + 12 * u16::from(TABARD) + 2, 0)]),
+            fields: ObjectFields::from_pairs(&[(worn(TABARD), 0)]),
         })
     }
 
@@ -240,7 +259,7 @@ impl Replay {
     }
 }
 
-fn events(opcode: u16, body: &[u8]) -> Vec<SessionEvent> {
+pub(super) fn events(opcode: u16, body: &[u8]) -> Vec<SessionEvent> {
     // One the client cannot read is one it would have skipped live.
     parse_server_with_tail(opcode, body)
         .map(|(packet, _)| decode(packet))
