@@ -461,13 +461,17 @@ pub fn make(path: &Path, film: &Path, out: &Path, f: &Format) -> Result<()> {
     for (i, p) in pictures.iter().enumerate() {
         picture.push_str(&p.laid(first + i, i, small));
     }
-    let status = join
-        .arg("-filter_complex")
-        .arg(format!(
+    // In a file, since a long edit has more to say than Windows allows on one command line.
+    std::fs::write(
+        dir.join("join.filter"),
+        format!(
             "{picture}[p{}]ass=over.ass:fontsdir=fonts,format=yuv420p[v];{}",
             pictures.len(),
             edit.mix(edit.off_by(base)?)
-        ))
+        ),
+    )?;
+    let status = join
+        .args(["-/filter_complex", "join.filter"])
         .args(["-map", "[v]", "-map", "[a]", "-t"])
         .arg(edit.seconds.to_string())
         .args(["-c:v", "libx264", "-preset", "medium", "-crf", "17"])
