@@ -19,6 +19,8 @@ changing client code, and treat this file as authoritative for the fork's crates
 | `crates/wenilla` | the wasm entry crate (`#[wasm_bindgen(start)]`) | ours |
 | `crates/wenilla-host` | local dev server: static files, `/data/*`, `/ws/*` relay. Loopback only. | ours |
 | `crates/wenilla-realm` | the realm service: login, play page, admin panel, relay. This runs in prod. | ours |
+| `crates/wenilla-studio`, `crates/wenilla-film`, `crates/wenilla-take` | the studio: stages scenes with bots on a local realm, records them, films the recording. Never ships. Its README is in `wenilla-studio` | ours |
+| `crates/benilla-app/src/studio/`, `film_clock.rs` | the client's half of it, behind the `studio` feature | ours |
 | `crates/wenilla-realm/templates/play.html` | the realm's player page (Askama, compiled into the binary) | ours |
 | `web/` | the page side: `index.html` (dev page), `boot.js`, `platform.js`, `bridge.js`, `automate.js` (`wenilla.auto`), `examples/`, `wasi_stubs.js` | ours |
 | `crates/wenilla-realm/templates/bridge_docs.html` | the bridge's player-facing reference, public at `/docs/bridge` | ours |

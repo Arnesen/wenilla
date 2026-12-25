@@ -14,6 +14,9 @@ default = ["dev"]
 # The asset, format and world crates default `dev` on, so they come in without it, forwarded here.
 dev = ["benilla-assets/dev", "benilla-formats/dev", "benilla-world/dev", "dep:bevy_egui"]
 tracy = ["bevy/trace_tracy"]
+# wenilla's scenario studio: replays a recorded session and films it (`src/studio`). Off everywhere
+# but in `wenilla-film`.
+studio = ["dep:wenilla-take"]
 # Writes every system's per-run span to `trace-<ts>.json` in the cwd.
 trace_chrome = ["bevy/trace_chrome"]
 # Browser render backend, forwarded from `wenilla` (see benilla-world's note on why the world
@@ -25,6 +28,7 @@ webgpu = ["bevy/webgpu", "benilla-world/webgpu"]
 bevy_dynamic_linking = ["bevy/dynamic_linking"]
 
 [dependencies]
+wenilla-take = { path = "../wenilla-take", optional = true }
 # Wall-clock reads (`SystemTime::now`) go through `web-time`: a re-export of std's on native, and
 # `Date.now()` in a browser, where std's panics on first use.
 web-time = "1"

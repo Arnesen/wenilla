@@ -78,7 +78,7 @@ impl Spline {
 
     /// Elapsed over duration, clamped to `0..=1`; the inspector's motion line reads it.
     pub(crate) fn elapsed_frac(&self) -> f32 {
-        (Instant::now()
+        (crate::film_clock::now()
             .saturating_duration_since(self.start)
             .as_secs_f32()
             / self.duration.as_secs_f32().max(1e-3))
@@ -213,7 +213,7 @@ pub(in crate::net) fn monster_move_spline(
     }
     Some(Spline {
         points: path,
-        start: Instant::now(),
+        start: crate::film_clock::now(),
         duration: Duration::from_millis(u64::from(duration_ms)),
         id: spline_id,
         // `grounded` also picks the sampler (lerp or Catmull-Rom); the clamp skips a deck path on
@@ -262,9 +262,9 @@ pub(in crate::net) fn create_spline(spline: CreateSpline) -> Option<Spline> {
     Some(Spline {
         points: spline.path,
         // `checked_sub`: a spline older than the monotonic clock's origin would panic on `-`.
-        start: Instant::now()
+        start: crate::film_clock::now()
             .checked_sub(passed)
-            .unwrap_or_else(Instant::now),
+            .unwrap_or_else(crate::film_clock::now),
         duration: Duration::from_millis(u64::from(spline.duration_ms)),
         id: spline.id,
         grounded: !spline.flying,
@@ -291,7 +291,7 @@ pub(in crate::net) fn ridden_create_path(spline: &CreateSpline) -> Option<([f32;
     if !create_spline_enabled() || !ridden(spline) || spline.path.is_empty() {
         return None;
     }
-    let now = Instant::now();
+    let now = crate::film_clock::now();
     let path = Spline {
         points: spline.path.clone(),
         start: now,
@@ -416,7 +416,7 @@ pub(in crate::net) fn sample_splines(
     mut trace_next: Local<f32>,
     time: Res<Time>,
 ) {
-    let now = Instant::now();
+    let now = crate::film_clock::now();
     // The `spl` trace ticks once a second for the whole population, so its lines share an instant.
     let tracing = benilla_assets::trace::enabled_for("spl");
     let tick = tracing && time.elapsed_secs() >= *trace_next;
