@@ -316,7 +316,11 @@ fn run_clock(
         };
     }
     if film.stage == Stage::RunUp && film.now >= film.from - 1e-5 {
-        info!("studio: rolling, {} pictures", film.pictures());
+        info!(
+            "studio: rolling from second {:.2}, {} pictures",
+            film.now,
+            film.pictures()
+        );
         film.stage = Stage::Roll;
     }
     if film.stage == Stage::Roll {
