@@ -6,8 +6,11 @@
 //! wenilla-studio --env ../wenilla-realm/studio/.env setup
 //! wenilla-studio --env ../wenilla-realm/studio/.env record scene.toml scene.take
 //! wenilla-studio info scene.take
+//! wenilla-studio where scene.take pull 12.5
 //! ```
 
+mod edit;
+mod places;
 mod realm;
 mod scene;
 mod session;
@@ -45,8 +48,30 @@ enum Run {
     Console { command: Vec<String> },
     /// Play a scene and record it.
     Record { scene: PathBuf, take: PathBuf },
+    /// Film an edit: every cut of it, joined, with its words and its song. Needs `WOW_DATA`, as
+    /// the film program does, and `ffmpeg` on the path.
+    Edit {
+        edit: PathBuf,
+        out: PathBuf,
+        /// The film program; the one beside this one when left out.
+        #[arg(long)]
+        film: Option<PathBuf>,
+        /// A small quick version to judge the edit by.
+        #[arg(long)]
+        draft: bool,
+        /// Shots filmed at a time.
+        #[arg(long, default_value_t = 3)]
+        jobs: usize,
+    },
     /// Say what is in a take.
     Info { take: PathBuf },
+    /// Say where everyone in view stands: at a mark, or so many seconds after it.
+    Where {
+        take: PathBuf,
+        mark: String,
+        #[arg(default_value_t = 0.0, allow_negative_numbers = true)]
+        after: f64,
+    },
 }
 
 fn main() -> Result<()> {
@@ -59,7 +84,33 @@ fn main() -> Result<()> {
             Ok(())
         }
         Run::Record { scene, take } => record(&login()?, scene, take),
+        Run::Edit {
+            edit,
+            out,
+            film,
+            draft,
+            jobs,
+        } => {
+            let film = match film {
+                Some(film) => film.clone(),
+                None => std::env::current_exe()?
+                    .with_file_name(format!("wenilla-film{}", std::env::consts::EXE_SUFFIX)),
+            };
+            let (width, height, fps) = if *draft {
+                (540, 960, 30)
+            } else {
+                (1080, 1920, 60)
+            };
+            let format = edit::Format {
+                width,
+                height,
+                fps,
+                jobs: *jobs,
+            };
+            edit::make(edit, &film, out, &format)
+        }
         Run::Info { take } => info(take),
+        Run::Where { take, mark, after } => whereabouts(take, mark, *after),
     }
 }
 
@@ -165,22 +216,47 @@ fn play(login: &Login, scene: &Scene, session: &mut Session) -> Result<()> {
         }
         if let Some(line) = &step.gm {
             println!("gm: {line}");
-            session.say(line)?;
+            match step.every {
+                Some(entry) => println!("  to {} of {entry}", session.each(entry, line)?),
+                None => session.say(line)?,
+            }
         }
         if let Some(command) = &step.console {
             println!("console: {command}");
             println!("  {}", realm::console(login, command)?);
         }
         if let Some(entry) = step.slay {
-            println!("slay: {} of {entry}", session.slay(entry)?);
+            println!("slay: {} of {entry}", session.each(entry, ".die")?);
+        }
+        for name in &step.kill {
+            session.kill(name)?;
+        }
+        if let Some(name) = &step.select {
+            session.select(name)?;
         }
         if let Some(entry) = step.target {
             session.target(entry)?;
         }
         if let Some(line) = &step.order {
             println!("order: {line}");
-            session.order(line)?;
+            match &step.to {
+                Some(name) => session.whisper(name, line)?,
+                None => session.order(line)?,
+            }
         }
+    }
+    Ok(())
+}
+
+fn whereabouts(path: &Path, mark: &str, after: f64) -> Result<()> {
+    let take = Take::open(path)?;
+    let from = take
+        .mark(mark)
+        .with_context(|| format!("the take has no mark `{mark}`"))?;
+    for p in places::places(&take, from + after) {
+        let [x, y, z] = p.at;
+        let moving = if p.moving { "  moving" } else { "" };
+        println!("{:24} {x:9.1} {y:9.1} {z:8.1}{moving}", p.name);
     }
     Ok(())
 }

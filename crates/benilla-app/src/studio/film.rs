@@ -73,6 +73,11 @@ impl Film {
     pub(super) fn done(&self) -> bool {
         self.stage == Stage::Done
     }
+
+    /// The scene's time between two pictures: less than a picture lasts in slow motion.
+    fn step(&self) -> f64 {
+        self.frame * self.shot.speed
+    }
 }
 
 pub(super) fn build(app: &mut App, plugin: &StudioPlugin) {
@@ -84,7 +89,7 @@ pub(super) fn build(app: &mut App, plugin: &StudioPlugin) {
         })
     });
     let from = mark + shot.from;
-    let (replay, known) = Replay::new(&plugin.take, from);
+    let (replay, known) = Replay::new(&plugin.take, from, &shot.hide);
     let (wire, events) = crossbeam_channel::unbounded();
     crate::film_clock::set(Duration::ZERO);
     app.insert_resource(NetEvents::from_take(events))
@@ -124,6 +129,7 @@ fn run_clock(
     progress: Res<WorldLoadProgress>,
     mut strategy: ResMut<TimeUpdateStrategy>,
     mut debug: ResMut<DebugState>,
+    mut clear: ResMut<ClearColor>,
     mut began: Local<f64>,
 ) {
     let film = &mut *film;
@@ -167,12 +173,12 @@ fn run_clock(
             ready: 0,
         };
     }
-    if film.stage == Stage::RunUp && film.now >= film.from - film.frame * 0.5 {
+    if film.stage == Stage::RunUp && film.now >= film.from - film.step() * 0.5 {
         info!("studio: rolling, {} pictures", film.pictures());
         film.stage = Stage::Roll;
     }
     if film.stage == Stage::Roll {
-        let picture = ((film.now - film.from) / film.frame).round().max(0.0) as u32;
+        let picture = ((film.now - film.from) / film.step()).round().max(0.0) as u32;
         film.picture = (picture < film.pictures()).then_some(picture);
         if film.picture.is_none() {
             film.stage = Stage::Done;
@@ -182,13 +188,18 @@ fn run_clock(
     for ev in film.replay.until(film.now) {
         let _ = film.wire.send(ev);
     }
+    if let Some([r, g, b]) = film.shot.backdrop {
+        debug.lighting.disable_sky_dome = true;
+        clear.0 = Color::linear_rgb(r, g, b);
+    }
     if let Some(minute) = film.minute {
         debug.lighting.follow_server_time = false;
         debug.lighting.manual_minute = minute;
     }
     let step = match film.stage {
         Stage::Skip => SKIP_STEP.min(run_up - film.now).max(0.0),
-        Stage::RunUp | Stage::Roll => film.frame,
+        Stage::RunUp => film.frame.min(film.from - film.now).max(1e-6),
+        Stage::Roll => film.step(),
         Stage::Enter | Stage::Load { .. } | Stage::Done => 0.0,
     };
     *strategy = TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(step));
@@ -216,7 +227,7 @@ fn aim(
                 .insert(name.to_string(), bevy_to_wow(at.translation));
         }
     }
-    let t = (film.now - film.from).max(0.0);
+    let t = ((film.now - film.from) / film.shot.speed).max(0.0);
     let Some(pose) = film.shot.pose(t, |name| film.seen.get(name).copied()) else {
         return;
     };

@@ -1,0 +1,423 @@
+# The raid chased along the ledge over the lava: twice, the second time by a pack.
+# One of the three takes edits/hound.toml is cut from.
+[[bot]]
+name = "Brannoc"
+class = "warrior"
+race = "human"
+gender = "male"
+role = "tank"
+[[bot]]
+name = "Haldric"
+class = "warrior"
+race = "dwarf"
+gender = "male"
+role = "tank"
+[[bot]]
+name = "Thessaly"
+class = "warrior"
+race = "nightelf"
+gender = "female"
+role = "tank"
+[[bot]]
+name = "Wulfgard"
+class = "warrior"
+race = "human"
+gender = "male"
+role = "tank"
+[[bot]]
+name = "Hildred"
+class = "priest"
+race = "dwarf"
+gender = "female"
+role = "healer"
+[[bot]]
+name = "Orsolya"
+class = "priest"
+race = "human"
+gender = "female"
+role = "healer"
+[[bot]]
+name = "Lunareth"
+class = "priest"
+race = "nightelf"
+gender = "female"
+role = "healer"
+[[bot]]
+name = "Edmunde"
+class = "priest"
+race = "human"
+gender = "male"
+role = "healer"
+[[bot]]
+name = "Aldwyna"
+class = "paladin"
+race = "human"
+gender = "female"
+role = "healer"
+[[bot]]
+name = "Baldrun"
+class = "paladin"
+race = "dwarf"
+gender = "male"
+role = "healer"
+[[bot]]
+name = "Fernwyn"
+class = "druid"
+race = "nightelf"
+gender = "female"
+role = "healer"
+[[bot]]
+name = "Mossbeard"
+class = "druid"
+race = "nightelf"
+gender = "male"
+role = "healer"
+[[bot]]
+name = "Corwick"
+class = "warrior"
+race = "dwarf"
+gender = "male"
+role = "dps"
+[[bot]]
+name = "Pipkin"
+class = "warrior"
+race = "gnome"
+gender = "male"
+role = "dps"
+[[bot]]
+name = "Ravenna"
+class = "warrior"
+race = "human"
+gender = "female"
+role = "dps"
+[[bot]]
+name = "Stonejaw"
+class = "warrior"
+race = "dwarf"
+gender = "male"
+role = "dps"
+[[bot]]
+name = "Jorunna"
+class = "warrior"
+race = "human"
+gender = "female"
+role = "dps"
+[[bot]]
+name = "Sylvane"
+class = "rogue"
+race = "nightelf"
+gender = "female"
+role = "dps"
+[[bot]]
+name = "Nimblet"
+class = "rogue"
+race = "gnome"
+gender = "female"
+role = "dps"
+[[bot]]
+name = "Dirkwell"
+class = "rogue"
+race = "human"
+gender = "male"
+role = "dps"
+[[bot]]
+name = "Shadrick"
+class = "rogue"
+race = "dwarf"
+gender = "male"
+role = "dps"
+[[bot]]
+name = "Vexley"
+class = "rogue"
+race = "human"
+gender = "female"
+role = "dps"
+[[bot]]
+name = "Fizzwick"
+class = "mage"
+race = "gnome"
+gender = "male"
+role = "dps"
+[[bot]]
+name = "Maelisa"
+class = "mage"
+race = "human"
+gender = "female"
+role = "dps"
+[[bot]]
+name = "Tinkette"
+class = "mage"
+race = "gnome"
+gender = "female"
+role = "dps"
+[[bot]]
+name = "Archibald"
+class = "mage"
+race = "human"
+gender = "male"
+role = "dps"
+[[bot]]
+name = "Emberlyn"
+class = "mage"
+race = "human"
+gender = "female"
+role = "dps"
+[[bot]]
+name = "Zapwick"
+class = "mage"
+race = "gnome"
+gender = "male"
+role = "dps"
+[[bot]]
+name = "Cinderella"
+class = "mage"
+race = "gnome"
+gender = "female"
+role = "dps"
+[[bot]]
+name = "Torvund"
+class = "hunter"
+race = "dwarf"
+gender = "male"
+role = "dps"
+[[bot]]
+name = "Arrowyn"
+class = "hunter"
+race = "nightelf"
+gender = "female"
+role = "dps"
+[[bot]]
+name = "Boomer"
+class = "hunter"
+race = "dwarf"
+gender = "male"
+role = "dps"
+[[bot]]
+name = "Swiftleaf"
+class = "hunter"
+race = "nightelf"
+gender = "male"
+role = "dps"
+[[bot]]
+name = "Hawkeyes"
+class = "hunter"
+race = "nightelf"
+gender = "female"
+role = "dps"
+[[bot]]
+name = "Grizelda"
+class = "warlock"
+race = "gnome"
+gender = "female"
+role = "dps"
+[[bot]]
+name = "Mortimer"
+class = "warlock"
+race = "human"
+gender = "male"
+role = "dps"
+[[bot]]
+name = "Vilewick"
+class = "warlock"
+race = "gnome"
+gender = "male"
+role = "dps"
+[[bot]]
+name = "Hexandra"
+class = "warlock"
+race = "human"
+gender = "female"
+role = "dps"
+[[bot]]
+name = "Doomsley"
+class = "warlock"
+race = "human"
+gender = "male"
+role = "dps"
+[[step]]
+wait = 0.00
+gm = ".gm on"
+[[step]]
+wait = 0.00
+gm = ".gm visible off"
+[[step]]
+wait = 1.00
+gm = ".go xyz 1100 -768 -148 409"
+[[step]]
+wait = 3.00
+gm = ".groupgo Lens"
+[[step]]
+wait = 2.00
+order = "reset ai"
+[[step]]
+wait = 0.50
+order = "nc -passive"
+[[step]]
+wait = 0.30
+order = "co -passive"
+[[step]]
+wait = 0.30
+order = "formation near"
+[[step]]
+wait = 0.00
+every = 11658
+gm = ".npc despawn"
+[[step]]
+wait = 0.00
+every = 11659
+gm = ".npc despawn"
+[[step]]
+wait = 0.00
+every = 11673
+gm = ".npc despawn"
+[[step]]
+wait = 0.00
+every = 12101
+gm = ".npc despawn"
+[[step]]
+wait = 0.00
+every = 11669
+gm = ".npc despawn"
+[[step]]
+wait = 0.00
+every = 11666
+gm = ".npc despawn"
+[[step]]
+wait = 0.00
+every = 11667
+gm = ".npc despawn"
+[[step]]
+wait = 0.00
+every = 11671
+gm = ".npc despawn"
+[[step]]
+wait = 0.00
+every = 11982
+gm = ".npc despawn"
+[[step]]
+wait = 0.00
+order = "stay"
+[[step]]
+wait = 0.30
+gm = ".go xyz 1100 -768 -148 409"
+[[step]]
+wait = 1.00
+gm = ".go xyz 1152 -762 -139 409"
+[[step]]
+wait = 1.20
+gm = ".npc tempspawn 11982 200000"
+[[step]]
+wait = 1.00
+target = 11982
+[[step]]
+wait = 0.00
+gm = ".modify faction 35"
+[[step]]
+wait = 0.50
+gm = ".go xyz 1132 -773 -146 409"
+[[step]]
+wait = 1.00
+gm = ".groupgo Lens"
+[[step]]
+wait = 2.00
+order = "follow"
+[[step]]
+wait = 4.00
+mark = "run"
+[[step]]
+wait = 0.00
+gm = ".go xyz 1070 -766 -151 409"
+[[step]]
+wait = 3.00
+target = 11982
+[[step]]
+wait = 0.00
+gm = ".npc follow"
+[[step]]
+wait = 9.00
+target = 11982
+[[step]]
+wait = 0.00
+gm = ".npc despawn"
+[[step]]
+wait = 0.00
+every = 11671
+gm = ".npc despawn"
+[[step]]
+wait = 0.00
+order = "stay"
+[[step]]
+wait = 0.30
+gm = ".go xyz 1100 -768 -148 409"
+[[step]]
+wait = 1.00
+gm = ".go xyz 1152 -762 -139 409"
+[[step]]
+wait = 1.20
+gm = ".npc tempspawn 11982 200000"
+[[step]]
+wait = 1.00
+target = 11982
+[[step]]
+wait = 0.00
+gm = ".modify faction 35"
+[[step]]
+wait = 0.20
+gm = ".go xyz 1150 -757 -139 409"
+[[step]]
+wait = 0.30
+gm = ".npc tempspawn 11671 60000"
+[[step]]
+wait = 0.20
+gm = ".go xyz 1146 -767 -139 409"
+[[step]]
+wait = 0.30
+gm = ".npc tempspawn 11671 60000"
+[[step]]
+wait = 0.20
+gm = ".go xyz 1143 -762 -139 409"
+[[step]]
+wait = 0.30
+gm = ".npc tempspawn 11671 60000"
+[[step]]
+wait = 1.00
+every = 11671
+gm = ".modify faction 35"
+[[step]]
+wait = 0.50
+gm = ".go xyz 1132 -773 -146 409"
+[[step]]
+wait = 1.00
+gm = ".groupgo Lens"
+[[step]]
+wait = 2.00
+order = "follow"
+[[step]]
+wait = 4.00
+mark = "pack"
+[[step]]
+wait = 0.00
+gm = ".go xyz 1070 -766 -151 409"
+[[step]]
+wait = 2.30
+every = 11671
+gm = ".npc follow"
+[[step]]
+wait = 0.40
+target = 11982
+[[step]]
+wait = 0.00
+gm = ".npc follow"
+[[step]]
+wait = 9.00
+target = 11982
+[[step]]
+wait = 0.00
+gm = ".npc despawn"
+[[step]]
+wait = 0.00
+every = 11671
+gm = ".npc despawn"
+[[step]]
+wait = 0.00
+mark = "end"

@@ -4,6 +4,9 @@
 //! from = 41.2            # seconds into the take, or after `mark` when one is named
 //! mark = "pull"
 //! seconds = 10.0
+//! speed = 0.5            # how fast the scene runs; the shot stays `seconds` long. 1 when left out
+//! backdrop = [0.1, 0.0, 0.0] # drawn in place of the sky: in a cave, where rooms far off are not
+//! hide = ["Molten Giant"] # characters, or all creatures of a name, that stand in the way
 //!
 //! [[key]]                # at least one; the camera passes through each on a smooth curve
 //! at = 0.0               # seconds into the shot
@@ -18,9 +21,9 @@
 use std::path::Path;
 
 use anyhow::{bail, Context, Result};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Shot {
     #[serde(default)]
@@ -28,10 +31,16 @@ pub struct Shot {
     #[serde(default)]
     pub mark: Option<String>,
     pub seconds: f64,
+    #[serde(default = "full_speed")]
+    pub speed: f64,
+    #[serde(default)]
+    pub backdrop: Option<[f32; 3]>,
+    #[serde(default)]
+    pub hide: Vec<String>,
     pub key: Vec<Key>,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Key {
     pub at: f64,
@@ -43,6 +52,10 @@ pub struct Key {
     pub height: f32,
     #[serde(default = "default_fov")]
     pub fov: f32,
+}
+
+fn full_speed() -> f64 {
+    1.0
 }
 
 fn default_fov() -> f32 {
@@ -69,6 +82,9 @@ impl Shot {
         let shot: Self = toml::from_str(text)?;
         if !(shot.seconds > 0.0 && shot.seconds.is_finite()) {
             bail!("`seconds` must be above zero");
+        }
+        if !(0.05..=5.0).contains(&shot.speed) {
+            bail!("`speed` is from 0.05 to 5; got {}", shot.speed);
         }
         if shot.key.is_empty() {
             bail!("a shot needs at least one [[key]]");
@@ -252,6 +268,7 @@ mod tests {
     fn a_shot_that_cannot_be_filmed_is_refused() {
         for (from, to) in [
             ("seconds = 4.0", "seconds = 0.0"),
+            ("seconds = 4.0", "seconds = 4.0\nspeed = 0.0"),
             ("at = 4.0", "at = 0.0"),
             ("fov = 30.0", "fov = 0.0"),
             ("fov = 30.0", "zoom = 2.0"),

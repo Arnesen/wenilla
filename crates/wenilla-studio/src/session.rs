@@ -15,7 +15,7 @@ use std::time::{Duration, Instant};
 use anyhow::{bail, Context, Result};
 use benilla_protocol::messages::opcode::{SMSG_PONG, SMSG_WARDEN_DATA};
 use benilla_protocol::messages::{
-    CharCreateReq, CHAR_CREATE_SUCCESS, CHAT_TYPE_PARTY, CHAT_TYPE_RAID,
+    CharCreateReq, CHAR_CREATE_SUCCESS, CHAT_TYPE_PARTY, CHAT_TYPE_RAID, CHAT_TYPE_WHISPER,
 };
 use benilla_protocol::{
     EntityKind, ObjectFields, Poll, SessionEvent, WorldReader, WorldSession, WorldWriter,
@@ -47,7 +47,8 @@ impl Tape {
 struct Shared {
     writer: Mutex<WorldWriter>,
     tape: Mutex<Option<Tape>>,
-    group: Mutex<Vec<String>>,
+    /// The group's other members, as `(name, guid)`.
+    group: Mutex<Vec<(String, u64)>>,
     /// The creatures in view, as `(guid, entry)`, in the order they came.
     creatures: Mutex<Vec<(u64, u32)>>,
     in_world: AtomicBool,
@@ -193,6 +194,11 @@ impl Session {
         lock(&self.shared.writer).send_message_chat(kind, None, None, line)
     }
 
+    /// Say something to one bot.
+    pub fn whisper(&mut self, name: &str, line: &str) -> Result<()> {
+        lock(&self.shared.writer).send_message_chat(CHAT_TYPE_WHISPER, None, Some(name), line)
+    }
+
     fn in_view(&self, entry: u32) -> Vec<u64> {
         lock(&self.shared.creatures)
             .iter()
@@ -201,41 +207,70 @@ impl Session {
             .collect()
     }
 
-    /// Target a creature of `entry`.
+    /// Target the creature of `entry` that came into view last.
     pub fn target(&mut self, entry: u32) -> Result<()> {
-        let Some(guid) = self.in_view(entry).first().copied() else {
+        let Some(guid) = self.in_view(entry).last().copied() else {
             bail!("no creature {entry} is in view to target");
         };
         lock(&self.shared.writer).set_selection(guid)
     }
 
-    /// Kill every creature of `entry` in view; how many there were.
-    pub fn slay(&mut self, entry: u32) -> Result<usize> {
+    /// Give a game-master command for every creature of `entry` in view; how many there were.
+    pub fn each(&mut self, entry: u32, command: &str) -> Result<usize> {
         let found = self.in_view(entry);
         for guid in &found {
-            lock(&self.shared.writer).set_selection(*guid)?;
-            self.say(".die")?;
-            // The command acts on the selection the server holds when it runs.
-            self.wait(Duration::from_millis(100))?;
+            self.command_on(*guid, command)?;
         }
         Ok(found.len())
+    }
+
+    fn member(&self, name: &str) -> Result<u64> {
+        lock(&self.shared.group)
+            .iter()
+            .find(|(n, _)| n == name)
+            .map(|(_, guid)| *guid)
+            .with_context(|| format!("{name} is not in the group"))
+    }
+
+    /// Target the group's member `name`.
+    pub fn select(&mut self, name: &str) -> Result<()> {
+        let guid = self.member(name)?;
+        lock(&self.shared.writer).set_selection(guid)
+    }
+
+    /// Kill the group's member `name`.
+    pub fn kill(&mut self, name: &str) -> Result<()> {
+        let guid = self.member(name)?;
+        self.command_on(guid, ".die")
+    }
+
+    fn command_on(&mut self, guid: u64, command: &str) -> Result<()> {
+        lock(&self.shared.writer).set_selection(guid)?;
+        self.say(command)?;
+        // The command acts on the selection the server holds when it runs.
+        self.wait(Duration::from_millis(100))
     }
 
     /// Bring everyone in `names` into the director's group, as a raid past five. A bot does not
     /// answer an invitation unprompted; `accept` tells the one named to say yes.
     pub fn gather(&mut self, names: &[&str], accept: impl Fn(&str) -> Result<()>) -> Result<()> {
         for name in names {
-            if lock(&self.shared.group).iter().any(|n| n == name) {
+            if lock(&self.shared.group).iter().any(|(n, _)| n == name) {
                 continue;
             }
             // A bot that was just made is still logging in; until then an invitation is refused.
             let mut joined = false;
-            for _ in 0..30 {
+            for tried in 0..30 {
+                // Idle bots form groups of their own, which only a whisper gets one out of.
+                if tried % 5 == 1 {
+                    self.whisper(name, "leave")?;
+                    self.wait(Duration::from_millis(500))?;
+                }
                 lock(&self.shared.writer).group_invite(name)?;
                 self.wait(Duration::from_millis(200))?;
                 accept(name)?;
                 joined = self.wait_until(Duration::from_secs(2), |s| {
-                    lock(&s.group).iter().any(|n| n == name)
+                    lock(&s.group).iter().any(|(n, _)| n == name)
                 })?;
                 if joined {
                     break;
@@ -404,7 +439,7 @@ fn answer(ev: SessionEvent, me: u64, shared: &Shared, asked: &mut Asked) -> Resu
         } => lock(&shared.writer).worldport_ack()?,
         SessionEvent::CinematicTriggered { .. } => lock(&shared.writer).complete_cinematic()?,
         SessionEvent::GroupList { members, .. } => {
-            *lock(&shared.group) = members.into_iter().map(|m| m.name).collect();
+            *lock(&shared.group) = members.into_iter().map(|m| (m.name, m.guid)).collect();
         }
         SessionEvent::GroupDestroyed => lock(&shared.group).clear(),
         // System lines are how the server answers a command.

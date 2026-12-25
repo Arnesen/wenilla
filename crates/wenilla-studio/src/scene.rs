@@ -16,6 +16,16 @@
 //! [[step]]
 //! slay = 11671               # kill every creature of this entry in view
 //! [[step]]
+//! every = 11671              # say the command once for each of these, targeted
+//! gm = ".npc despawn"
+//! [[step]]
+//! kill = ["Brannoc"]         # kill these bots
+//! [[step]]
+//! to = "Brannoc"             # whisper the order to one bot
+//! order = "emote wave"
+//! [[step]]
+//! select = "Brannoc"         # target a bot, for the commands after it
+//! [[step]]
 //! mark = "pull"              # a note in the take, for shots to be timed from
 //! target = 11982             # the creature "my target" means in the order
 //! order = "attack my target" # said to the group
@@ -70,10 +80,19 @@ pub struct Step {
     pub console: Option<String>,
     /// Kill every creature of this entry in view.
     pub slay: Option<u32>,
-    /// Target the first creature of this entry in view, for the orders that say "my target".
+    /// Say `gm` once for each creature of this entry in view, with it targeted.
+    pub every: Option<u32>,
+    /// Kill these bots.
+    #[serde(default)]
+    pub kill: Vec<String>,
+    /// Target this bot, for the game-master commands of the steps after.
+    pub select: Option<String>,
+    /// Target the creature of this entry that came into view last, for the orders that say "my target".
     pub target: Option<u32>,
     /// Said to the group, which is how a player orders bots about.
     pub order: Option<String>,
+    /// The one bot `order` is whispered to, in place of the group.
+    pub to: Option<String>,
 }
 
 impl Scene {
@@ -106,6 +125,12 @@ impl Scene {
             };
             if debug(&s.console) || debug(&s.gm) {
                 bail!("`debug` commands can crash the world server");
+            }
+            if s.every.is_some() && s.gm.is_none() {
+                bail!("`every` says which creatures a `gm` command is for, and there is none");
+            }
+            if s.to.is_some() && s.order.is_none() {
+                bail!("`to` says who an `order` is for, and there is none");
             }
         }
         Ok(scene)
@@ -147,5 +172,7 @@ mod tests {
         assert!(Scene::parse("[[step]]\ngm='.debug packetlog'\n").is_err());
         assert!(Scene::parse("[[step]]\nwait=-1\n").is_err());
         assert!(Scene::parse("[[step]]\nsay='hi'\n").is_err());
+        assert!(Scene::parse("[[step]]\nevery=11671\n").is_err());
+        assert!(Scene::parse("[[step]]\nto='Ada'\n").is_err());
     }
 }
