@@ -3,9 +3,14 @@
 //!
 //! - [`take`]: a recorded world session, every server packet with the time it arrived.
 //! - [`shot`]: which seconds of a take to film, and the camera's path through them.
+//! - [`track`]: where everything was in each picture of the film, for what is drawn over it.
 
 pub mod shot;
 pub mod take;
+pub mod track;
 
-pub use shot::{Key, Pose, Shot};
+pub use shot::{
+    bearing, Act, Gait, Gaze, Guest, Key, Light, Place, Pose, Route, Shot, Talk, MOUTHS_PER_SECOND,
+};
 pub use take::{Entry, Header, Take, TakeWriter};
+pub use track::{Frame, Track};

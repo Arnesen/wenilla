@@ -47,6 +47,40 @@ folder when the video is done. Songs, takes and videos stay out of the repositor
 To find where to put the camera, `wenilla-studio where fight.take pull 3` says where everyone
 stands three seconds after the mark `pull`.
 
+## Setting a video to what is said
+
+An edit needs no song. `voices/speak.py` turns a script into voices made up from a description, with
+the time of every word beside them; a `[[say]]` plays one, writes its words and moves the mouth of
+whoever says it. Titles, pins and rings on the ground, trails, pictures and loot cards go over the
+picture (`src/words.rs`).
+
+A video of more than a few cuts is easier to write as a storyboard, a short Python script where a
+line said moves the clock on:
+
+| `storyboard/` | what |
+|---|---|
+| `reel.py` | writes the edit |
+| `props.py` | sounds, fonts, icons, zone maps, chat boxes and quest pages out of the game's files |
+| `sheet.py` | a video's cuts on one picture, to check it or to scout places for the camera |
+| `how-big/` | a whole one: 34 seconds, made from `scenes/zoo.toml` |
+
+What saves the most time:
+
+- **Guests.** A shot can stand anyone from any take, or any creature by its model, anywhere on the
+  take's map: `[[guest]]`. One take on a continent films all of it, so most videos need no new scene.
+  `[actor.Ada]` in an edit says once where a guest comes from.
+- **Scout first.** Put the actor at a dozen places, film one picture of each and look at the sheet.
+  Outdoors, bushes, fences and slopes are in the way more often than not; in a cave the camera ends
+  up behind the wall. `ground = true` stands a guest on the terrain, `floor = true` on the floor of a
+  cave or a house.
+- **Close-ups follow the head.** `around = "Ada's head"` keeps a face in the picture that breathes,
+  sways and leans; `around = "Ada"` frames the spot they stand on.
+- Whoever talks or looks somewhere stands still otherwise: no scratching and shuffling at random.
+- Nobody wears a guild tabard unless the edit asks: a bot's is blank.
+- Videos come out as loud as the apps play them. `loud` changes it.
+
+## Scenes
+
 What a scene can do that is not obvious:
 
 - `.modify faction 35` on a creature makes it friendly, so it can stand for its portrait; `14`
