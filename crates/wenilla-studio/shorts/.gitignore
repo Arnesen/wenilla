@@ -1,0 +1,21 @@
+# This machine's settings, and all that is recorded, spoken, filmed or taken out of the game's files.
+/settings.sh
+/takes/
+/props/
+/scout/
+/sg/
+/sp/
+/sd/
+/out/
+/*_dry/
+/*/voice/
+/*/edit.toml
+/queue_*.txt
+*.mp4
+*.shots/
+*.log
+*.wav
+*.png
+__pycache__/
+/.venv/
+/.voice/

@@ -1,0 +1,76 @@
+[voice.mort]
+is = "Elderly undead male priest, thin raspy dry voice with a refined British accent. World-weary, sarcastic, deadpan, utterly exhausted by fools. Quiet, precise articulation, low energy, like a disappointed professor."
+sounds = "I have been healing this raid for eleven hours. I have seen things you people would not believe. Mostly you, standing in fire."
+shape = "highpass=f=130,treble=g=2:f=3500"
+effect = "room"
+[voice.grosh]
+is = "Male orc warrior from a fantasy world, age forty. Extremely deep, gravelly, booming chest voice, rough and hoarse, slow-witted but proud and warm-hearted. Speaks slowly with heavy pauses, like a big lovable brute in an animated comedy."
+sounds = "I am Grosh. I am the best warrior in the whole raid. Everybody says so. Mostly me."
+shape = "asetrate=48000*0.9,aresample=48000,atempo=1.11,bass=g=4:f=140"
+effect = "room"
+
+
+[[line]]
+id = "f0"
+voice = "grosh"
+text = "Is Grosh supposed to jump?"
+
+[[line]]
+id = "f1"
+voice = "mort"
+text = "This is Dorn Plainstalker. He lives in a cave, in Thousand Needles. And he wants to know, if you have faith."
+
+[[line]]
+id = "f2"
+voice = "mort"
+text = "So he puts you up here."
+
+[[line]]
+id = "f3"
+voice = "grosh"
+text = "Where is the rope?"
+
+[[line]]
+id = "f4"
+voice = "mort"
+text = "There is no rope."
+
+[[line]]
+id = "f5"
+voice = "grosh"
+text = "Where is the water?"
+
+[[line]]
+id = "f6"
+voice = "mort"
+text = "There is no water."
+
+[[line]]
+id = "f7"
+voice = "mort"
+text = "There is a plank. And everybody who took this quest has stood on it, and looked down."
+
+[[line]]
+id = "f8"
+voice = "mort"
+text = "Some of them waited ten minutes. Some of them asked in chat. Some of them just went home."
+
+[[line]]
+id = "f9"
+voice = "mort"
+text = "And then... you jump."
+
+[[line]]
+id = "f10"
+voice = "mort"
+text = "And you do not die. Dorn says, it does not matter what you believe in. Only that you believe in something."
+
+[[line]]
+id = "f11"
+voice = "grosh"
+text = "Grosh believes!"
+
+[[line]]
+id = "f12"
+voice = "mort"
+text = "Grosh. That is the wrong cliff."

@@ -1,0 +1,64 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "b0"
+voice = "teller"
+text = "Everybody runs past her. Almost nobody stops to listen."
+
+[[line]]
+id = "b1"
+voice = "teller"
+text = "Before she died, Sylvanas Windrunner was a high elf. The ranger general. The best archer her people ever had."
+
+[[line]]
+id = "b2"
+voice = "teller"
+text = "Then Arthas came through the forest, with an army of the dead."
+
+[[line]]
+id = "b3"
+voice = "teller"
+text = "She could not beat him. So she slowed him down. Bridge by bridge. Gate by gate."
+
+[[line]]
+id = "b4"
+voice = "teller"
+text = "And when he caught her at last, she only wanted one thing. A clean death."
+
+[[line]]
+id = "b5"
+voice = "teller"
+text = "He said no."
+
+[[line]]
+id = "b6"
+voice = "teller"
+text = "He tore out her soul, and turned it into a banshee. And he sent her to scream at her own people."
+
+[[line]]
+id = "b7"
+voice = "teller"
+text = "But one day, the voice in her head grew weak. And she could think again."
+
+[[line]]
+id = "b8"
+voice = "teller"
+text = "She took back her own body. She found others, who had woken up too. And they took his father's city."
+
+[[line]]
+id = "b9"
+voice = "teller"
+text = "They call themselves the Forsaken. The Horde did not save them. The Horde was the only one that said yes."
+
+[[line]]
+id = "b10"
+voice = "teller"
+text = "So the next time you are in the Undercity, go down. All the way down. Click on her, and wait."
+
+[[line]]
+id = "b11"
+voice = "teller"
+text = "She is not a monster. She is what was left."

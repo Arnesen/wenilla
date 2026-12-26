@@ -1,0 +1,64 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "g0"
+voice = "teller"
+text = "There is a ring on a grave in Duskwood. This is how it got there."
+
+[[line]]
+id = "g1"
+voice = "teller"
+text = "Morgan Ladimore was a knight. He had a wife, a son, and two daughters. And he left them, to go to war."
+
+[[line]]
+id = "g2"
+voice = "teller"
+text = "Years later, he came home. The forest had gone dark. His house was a ruin."
+
+[[line]]
+id = "g3"
+voice = "teller"
+text = "At Raven Hill, he found three small gravestones. The first one had his wife's name."
+
+[[line]]
+id = "g4"
+voice = "teller"
+text = "He broke. He drew his sword. Three men tried to calm him. All three died."
+
+[[line]]
+id = "g5"
+voice = "teller"
+text = "They buried Morgan in a hurry. The grave did not hold him."
+
+[[line]]
+id = "g6"
+voice = "teller"
+text = "You know him by another name. Mor Ladim. He has killed you at least once."
+
+[[line]]
+id = "g7"
+voice = "teller"
+text = "But count again. He left four people behind. And he found three graves."
+
+[[line]]
+id = "g8"
+voice = "teller"
+text = "One daughter lived. She stands guard in Darkshire, every night."
+
+[[line]]
+id = "g9"
+voice = "teller"
+text = "She gives you her ring. Lay it on his grave, she says. Tell him I am okay."
+
+[[line]]
+id = "g10"
+voice = "teller"
+text = "So you do. And on the wind, a voice. Sarah? She is alive?"
+
+[[line]]
+id = "g11"
+voice = "teller"
+text = "Then he gives you his sword. And he sleeps."

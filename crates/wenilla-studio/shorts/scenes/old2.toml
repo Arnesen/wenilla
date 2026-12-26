@@ -1,0 +1,39 @@
+[[step]]
+wait = 0.00
+gm = ".gm on"
+[[step]]
+wait = 0.00
+gm = ".gm visible off"
+[[step]]
+wait = 1.00
+gm = ".go xyz -6670 1895 8 1"
+[[step]]
+wait = 10.00
+mark = "camp"
+[[step]]
+wait = 14.00
+gm = ".go xyz -6165 1775 31 1"
+[[step]]
+wait = 9.00
+mark = "wind"
+[[step]]
+wait = 14.00
+gm = ".go xyz 3600 -5090 92 1"
+[[step]]
+wait = 9.00
+mark = "ruin"
+[[step]]
+wait = 14.00
+gm = ".go xyz -11850 -3190 -26 0"
+[[step]]
+wait = 9.00
+mark = "portal"
+[[step]]
+wait = 14.00
+gm = ".go xyz 3416 -3060 139 329"
+[[step]]
+wait = 9.00
+mark = "scar"
+[[step]]
+wait = 14.00
+mark = "end"

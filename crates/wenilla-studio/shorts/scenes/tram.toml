@@ -1,0 +1,27 @@
+[[step]]
+wait = 0.00
+gm = ".gm on"
+[[step]]
+wait = 0.00
+gm = ".gm visible off"
+[[step]]
+wait = 1.00
+gm = ".go xyz -19 34 -3 369"
+[[step]]
+wait = 8.00
+mark = "monty"
+[[step]]
+wait = 14.00
+gm = ".go xyz -20 1250 -3 369"
+[[step]]
+wait = 8.00
+mark = "glass"
+[[step]]
+wait = 14.00
+gm = ".go xyz -21 2454 -3 369"
+[[step]]
+wait = 8.00
+mark = "nipsy"
+[[step]]
+wait = 14.00
+mark = "end"

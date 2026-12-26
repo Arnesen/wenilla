@@ -1,0 +1,74 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "s0"
+voice = "teller"
+text = "You remember the sweet old man in Duskwood. You should not have helped him."
+
+[[line]]
+id = "s1"
+voice = "teller"
+text = "His name is Abercrombie. He lives alone, by the graveyard. And he only needs a few small things."
+
+[[line]]
+id = "s2"
+voice = "teller"
+text = "Thread, from a ghost's hair. For his sewing."
+
+[[line]]
+id = "s3"
+voice = "teller"
+text = "A bottle of Zombie Juice. That is a drink. Strong enough, he says, to raise the dead."
+
+[[line]]
+id = "s4"
+voice = "teller"
+text = "A few ghoul ribs. For a scarecrow, he says."
+
+[[line]]
+id = "s5"
+voice = "teller"
+text = "And a box of tools. Thank the Nec... well. Thank you."
+
+[[line]]
+id = "s6"
+voice = "teller"
+text = "Then he gives you a note, for the mayor. And you carry it to town, and you never look inside."
+
+[[line]]
+id = "s7"
+voice = "teller"
+text = "The mayor reads it. And his face goes white."
+
+[[line]]
+id = "s8"
+voice = "teller"
+text = "I am a creator, it says. And I fooled the bearer of this note into helping me."
+
+[[line]]
+id = "s9"
+voice = "teller"
+text = "Thread. Ribs. Tools. You brought him every part."
+
+[[line]]
+id = "s10"
+voice = "teller"
+text = "And now it is walking up the road, to Darkshire. His name is Stitches."
+
+[[line]]
+id = "s11"
+voice = "teller"
+text = "But here is what most people never learn. The old man had a wife. Eliza. She died, and he could not let her go."
+
+[[line]]
+id = "s12"
+voice = "teller"
+text = "He cut out his own heart, and gave it to her."
+
+[[line]]
+id = "s13"
+voice = "teller"
+text = "He made one monster out of love. The other one, he made out of you."

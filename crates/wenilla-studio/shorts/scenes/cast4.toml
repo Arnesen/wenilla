@@ -1,0 +1,336 @@
+[[bot]]
+name = "Elarien"
+class = "priest"
+race = "nightelf"
+gender = "male"
+role = "healer"
+level = 8
+
+[[bot]]
+name = "Lyndra"
+class = "priest"
+race = "nightelf"
+gender = "female"
+role = "healer"
+level = 8
+
+[[bot]]
+name = "Pippa"
+class = "warrior"
+race = "human"
+gender = "female"
+role = "dps"
+level = 1
+
+[[bot]]
+name = "Mortimer"
+class = "warrior"
+race = "undead"
+gender = "male"
+role = "tank"
+level = 60
+
+[[bot]]
+name = "Morgan"
+class = "warrior"
+race = "human"
+gender = "male"
+role = "tank"
+level = 60
+
+[[step]]
+wait = 0.00
+gm = ".gm on"
+[[step]]
+wait = 0.00
+gm = ".gm visible off"
+[[step]]
+wait = 1.00
+gm = ".go xy -6200 -3900 1"
+[[step]]
+wait = 4.00
+mark = "begin"
+[[step]]
+wait = 0.00
+gm = ".groupgo Lens"
+[[step]]
+wait = 1.00
+order = "nc -passive"
+[[step]]
+wait = 0.40
+select = "Pippa"
+[[step]]
+wait = 0.12
+gm = ".additem 2576"
+[[step]]
+wait = 0.12
+gm = ".additem 2041"
+[[step]]
+wait = 0.40
+gm = ".gm on"
+[[step]]
+wait = 0.40
+select = "Elarien"
+[[step]]
+wait = 0.12
+gm = ".additem 2495"
+[[step]]
+wait = 0.40
+gm = ".gm on"
+[[step]]
+wait = 0.40
+select = "Lyndra"
+[[step]]
+wait = 0.12
+gm = ".additem 2495"
+[[step]]
+wait = 0.40
+gm = ".gm on"
+[[step]]
+wait = 0.40
+select = "Mortimer"
+[[step]]
+wait = 0.12
+gm = ".additem 16722"
+[[step]]
+wait = 0.12
+gm = ".additem 16723"
+[[step]]
+wait = 0.12
+gm = ".additem 16724"
+[[step]]
+wait = 0.12
+gm = ".additem 16725"
+[[step]]
+wait = 0.12
+gm = ".additem 16726"
+[[step]]
+wait = 0.12
+gm = ".additem 16727"
+[[step]]
+wait = 0.12
+gm = ".additem 16728"
+[[step]]
+wait = 0.12
+gm = ".additem 16729"
+[[step]]
+wait = 0.12
+gm = ".additem 810"
+[[step]]
+wait = 0.12
+gm = ".additem 13243"
+[[step]]
+wait = 0.40
+gm = ".gm on"
+[[step]]
+wait = 0.40
+select = "Morgan"
+[[step]]
+wait = 0.12
+gm = ".additem 16722"
+[[step]]
+wait = 0.12
+gm = ".additem 16723"
+[[step]]
+wait = 0.12
+gm = ".additem 16724"
+[[step]]
+wait = 0.12
+gm = ".additem 16725"
+[[step]]
+wait = 0.12
+gm = ".additem 16726"
+[[step]]
+wait = 0.12
+gm = ".additem 16728"
+[[step]]
+wait = 0.12
+gm = ".additem 16729"
+[[step]]
+wait = 0.12
+gm = ".additem 2000"
+[[step]]
+wait = 0.40
+gm = ".gm on"
+[[step]]
+wait = 0.25
+to = "Pippa"
+order = "e |cffa335ee|Hitem:2576:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Pippa"
+order = "e |cffa335ee|Hitem:2041:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Elarien"
+order = "e |cffa335ee|Hitem:2495:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Lyndra"
+order = "e |cffa335ee|Hitem:2495:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Mortimer"
+order = "e |cffa335ee|Hitem:16722:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Mortimer"
+order = "e |cffa335ee|Hitem:16723:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Mortimer"
+order = "e |cffa335ee|Hitem:16724:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Mortimer"
+order = "e |cffa335ee|Hitem:16725:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Mortimer"
+order = "e |cffa335ee|Hitem:16726:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Mortimer"
+order = "e |cffa335ee|Hitem:16727:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Mortimer"
+order = "e |cffa335ee|Hitem:16728:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Mortimer"
+order = "e |cffa335ee|Hitem:16729:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Mortimer"
+order = "e |cffa335ee|Hitem:810:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Mortimer"
+order = "e |cffa335ee|Hitem:13243:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Morgan"
+order = "e |cffa335ee|Hitem:16722:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Morgan"
+order = "e |cffa335ee|Hitem:16723:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Morgan"
+order = "e |cffa335ee|Hitem:16724:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Morgan"
+order = "e |cffa335ee|Hitem:16725:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Morgan"
+order = "e |cffa335ee|Hitem:16726:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Morgan"
+order = "e |cffa335ee|Hitem:16728:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Morgan"
+order = "e |cffa335ee|Hitem:16729:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Morgan"
+order = "e |cffa335ee|Hitem:2000:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Pippa"
+order = "e |cffa335ee|Hitem:2576:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Pippa"
+order = "e |cffa335ee|Hitem:2041:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Elarien"
+order = "e |cffa335ee|Hitem:2495:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Lyndra"
+order = "e |cffa335ee|Hitem:2495:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Mortimer"
+order = "e |cffa335ee|Hitem:16722:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Mortimer"
+order = "e |cffa335ee|Hitem:16723:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Mortimer"
+order = "e |cffa335ee|Hitem:16724:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Mortimer"
+order = "e |cffa335ee|Hitem:16725:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Mortimer"
+order = "e |cffa335ee|Hitem:16726:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Mortimer"
+order = "e |cffa335ee|Hitem:16727:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Mortimer"
+order = "e |cffa335ee|Hitem:16728:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Mortimer"
+order = "e |cffa335ee|Hitem:16729:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Mortimer"
+order = "e |cffa335ee|Hitem:810:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Mortimer"
+order = "e |cffa335ee|Hitem:13243:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Morgan"
+order = "e |cffa335ee|Hitem:16722:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Morgan"
+order = "e |cffa335ee|Hitem:16723:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Morgan"
+order = "e |cffa335ee|Hitem:16724:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Morgan"
+order = "e |cffa335ee|Hitem:16725:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Morgan"
+order = "e |cffa335ee|Hitem:16726:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Morgan"
+order = "e |cffa335ee|Hitem:16728:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Morgan"
+order = "e |cffa335ee|Hitem:16729:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.25
+to = "Morgan"
+order = "e |cffa335ee|Hitem:2000:0:0:0|h[x]|h|r"
+[[step]]
+wait = 4.00
+mark = "zoo"
+[[step]]
+wait = 8.00
+mark = "end"

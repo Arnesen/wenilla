@@ -140,9 +140,15 @@ impl Scene {
 impl Bot {
     /// The console command that makes this character.
     pub fn create(&self) -> String {
+        // The realm calls this one "Night Elf", and its command line splits on the space. A race it
+        // cannot read becomes a random one, so it gets the number instead.
+        let race = match self.race.as_str() {
+            "nightelf" => "4",
+            race => race,
+        };
         format!(
             "rndbot create name={} class={} race={} gender={} level={} role={} gear={} login=1",
-            self.name, self.class, self.race, self.gender, self.level, self.role, self.gear
+            self.name, self.class, race, self.gender, self.level, self.role, self.gear
         )
     }
 }
@@ -163,6 +169,16 @@ mod tests {
              gear=best login=1"
         );
         assert_eq!(s.step[0].mark.as_deref(), Some("pull"));
+    }
+
+    #[test]
+    fn a_night_elf_is_asked_for_by_number() {
+        let s = Scene::parse(&format!(
+            "{}[[step]]\nwait=1\n",
+            BOT.replace("gnome", "nightelf")
+        ))
+        .unwrap();
+        assert!(s.bot[0].create().contains(" race=4 "));
     }
 
     #[test]

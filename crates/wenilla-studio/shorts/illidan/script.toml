@@ -1,0 +1,74 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "i0"
+voice = "teller"
+text = "There is a prison under Mount Hyjal. And a hero was locked inside it, by his own brother."
+
+[[line]]
+id = "i1"
+voice = "teller"
+text = "His name is Illidan. He had a twin brother, Malfurion. And they loved the same woman. Tyrande."
+
+[[line]]
+id = "i2"
+voice = "teller"
+text = "She chose his brother."
+
+[[line]]
+id = "i3"
+voice = "teller"
+text = "Then the demons came, for a lake full of magic. Everybody else saw monsters. Illidan saw power."
+
+[[line]]
+id = "i4"
+voice = "teller"
+text = "He went to their master, and asked for some. It cost him his eyes. And after that, he could see magic."
+
+[[line]]
+id = "i5"
+voice = "teller"
+text = "The elves won. But the lake was gone. And they swore never to touch that kind of magic again."
+
+[[line]]
+id = "i6"
+voice = "teller"
+text = "Illidan had saved some. In little bottles. And on top of Hyjal, he poured them out, and made a new one."
+
+[[line]]
+id = "i7"
+voice = "teller"
+text = "He thought it was a gift."
+
+[[line]]
+id = "i8"
+voice = "teller"
+text = "So his own brother put him in chains, under the mountain. And they gave him a guard, who never slept."
+
+[[line]]
+id = "i9"
+voice = "teller"
+text = "Ten thousand years. In the dark."
+
+[[line]]
+id = "i10"
+voice = "teller"
+text = "Then the demons came back. And somebody opened the door. It was Tyrande."
+
+[[line]]
+id = "i11"
+voice = "teller"
+text = "He fought for them. He won. But to win, he took the power of a demon's skull. And it turned him into one."
+
+[[line]]
+id = "i12"
+voice = "teller"
+text = "And his brother looked at him, and sent him away again."
+
+[[line]]
+id = "i13"
+voice = "teller"
+text = "In Forever, that prison is open. The Barrow Deeps. And he was not the only thing they locked up down there."

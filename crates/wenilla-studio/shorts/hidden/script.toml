@@ -1,0 +1,49 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "h0"
+voice = "teller"
+text = "Five places in Azeroth you were never meant to see."
+
+[[line]]
+id = "h1"
+voice = "teller"
+text = "Five. The airfield above Ironforge. A whole squadron, and no road that leads here."
+
+[[line]]
+id = "h2"
+voice = "teller"
+text = "Four. Higher still, on the mountain. Two troll drums. No trolls."
+
+[[line]]
+id = "h3"
+voice = "teller"
+text = "Three. Mount Hyjal. The World Tree was already standing. So were the builders' signs."
+
+[[line]]
+id = "h4"
+voice = "teller"
+text = "Two. The crypt behind Karazhan. They locked the gate."
+
+[[line]]
+id = "h5"
+voice = "teller"
+text = "In the game's own files, this room is called... upside down hell."
+
+[[line]]
+id = "h6"
+voice = "teller"
+text = "One. The island of the Game Masters. No ship goes there."
+
+[[line]]
+id = "h7"
+voice = "teller"
+text = "And under it, one white room."
+
+[[line]]
+id = "h8"
+voice = "teller"
+text = "If you ever woke up here... you know what you did."

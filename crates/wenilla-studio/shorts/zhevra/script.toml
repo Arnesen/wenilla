@@ -1,0 +1,96 @@
+[voice.mort]
+is = "Elderly undead male priest, thin raspy dry voice with a refined British accent. World-weary, sarcastic, deadpan, utterly exhausted by fools. Quiet, precise articulation, low energy, like a disappointed professor."
+sounds = "I have been healing this raid for eleven hours. I have seen things you people would not believe. Mostly you, standing in fire."
+shape = "highpass=f=130,treble=g=2:f=3500"
+effect = "room"
+[voice.grosh]
+is = "Male orc warrior from a fantasy world, age forty. Extremely deep, gravelly, booming chest voice, rough and hoarse, slow-witted but proud and warm-hearted. Speaks slowly with heavy pauses, like a big lovable brute in an animated comedy."
+sounds = "I am Grosh. I am the best warrior in the whole raid. Everybody says so. Mostly me."
+shape = "asetrate=48000*0.9,aresample=48000,atempo=1.11,bass=g=4:f=140"
+effect = "room"
+
+
+[[line]]
+id = "z0"
+voice = "grosh"
+text = "Grosh needs four hooves!"
+
+[[line]]
+id = "z1"
+voice = "mort"
+text = "Yes. And a zhevra has four legs. So... you need one zhevra."
+
+[[line]]
+id = "z2"
+voice = "mort"
+text = "This is Sergra Darkthorn, at the Crossroads. First, she wants seven beaks."
+
+[[line]]
+id = "z3"
+voice = "grosh"
+text = "This bird has no beak!"
+
+[[line]]
+id = "z4"
+voice = "mort"
+text = "Look at the bird, Grosh."
+
+[[line]]
+id = "z5"
+voice = "mort"
+text = "Then, she wants the hooves. So you go out on the plains, and you find a zhevra."
+
+[[line]]
+id = "z6"
+voice = "grosh"
+text = "No hooves!"
+
+[[line]]
+id = "z7"
+voice = "mort"
+text = "Next one."
+
+[[line]]
+id = "z8"
+voice = "grosh"
+text = "No hooves!"
+
+[[line]]
+id = "z9"
+voice = "mort"
+text = "Next one."
+
+[[line]]
+id = "z10"
+voice = "mort"
+text = "It ran here, Grosh. On what?"
+
+[[line]]
+id = "z11"
+voice = "grosh"
+text = "Grosh does not know!"
+
+[[line]]
+id = "z12"
+voice = "mort"
+text = "Nobody does."
+
+[[line]]
+id = "z13"
+voice = "mort"
+text = "But you were level thirteen. The sun was going down, over the Barrens. Somebody was asking for Mankrik's wife. And you had nowhere else to be."
+
+[[line]]
+id = "z14"
+voice = "mort"
+text = "So one day, go back. Find a zhevra. And count the legs."
+
+[[line]]
+id = "z15"
+voice = "grosh"
+text = "One. Two. Three. Four!"
+
+[[line]]
+id = "z16"
+voice = "grosh"
+text = "No hooves."

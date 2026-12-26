@@ -20,11 +20,13 @@ A voice is described in words, never copied from anyone:
 
 Of several takes the one is kept that says the words, in the voice, at an unhurried pace. Needs a
 graphics card, `ffmpeg`, and `pip install qwen-tts faster-whisper librosa`; the first run downloads
-the models.
+the models. An AMD card answers to `cuda` too, with PyTorch's ROCm build. `SPEAK_DEVICE=cpu` does
+without a card, slowly.
 """
 
 import difflib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -59,7 +61,7 @@ def plain(text):
 
 def model(kind):
     name = f"Qwen/Qwen3-TTS-12Hz-1.7B-{kind}"
-    return Qwen3TTSModel.from_pretrained(name, device_map="cuda:0", dtype=torch.bfloat16)
+    return Qwen3TTSModel.from_pretrained(name, device_map=os.environ.get("SPEAK_DEVICE", "cuda:0"), dtype=torch.bfloat16)
 
 
 class Booth:

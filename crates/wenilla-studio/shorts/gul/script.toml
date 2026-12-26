@@ -1,0 +1,64 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "g0"
+voice = "teller"
+text = "Almost everything bad in this world happened, because of one orc. And you never even get to fight him."
+
+[[line]]
+id = "g1"
+voice = "teller"
+text = "This is Gul'dan. His teacher talked to the spirits. Gul'dan talked to a demon. The demon paid better."
+
+[[line]]
+id = "g2"
+voice = "teller"
+text = "So first, he sold his teacher. Then he made a secret club, with only the worst people in it. They ran the whole Horde. And the Horde had no idea."
+
+[[line]]
+id = "g3"
+voice = "teller"
+text = "Then he brought a drink for everybody. It was green. It was demon blood. It made them strong. And it made them slaves."
+
+[[line]]
+id = "g4"
+voice = "teller"
+text = "And when he was running out of soldiers, he used the dead ones. The first death knights were his idea."
+
+[[line]]
+id = "g5"
+voice = "teller"
+text = "And then, in the middle of the biggest war in the world, with the Horde one battle away from winning, he took his friends, and he left. He got on a boat."
+
+[[line]]
+id = "g6"
+voice = "teller"
+text = "The Horde lost."
+
+[[line]]
+id = "g7"
+voice = "teller"
+text = "Where was he going? To the middle of the sea. He pulled an island out of the water. Because there was a tomb on it. And a demon had promised him, that there was a god inside."
+
+[[line]]
+id = "g8"
+voice = "teller"
+text = "So he opened the door. The god was not home. But everybody else was."
+
+[[line]]
+id = "g9"
+voice = "teller"
+text = "They tore him to pieces. He had sold two worlds, for an empty room."
+
+[[line]]
+id = "g10"
+voice = "teller"
+text = "And that is still not the end. Because somebody kept his skull. And years later, an elf picked it up, in Felwood. And that elf grew wings."
+
+[[line]]
+id = "g11"
+voice = "teller"
+text = "Even dead, he made one more monster. And the orcs? They are still saying sorry for that drink."

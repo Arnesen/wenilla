@@ -1,0 +1,33 @@
+[[step]]
+wait = 0.00
+gm = ".gm on"
+[[step]]
+wait = 0.00
+gm = ".gm visible off"
+[[step]]
+wait = 1.00
+gm = ".go xyz 262 1 76 289"
+[[step]]
+wait = 10.00
+mark = "lady"
+[[step]]
+wait = 14.00
+gm = ".go xyz 179 -91 72 289"
+[[step]]
+wait = 8.00
+mark = "lord"
+[[step]]
+wait = 14.00
+gm = ".go xyz 268 74 97 289"
+[[step]]
+wait = 8.00
+mark = "jandice"
+[[step]]
+wait = 14.00
+gm = ".go xyz 196 127 136 289"
+[[step]]
+wait = 8.00
+mark = "gate"
+[[step]]
+wait = 14.00
+mark = "end"

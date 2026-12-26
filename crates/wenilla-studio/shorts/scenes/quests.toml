@@ -1,0 +1,57 @@
+[[step]]
+wait = 0.00
+gm = ".gm on"
+[[step]]
+wait = 0.00
+gm = ".gm visible off"
+[[step]]
+wait = 1.00
+gm = ".go xyz -2365 -2505 82 0"
+[[step]]
+wait = 8.00
+mark = "span"
+[[step]]
+wait = 14.00
+gm = ".go xyz -2362 -2458 -14 0"
+[[step]]
+wait = 8.00
+mark = "letter"
+[[step]]
+wait = 14.00
+gm = ".go xyz -4926 -1212 505 0"
+[[step]]
+wait = 8.00
+mark = "iforge"
+[[step]]
+wait = 14.00
+gm = ".go xyz -22 -972 60 0"
+[[step]]
+wait = 8.00
+mark = "tarren"
+[[step]]
+wait = 14.00
+gm = ".go xyz -180 -340 62 0"
+[[step]]
+wait = 8.00
+mark = "yeti"
+[[step]]
+wait = 14.00
+gm = ".go xyz -742 -600 28 0"
+[[step]]
+wait = 8.00
+mark = "south"
+[[step]]
+wait = 14.00
+gm = ".go xyz -9672 686 42 0"
+[[step]]
+wait = 8.00
+mark = "west"
+[[step]]
+wait = 14.00
+gm = ".go xyz -10010 630 48 0"
+[[step]]
+wait = 8.00
+mark = "hogger"
+[[step]]
+wait = 14.00
+mark = "end"

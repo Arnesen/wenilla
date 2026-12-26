@@ -1,0 +1,80 @@
+[voice.elder]
+is = "An ancient male elf war veteran, very deep rough gravelly voice, haunted, slow and dramatic, like an old soldier telling of a terrible war in a documentary. Dead serious, long pauses, no humour in the voice at all."
+sounds = "You were not there. You did not see what I saw. Forty of us went into that swamp. I came out alone."
+effect = "room"
+
+[voice.lass]
+is = "A young cheerful female elf, bright, light, quick and friendly voice, innocent and curious, early twenties."
+sounds = "Oh, hello! I just learned to ride the boat. It is so easy, and the captain is really nice!"
+effect = "room"
+
+
+[[line]]
+id = "i0"
+voice = "lass"
+text = "It is just a pig."
+
+[[line]]
+id = "i1"
+voice = "elder"
+text = "That is what I said, too."
+
+[[line]]
+id = "i2"
+voice = "elder"
+text = "This is Ma Stonefield. Somebody ate her vegetables. Now, she wants somebody dead."
+
+[[line]]
+id = "i3"
+voice = "elder"
+text = "So you walk east, to the Brackwell Pumpkin Patch. You are level seven. It is a beautiful day."
+
+[[line]]
+id = "i4"
+voice = "elder"
+text = "And then, you see her. Princess. She is huge. And she has bodyguards."
+
+[[line]]
+id = "i5"
+voice = "lass"
+text = "A pig has bodyguards?"
+
+[[line]]
+id = "i6"
+voice = "elder"
+text = "This one does."
+
+[[line]]
+id = "i7"
+voice = "elder"
+text = "Rule one. Fight the guards first. Rule two. Princess did not read rule one."
+
+[[line]]
+id = "i8"
+voice = "elder"
+text = "And when it is over, you find a collar. Read it."
+
+[[line]]
+id = "i9"
+voice = "elder"
+text = "Princess. First prize."
+
+[[line]]
+id = "i10"
+voice = "elder"
+text = "She was somebody's pig. They brushed her. They took her to the fair. And all she ever did wrong, was eat."
+
+[[line]]
+id = "i11"
+voice = "lass"
+text = "Now I feel bad."
+
+[[line]]
+id = "i12"
+voice = "elder"
+text = "You get boots."
+
+[[line]]
+id = "i13"
+voice = "lass"
+text = "I feel better."

@@ -1,0 +1,59 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "z0"
+voice = "teller"
+text = "Five good priests walked into this jungle. None of them came out."
+
+[[line]]
+id = "z1"
+voice = "teller"
+text = "This is Zul'Gurub. A dead city, from a dead empire. And in the middle of it, there is a god who drinks blood."
+
+[[line]]
+id = "z2"
+voice = "teller"
+text = "His name is Hakkar. The trolls fed him for years. And then one day, he asked for all of them. So they fought him. And they sent him away."
+
+[[line]]
+id = "z3"
+voice = "teller"
+text = "But some of his old priests missed him. So they came back to this city. And they called his name."
+
+[[line]]
+id = "z4"
+voice = "teller"
+text = "Far away, the oldest trolls in the world heard it. And they sent their five best priests to stop him."
+
+[[line]]
+id = "z5"
+voice = "teller"
+text = "Jeklik, the bat. Venoxis, the snake. Mar'li, the spider. Arlokk, the panther. And Thekal, the tiger. Each of them carried the power of an animal god."
+
+[[line]]
+id = "z6"
+voice = "teller"
+text = "They came too late. The blood god was already awake. And he did not kill them. He put them to work."
+
+[[line]]
+id = "z7"
+voice = "teller"
+text = "Now their power belongs to him. So before you can touch Hakkar, you have to kill all five of the good guys."
+
+[[line]]
+id = "z8"
+voice = "teller"
+text = "And listen to them, when they fall. They do not curse you. The tiger only says, peace, at last."
+
+[[line]]
+id = "z9"
+voice = "teller"
+text = "Because they were still in there. The whole time."
+
+[[line]]
+id = "z10"
+voice = "teller"
+text = "Five heroes. And all that we remember, is that one of them had a very nice tiger."

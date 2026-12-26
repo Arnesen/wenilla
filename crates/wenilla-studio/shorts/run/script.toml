@@ -1,0 +1,69 @@
+[voice.elder]
+is = "An ancient male elf war veteran, very deep rough gravelly voice, haunted, slow and dramatic, like an old soldier telling of a terrible war in a documentary. Dead serious, long pauses, no humour in the voice at all."
+sounds = "You were not there. You did not see what I saw. Forty of us went into that swamp. I came out alone."
+effect = "room"
+
+[voice.lass]
+is = "A young cheerful female elf, bright, light, quick and friendly voice, innocent and curious, early twenties."
+sounds = "Oh, hello! I just learned to ride the boat. It is so easy, and the captain is really nice!"
+effect = "room"
+
+[[line]]
+id = "r0"
+voice = "lass"
+text = "The boat to Stormwind leaves in two minutes!"
+
+[[line]]
+id = "r1"
+voice = "elder"
+text = "A boat. To Stormwind."
+
+[[line]]
+id = "r2"
+voice = "elder"
+text = "Sit down, child. In my day, there was no boat to Stormwind."
+
+[[line]]
+id = "r3"
+voice = "elder"
+text = "We sailed to Menethil Harbor. I was level eight. I had a stick."
+
+[[line]]
+id = "r4"
+voice = "elder"
+text = "And then... we ran."
+
+[[line]]
+id = "r5"
+voice = "elder"
+text = "Crocolisks on the left. Crocolisks on the right. Every one of them, a skull."
+
+[[line]]
+id = "r6"
+voice = "elder"
+text = "I died. I ran back as a ghost. And I died again. Four steps further."
+
+[[line]]
+id = "r7"
+voice = "elder"
+text = "Then came the mountain pass. There were orcs in the tunnels. Nobody told us about the orcs."
+
+[[line]]
+id = "r8"
+voice = "elder"
+text = "But then, through the snow, I saw it. The gates of Ironforge."
+
+[[line]]
+id = "r9"
+voice = "elder"
+text = "I was still level eight. But I was not a child anymore."
+
+[[line]]
+id = "r10"
+voice = "lass"
+text = "Why did you not just ask a mage for a portal?"
+
+[[line]]
+id = "r11"
+voice = "elder"
+text = "We did not have the gold."

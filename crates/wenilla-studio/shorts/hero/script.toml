@@ -1,0 +1,69 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "h0"
+voice = "teller"
+text = "This ghost is waiting for a letter."
+
+[[line]]
+id = "h1"
+voice = "teller"
+text = "His name was Trebor. An officer of the Horde. They sent him to the Blasted Lands, with nineteen men, and told him to wait for orders."
+
+[[line]]
+id = "h2"
+voice = "teller"
+text = "The orders did not come. So he marched."
+
+[[line]]
+id = "h3"
+voice = "teller"
+text = "He marched into demons, and sorcerers, and ogres. And he ran. And all he could hear was his own men, screaming."
+
+[[line]]
+id = "h4"
+voice = "teller"
+text = "Then he turned around, and went back for them. Alone. They caught him, and they beat him until he died."
+
+[[line]]
+id = "h5"
+voice = "teller"
+text = "But his men were not allowed to die. The demons cut out their souls, and locked them in stones. And the bodies still stand guard."
+
+[[line]]
+id = "h6"
+voice = "teller"
+text = "So his ghost walked to the border, and stopped. Because he has to know. What was in the letter?"
+
+[[line]]
+id = "h7"
+voice = "teller"
+text = "You find the last messenger, in a swamp. He can hardly speak. Murlocs, he says. They took it."
+
+[[line]]
+id = "h8"
+voice = "teller"
+text = "So you go and get it back. And it is from Thrall himself."
+
+[[line]]
+id = "h9"
+voice = "teller"
+text = "Return to Orgrimmar. Your forces, inadequate."
+
+[[line]]
+id = "h10"
+voice = "teller"
+text = "It was an order to come home."
+
+[[line]]
+id = "h11"
+voice = "teller"
+text = "Now you are the only one who can help. There are eighteen stones. Break them all, and his men can finally die."
+
+[[line]]
+id = "h12"
+voice = "teller"
+text = "He is still there, where the swamp turns into red dust. If you pass him... salute."

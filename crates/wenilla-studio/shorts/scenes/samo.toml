@@ -1,0 +1,33 @@
+[[step]]
+wait = 0.00
+gm = ".gm on"
+[[step]]
+wait = 0.00
+gm = ".gm visible off"
+[[step]]
+wait = 1.00
+gm = ".go xyz -898 -3752 16 1"
+[[step]]
+wait = 8.00
+mark = "ratchet"
+[[step]]
+wait = 14.00
+gm = ".go xyz 830 -2690 97 1"
+[[step]]
+wait = 8.00
+mark = "machine"
+[[step]]
+wait = 14.00
+gm = ".go xyz 1328 -3450 98 1"
+[[step]]
+wait = 8.00
+mark = "mine"
+[[step]]
+wait = 14.00
+gm = ".go xyz 2049 -4748 32 1"
+[[step]]
+wait = 8.00
+mark = "rilli"
+[[step]]
+wait = 14.00
+mark = "end"

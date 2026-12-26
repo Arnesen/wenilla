@@ -1,0 +1,64 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "n0"
+voice = "teller"
+text = "More names in World of Warcraft that are hiding something."
+
+[[line]]
+id = "n1"
+voice = "teller"
+text = "In Stranglethorn, by the big game hunters, stands Sir S. J. Erlgadin. Shuffle the letters. J. D. Salinger."
+
+[[line]]
+id = "n2"
+voice = "teller"
+text = "Whit Wantmal, in Duskwood. That one spells Walt Whitman."
+
+[[line]]
+id = "n3"
+voice = "teller"
+text = "In Uldaman, three dwarves attack you. Baelog. Eric the Swift. And Olaf."
+
+[[line]]
+id = "n4"
+voice = "teller"
+text = "Those are the Lost Vikings. Heroes of a game Blizzard made in nineteen ninety two."
+
+[[line]]
+id = "n5"
+voice = "teller"
+text = "In Booty Bay, an old man sits by the sea, and thinks about one big fish. Old Man Heming. Hemingway."
+
+[[line]]
+id = "n6"
+voice = "teller"
+text = "In Tirisfal, there are two murlocs. One is called Muad. The other is Deeb. Say it fast."
+
+[[line]]
+id = "n7"
+voice = "teller"
+text = "In Undercity, a warrior trainer called Christoph Walker. More cowbell."
+
+[[line]]
+id = "n8"
+voice = "teller"
+text = "At the zeppelin tower, the zeppelin master is Hin Denburg. Good luck."
+
+[[line]]
+id = "n9"
+voice = "teller"
+text = "And the best fisherman in the world is Nat Pagle. He was real. Pat Nagle. He helped make this game."
+
+[[line]]
+id = "n10"
+voice = "teller"
+text = "Swap two letters, and he gets to go fishing. Forever."
+
+[[line]]
+id = "n11"
+voice = "teller"
+text = "Which one did you never notice?"

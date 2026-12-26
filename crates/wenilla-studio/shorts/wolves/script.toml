@@ -1,0 +1,74 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "w0"
+voice = "teller"
+text = "The wolf men of Duskwood were a mistake. And it took two people to make it."
+
+[[line]]
+id = "w1"
+voice = "teller"
+text = "The first was Velinde. A priestess of the moon, losing a war against demons."
+
+[[line]]
+id = "w2"
+voice = "teller"
+text = "She prayed for help. And her goddess gave her a scythe."
+
+[[line]]
+id = "w3"
+voice = "teller"
+text = "With it, she could call wolf men out of another world. Thirty came the first time. And they fought for her."
+
+[[line]]
+id = "w4"
+voice = "teller"
+text = "She was winning. Then she sent a pack into the forest, and it never came back."
+
+[[line]]
+id = "w5"
+voice = "teller"
+text = "So she stopped calling them. But they did not stop coming."
+
+[[line]]
+id = "w6"
+voice = "teller"
+text = "She took the scythe across the sea, to ask a wizard for help. And she was never seen again."
+
+[[line]]
+id = "w7"
+voice = "teller"
+text = "The second was a miner. They call him Jitters. Deep under Duskwood, he pulled something old out of the rocks."
+
+[[line]]
+id = "w8"
+voice = "teller"
+text = "The torches went strange. The voices went strange. And then they came out of the walls."
+
+[[line]]
+id = "w9"
+voice = "teller"
+text = "Jitters ran. He dropped it. And he thinks he is the only one who got out."
+
+[[line]]
+id = "w10"
+voice = "teller"
+text = "Then dark riders came looking for it. They asked a farmer's wife. And she lied to their faces, to save her children."
+
+[[line]]
+id = "w11"
+voice = "teller"
+text = "It almost worked."
+
+[[line]]
+id = "w12"
+voice = "teller"
+text = "Jitters saw it all, from the barn. He never came out. And he never even learned her name."
+
+[[line]]
+id = "w13"
+voice = "teller"
+text = "You can find him in the ghost town. He is still hiding. And the scythe is still out there."

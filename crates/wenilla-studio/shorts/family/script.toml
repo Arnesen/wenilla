@@ -1,0 +1,64 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "f0"
+voice = "teller"
+text = "This lady is a dragon. Her brother is a dragon. And their father almost ended the world."
+
+[[line]]
+id = "f1"
+voice = "teller"
+text = "Meet the worst family in Azeroth."
+
+[[line]]
+id = "f2"
+voice = "teller"
+text = "The father. His name was Neltharion. The Titans gave him the earth, and told him to look after it. And for a long time, he did."
+
+[[line]]
+id = "f3"
+voice = "teller"
+text = "But there are gods buried in the earth. And they had all the time in the world to talk to him."
+
+[[line]]
+id = "f4"
+voice = "teller"
+text = "So he made a little golden disc. He told the other dragons that it was a weapon, against the demons. And each of them put a part of their power in it."
+
+[[line]]
+id = "f5"
+voice = "teller"
+text = "Then he used it on them. The blue dragons never recovered. And after that, they called him Deathwing."
+
+[[line]]
+id = "f6"
+voice = "teller"
+text = "The son. Nefarian. He took the top of Blackrock Mountain. And he tried to build a better dragon."
+
+[[line]]
+id = "f7"
+voice = "teller"
+text = "And the daughter. Onyxia. She was the smart one. She did not need an army. She put on a dress, and gave advice to the king."
+
+[[line]]
+id = "f8"
+voice = "teller"
+text = "Then the king went missing. And nobody thought to ask her why."
+
+[[line]]
+id = "f9"
+voice = "teller"
+text = "So you killed the son. You killed the daughter. And you hung their heads over the city gate."
+
+[[line]]
+id = "f10"
+voice = "teller"
+text = "And their father is still down there, somewhere under your feet. He has not said a word."
+
+[[line]]
+id = "f11"
+voice = "teller"
+text = "He is just listening."

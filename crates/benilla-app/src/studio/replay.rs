@@ -11,6 +11,8 @@ pub(super) struct Replay {
     self_guid: u64,
     /// `(second, opcode, body)`, in order.
     packets: Vec<(f64, u16, Vec<u8>)>,
+    /// The second the world begins at.
+    begins: f64,
     next: usize,
     /// The map the shot is on.
     pub(super) map: u32,
@@ -139,6 +141,7 @@ impl Replay {
         }
         let mut replay = Self {
             self_guid: take.header.self_guid,
+            begins: packets.get(begin).map_or(0.0, |(at, ..)| *at),
             packets,
             next: begin,
             map,
@@ -171,9 +174,9 @@ impl Replay {
         (replay, known)
     }
 
-    /// The second the world begins at.
+    /// The second the world begins at, however much of it has been handed out.
     pub(super) fn begins(&self) -> f64 {
-        self.packets.get(self.next).map_or(0.0, |(at, ..)| *at)
+        self.begins
     }
 
     /// Have these come in first of all.
@@ -347,6 +350,7 @@ mod tests {
         assert_eq!(gone(&replay.until(7.0)), [200]);
         assert!(replay.until(7.0).is_empty(), "handed out once");
         assert_eq!(gone(&replay.until(100.0)), [300]);
+        assert_eq!(replay.begins(), 6.0, "a quiet stretch must not move it");
     }
 
     #[test]

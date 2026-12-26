@@ -1,0 +1,64 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "g0"
+voice = "teller"
+text = "The smartest city in the world was destroyed by one bad idea."
+
+[[line]]
+id = "g1"
+voice = "teller"
+text = "Gnomeregan. A whole city of machines, inside a mountain. If you could dream it, a gnome had already built it. Twice."
+
+[[line]]
+id = "g2"
+voice = "teller"
+text = "Then the troggs came up, out of the ground. And they did not stop coming."
+
+[[line]]
+id = "g3"
+voice = "teller"
+text = "The gnomes could have called for help. But the Alliance was fighting its own war. So they said nothing. They did not want to be a bother."
+
+[[line]]
+id = "g4"
+voice = "teller"
+text = "Their leader, Mekkatorque, had an old friend. Thermaplugg. And Thermaplugg had a plan."
+
+[[line]]
+id = "g5"
+voice = "teller"
+text = "Open the tanks, he said. Fill the tunnels with radiation. It will kill the troggs. And we will be fine."
+
+[[line]]
+id = "g6"
+voice = "teller"
+text = "It did not kill the troggs. It killed the gnomes. Eight out of every ten, in a few days."
+
+[[line]]
+id = "g7"
+voice = "teller"
+text = "And some of the ones who lived... changed. You call them leper gnomes. They used to be somebody's neighbours."
+
+[[line]]
+id = "g8"
+voice = "teller"
+text = "And Thermaplugg? He knew. He wanted to be king. And now he is. The king of nothing."
+
+[[line]]
+id = "g9"
+voice = "teller"
+text = "The others ran to Ironforge. And the dwarves gave them one corner of the city. You call it Tinker Town. It is a refugee camp."
+
+[[line]]
+id = "g10"
+voice = "teller"
+text = "So every gnome you ever laughed at has lost a home, and most of the people in it."
+
+[[line]]
+id = "g11"
+voice = "teller"
+text = "And they still tell jokes. That is not silly. That is the bravest thing in the whole Alliance."

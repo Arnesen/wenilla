@@ -1,0 +1,39 @@
+[[step]]
+wait = 0.00
+gm = ".gm on"
+[[step]]
+wait = 0.00
+gm = ".gm visible off"
+[[step]]
+wait = 1.00
+gm = ".go xyz -9905 345 45 0"
+[[step]]
+wait = 8.00
+mark = "ma"
+[[step]]
+wait = 14.00
+gm = ".go xyz -9835 195 35 0"
+[[step]]
+wait = 8.00
+mark = "minein"
+[[step]]
+wait = 14.00
+gm = ".go xyz -9790 115 14 0"
+[[step]]
+wait = 8.00
+mark = "mine"
+[[step]]
+wait = 14.00
+gm = ".go xyz -9462 20 64 0"
+[[step]]
+wait = 8.00
+mark = "pestle"
+[[step]]
+wait = 14.00
+gm = ".go xyz -9785 -890 46 0"
+[[step]]
+wait = 8.00
+mark = "patch"
+[[step]]
+wait = 14.00
+mark = "end"

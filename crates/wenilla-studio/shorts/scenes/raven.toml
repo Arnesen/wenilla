@@ -1,0 +1,33 @@
+[[step]]
+wait = 0.00
+gm = ".gm on"
+[[step]]
+wait = 0.00
+gm = ".gm visible off"
+[[step]]
+wait = 1.00
+gm = ".go xyz -10240 354 56 0"
+[[step]]
+wait = 8.00
+mark = "grave"
+[[step]]
+wait = 16.00
+gm = ".go xyz -10565 -1160 34 0"
+[[step]]
+wait = 8.00
+mark = "darkshire"
+[[step]]
+wait = 16.00
+gm = ".go xyz -11625 -54 16 0"
+[[step]]
+wait = 8.00
+mark = "camp"
+[[step]]
+wait = 16.00
+gm = ".go xyz -10510 1045 64 0"
+[[step]]
+wait = 8.00
+mark = "hill"
+[[step]]
+wait = 14.00
+mark = "end"

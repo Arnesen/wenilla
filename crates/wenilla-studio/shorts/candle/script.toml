@@ -1,0 +1,70 @@
+[voice.elder]
+is = "An ancient male elf war veteran, very deep rough gravelly voice, haunted, slow and dramatic, like an old soldier telling of a terrible war in a documentary. Dead serious, long pauses, no humour in the voice at all."
+sounds = "You were not there. You did not see what I saw. Forty of us went into that swamp. I came out alone."
+effect = "room"
+
+[voice.lass]
+is = "A young cheerful female elf, bright, light, quick and friendly voice, innocent and curious, early twenties."
+sounds = "Oh, hello! I just learned to ride the boat. It is so easy, and the captain is really nice!"
+effect = "room"
+
+
+[[line]]
+id = "k0"
+voice = "lass"
+text = "You no take candle!"
+
+[[line]]
+id = "k1"
+voice = "elder"
+text = "That is what he said. And you took it."
+
+[[line]]
+id = "k2"
+voice = "elder"
+text = "This is William Pestle, at the inn in Goldshire. He asks you for eight large candles."
+
+[[line]]
+id = "k3"
+voice = "elder"
+text = "They are in the Fargodeep Mine. And they are easy to find. The kobolds wear them on their heads."
+
+[[line]]
+id = "k4"
+voice = "lass"
+text = "Why on their heads?"
+
+[[line]]
+id = "k5"
+voice = "elder"
+text = "Because they dig. All day, and all night. And down there, it is very dark."
+
+[[line]]
+id = "k6"
+voice = "elder"
+text = "And kobolds are afraid of the dark. They say, when your candle goes out... the darkness takes you."
+
+[[line]]
+id = "k7"
+voice = "elder"
+text = "So he was not angry. He was begging."
+
+[[line]]
+id = "k8"
+voice = "elder"
+text = "You took eight. You walked back to Goldshire. And William Pestle paid you with... a stick of wax."
+
+[[line]]
+id = "k9"
+voice = "lass"
+text = "Can I give the candles back?"
+
+[[line]]
+id = "k10"
+voice = "elder"
+text = "To who?"
+
+[[line]]
+id = "k11"
+voice = "lass"
+text = "Oh."

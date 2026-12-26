@@ -1,0 +1,33 @@
+[[step]]
+wait = 0.00
+gm = ".gm on"
+[[step]]
+wait = 0.00
+gm = ".gm visible off"
+[[step]]
+wait = 1.00
+gm = ".go xyz -7572 -1075 415 469"
+[[step]]
+wait = 10.00
+mark = "eggs"
+[[step]]
+wait = 14.00
+gm = ".go xyz -7560 -1035 451 469"
+[[step]]
+wait = 9.00
+mark = "hatch"
+[[step]]
+wait = 14.00
+gm = ".go xyz -7430 -940 467 469"
+[[step]]
+wait = 9.00
+mark = "bro"
+[[step]]
+wait = 14.00
+gm = ".go xyz -7385 -1010 478 469"
+[[step]]
+wait = 9.00
+mark = "bro2"
+[[step]]
+wait = 14.00
+mark = "end"

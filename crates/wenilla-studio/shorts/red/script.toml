@@ -1,0 +1,69 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "r0"
+voice = "teller"
+text = "This dragon is begging you to kill him."
+
+[[line]]
+id = "r1"
+voice = "teller"
+text = "His name is Vaelastrasz. And he is one of the good ones."
+
+[[line]]
+id = "r2"
+voice = "teller"
+text = "You may have met him before. In the old Blackrock Spire, a quiet man called Vaelan helped you make a key."
+
+[[line]]
+id = "r3"
+voice = "teller"
+text = "That was him. A red dragon, in disguise. Spying on the black ones."
+
+[[line]]
+id = "r4"
+voice = "teller"
+text = "But somebody was watching him. Nefarian. The son of Deathwing."
+
+[[line]]
+id = "r5"
+voice = "teller"
+text = "Nefarian was building a new kind of dragon, out of all the others. And he had no use for spies."
+
+[[line]]
+id = "r6"
+voice = "teller"
+text = "So he caught Vaelastrasz. And he broke his mind."
+
+[[line]]
+id = "r7"
+voice = "teller"
+text = "Then you walk into the room. And he can still talk. For a moment."
+
+[[line]]
+id = "r8"
+voice = "teller"
+text = "He calls out for his queen. She does not come."
+
+[[line]]
+id = "r9"
+voice = "teller"
+text = "So he does the last good thing he can. He gives you his own power. It is strong enough to kill him. And it is burning you alive."
+
+[[line]]
+id = "r10"
+voice = "teller"
+text = "You have three minutes. It is the kindest thing you will ever do in a raid."
+
+[[line]]
+id = "r11"
+voice = "teller"
+text = "And behind the last door, the one who did this to him is sitting on a throne. Waiting for you."
+
+[[line]]
+id = "r12"
+voice = "teller"
+text = "This is Blackwing Lair. And if those doors ever open again... you know what he wants."

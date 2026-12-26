@@ -1,0 +1,27 @@
+[[step]]
+wait = 0.00
+gm = ".gm on"
+[[step]]
+wait = 0.00
+gm = ".gm visible off"
+[[step]]
+wait = 1.00
+gm = ".go xyz -11916 -1230 92 309"
+[[step]]
+wait = 10.00
+mark = "gate"
+[[step]]
+wait = 14.00
+gm = ".go xyz -11787 -1660 58 309"
+[[step]]
+wait = 8.00
+mark = "altar"
+[[step]]
+wait = 14.00
+gm = ".go xyz -11900 -1500 60 309"
+[[step]]
+wait = 8.00
+mark = "city"
+[[step]]
+wait = 14.00
+mark = "end"

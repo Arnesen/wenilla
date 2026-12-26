@@ -1,0 +1,27 @@
+[[step]]
+wait = 0.00
+gm = ".gm on"
+[[step]]
+wait = 0.00
+gm = ".gm visible off"
+[[step]]
+wait = 1.00
+gm = ".go xyz 3690 -5106 143 533"
+[[step]]
+wait = 10.00
+mark = "kt"
+[[step]]
+wait = 14.00
+gm = ".go xyz 2506 -2935 246 533"
+[[step]]
+wait = 8.00
+mark = "horse"
+[[step]]
+wait = 14.00
+gm = ".go xyz 3522 -5237 138 533"
+[[step]]
+wait = 8.00
+mark = "frost"
+[[step]]
+wait = 14.00
+mark = "end"

@@ -1,0 +1,69 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "b0"
+voice = "teller"
+text = "These two brothers will both pay you to kill the other one."
+
+[[line]]
+id = "b1"
+voice = "teller"
+text = "Their name is Barov. Once, they were one of the richest families in the north. They owned whole towns. Brill. Southshore. Tarren Mill."
+
+[[line]]
+id = "b2"
+voice = "teller"
+text = "Then a man named Kel'Thuzad came to visit. He told the parents that they could live forever. And all he wanted was the house."
+
+[[line]]
+id = "b3"
+voice = "teller"
+text = "They said yes."
+
+[[line]]
+id = "b4"
+voice = "teller"
+text = "So his people killed them. And then they brought them back. That was the deal."
+
+[[line]]
+id = "b5"
+voice = "teller"
+text = "And in the cellar, they opened a school. A school for raising the dead. You know it as Scholomance."
+
+[[line]]
+id = "b6"
+voice = "teller"
+text = "The father is still in there. The mother is still in there. So is the daughter."
+
+[[line]]
+id = "b7"
+voice = "teller"
+text = "Two sons got out. Weldon is alive, so he hides behind the Alliance. Alexi is dead, so he hides behind the Horde."
+
+[[line]]
+id = "b8"
+voice = "teller"
+text = "And they both want the same thing. The papers that say who owns those towns. Even though everybody in them is a zombie, or about to be."
+
+[[line]]
+id = "b9"
+voice = "teller"
+text = "So you fight your way through the school. Past the mother. Past the father. And you bring back the papers."
+
+[[line]]
+id = "b10"
+voice = "teller"
+text = "And he says, thank you. Just one more thing. Bring me my brother's head."
+
+[[line]]
+id = "b11"
+voice = "teller"
+text = "In the old game, they paid you with a little bell. You ring it, and three farmers come running, to fight for you."
+
+[[line]]
+id = "b12"
+voice = "teller"
+text = "Because no Barov ever did his own dirty work. That is what you are for."

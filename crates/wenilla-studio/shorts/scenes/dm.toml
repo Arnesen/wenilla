@@ -1,0 +1,33 @@
+[[step]]
+wait = 0.00
+gm = ".gm on"
+[[step]]
+wait = 0.00
+gm = ".gm visible off"
+[[step]]
+wait = 1.00
+gm = ".go xyz 133 626 -47 429"
+[[step]]
+wait = 10.00
+mark = "lib"
+[[step]]
+wait = 14.00
+gm = ".go xyz -38 790 -28 429"
+[[step]]
+wait = 8.00
+mark = "demon"
+[[step]]
+wait = 14.00
+gm = ".go xyz 98 402 29 429"
+[[step]]
+wait = 8.00
+mark = "hall"
+[[step]]
+wait = 14.00
+gm = ".go xyz 12 396 26 429"
+[[step]]
+wait = 8.00
+mark = "out"
+[[step]]
+wait = 14.00
+mark = "end"

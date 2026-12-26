@@ -1,0 +1,44 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "f1"
+voice = "teller"
+text = "You were level one, once."
+
+[[line]]
+id = "f2"
+voice = "teller"
+text = "You did not know the way. You did not know the rules. You just walked."
+
+[[line]]
+id = "f3"
+voice = "teller"
+text = "You died to a wolf. Then to a murloc. Then to the same murloc."
+
+[[line]]
+id = "f4"
+voice = "teller"
+text = "A stranger gave you a bag. You still remember the name."
+
+[[line]]
+id = "f5"
+voice = "teller"
+text = "And then you saw the city."
+
+[[line]]
+id = "f6"
+voice = "teller"
+text = "One day, forty of you stood in front of a dragon."
+
+[[line]]
+id = "f7"
+voice = "teller"
+text = "You were never really there for the loot."
+
+[[line]]
+id = "f8"
+voice = "teller"
+text = "Who would you log in for, one more time?"

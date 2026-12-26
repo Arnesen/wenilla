@@ -1,0 +1,69 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "a0"
+voice = "teller"
+text = "This sword was made to kill the dead. Then a son put it through his father."
+
+[[line]]
+id = "a1"
+voice = "teller"
+text = "His name was Mograine. Highlord of the Scarlet Crusade. The sword was called Ashbringer, because ash is all it ever left."
+
+[[line]]
+id = "a2"
+voice = "teller"
+text = "He would walk into a whole army of the undead. And he would walk out again, alone."
+
+[[line]]
+id = "a3"
+voice = "teller"
+text = "The dead could not beat him. So they found someone he trusted."
+
+[[line]]
+id = "a4"
+voice = "teller"
+text = "His eldest son. Renault."
+
+[[line]]
+id = "a5"
+voice = "teller"
+text = "They were led into an ambush. A thousand came, and a thousand died. And still, he stood."
+
+[[line]]
+id = "a6"
+voice = "teller"
+text = "Then his son picked up the sword. And the father had his back turned."
+
+[[line]]
+id = "a7"
+voice = "teller"
+text = "What have you done, Renault?"
+
+[[line]]
+id = "a8"
+voice = "teller"
+text = "The son went home. He told no one. And they made him commander of the Scarlet Monastery."
+
+[[line]]
+id = "a9"
+voice = "teller"
+text = "Yes. That one. You have killed him a hundred times."
+
+[[line]]
+id = "a10"
+voice = "teller"
+text = "But the father did not stay dead. Above the Plaguelands hangs a fortress, called Naxxramas. Four riders wait inside. He is one of them."
+
+[[line]]
+id = "a11"
+voice = "teller"
+text = "And in the old game, if you took that sword from him, and carried it into the Monastery..."
+
+[[line]]
+id = "a12"
+voice = "teller"
+text = "the father came along. And he remembered."

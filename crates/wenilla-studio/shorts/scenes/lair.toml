@@ -1,0 +1,10 @@
+[[step]]
+gm = ".gm visible off"
+[[step]]
+gm = ".go xyz -20 -214 -86 249"
+[[step]]
+wait = 20.0
+mark = "lair"
+[[step]]
+wait = 30.0
+mark = "end"

@@ -1,0 +1,84 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "d0"
+voice = "teller"
+text = "Thrall is not his name. It is a word. And it means slave."
+
+[[line]]
+id = "d1"
+voice = "teller"
+text = "His real name is Go'el. And he only found out when he was grown up."
+
+[[line]]
+id = "d2"
+voice = "teller"
+text = "His parents led the Frostwolf clan. Somebody had them killed, in the snow. And left the baby there."
+
+[[line]]
+id = "d3"
+voice = "teller"
+text = "And a human found him. Blackmoore. He ran the camps, where the orcs were locked up. From here. Durnholde."
+
+[[line]]
+id = "d4"
+voice = "teller"
+text = "And he had an idea. Raise one orc. Teach him to read, and teach him to fight. And one day, he will win me a crown."
+
+[[line]]
+id = "d5"
+voice = "teller"
+text = "So he gave him books, and a sword, and a cage. And he named him Thrall."
+
+[[line]]
+id = "d6"
+voice = "teller"
+text = "And in that whole castle, one person was kind to him. A girl. Taretha. She hid letters in his books."
+
+[[line]]
+id = "d7"
+voice = "teller"
+text = "And one night, she helped him run away."
+
+[[line]]
+id = "d8"
+voice = "teller"
+text = "He ran to the snow. He found his own people. And an old blind shaman told him his name."
+
+[[line]]
+id = "d9"
+voice = "teller"
+text = "And the spirits spoke to him. No young orc had heard them in years."
+
+[[line]]
+id = "d10"
+voice = "teller"
+text = "Then he met the old Warchief. And the old Warchief died in battle, and gave him his armor, and his hammer. He is still wearing it."
+
+[[line]]
+id = "d11"
+voice = "teller"
+text = "And he went back to the castle. And he said, let my people go."
+
+[[line]]
+id = "d12"
+voice = "teller"
+text = "But Blackmoore had found out about the girl. And she never left that place."
+
+[[line]]
+id = "d13"
+voice = "teller"
+text = "So Thrall broke it. Every wall. Go and look. It is still broken."
+
+[[line]]
+id = "d14"
+voice = "teller"
+text = "And he set the orcs free. And he could have picked any name he wanted. But he kept that one."
+
+[[line]]
+id = "d15"
+voice = "teller"
+text = "So that nobody forgets what they used to be."

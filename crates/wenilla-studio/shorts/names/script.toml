@@ -1,0 +1,59 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and playful, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "n0"
+voice = "teller"
+text = "You have read these names a hundred times. You never noticed."
+
+[[line]]
+id = "n1"
+voice = "teller"
+text = "Hemet Nesingwary. The hunter in Stranglethorn. Now move the letters."
+
+[[line]]
+id = "n2"
+voice = "teller"
+text = "Ernest Hemingway."
+
+[[line]]
+id = "n3"
+voice = "teller"
+text = "His friend in the same camp. Ajeck Rouack."
+
+[[line]]
+id = "n4"
+voice = "teller"
+text = "Jack Kerouac."
+
+[[line]]
+id = "n5"
+voice = "teller"
+text = "Un'Goro Crater. Two friends, fighting angry plants. Muigin, and Larion. Swap the first letters."
+
+[[line]]
+id = "n6"
+voice = "teller"
+text = "Luigi. And Mario."
+
+[[line]]
+id = "n7"
+voice = "teller"
+text = "And beside them, a hero in green, who forgot who he is. Linken."
+
+[[line]]
+id = "n8"
+voice = "teller"
+text = "His quest is called: It's a secret to everybody."
+
+[[line]]
+id = "n9"
+voice = "teller"
+text = "They have been there since the beginning. They are still there today."
+
+[[line]]
+id = "n10"
+voice = "teller"
+text = "So. How many did you know?"

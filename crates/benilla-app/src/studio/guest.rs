@@ -29,6 +29,8 @@ mod field {
     pub(super) const CHANNEL: u16 = 144;
     pub(super) const STATE: u16 = 148;
     pub(super) const IN_HAND: u16 = 164;
+    pub(super) const LOOKS: u16 = 193;
+    pub(super) const BEARD: u16 = 194;
 }
 
 /// The events that put every guest of the shot on the scene.
@@ -150,6 +152,10 @@ fn enter(
     ];
     given.extend(field::AURAS.map(|aura| (aura, 0)));
     given.extend(guest.without.iter().map(|&slot| (worn(slot), 0)));
+    if let Some([skin, face, hair, colour, beard]) = guest.look {
+        given.push((field::LOOKS, u32::from_le_bytes([skin, face, hair, colour])));
+        given.push((field::BEARD, u32::from(beard)));
+    }
     if let Some(scale) = guest.scale {
         given.push((field::SCALE, scale.to_bits()));
     }
@@ -203,7 +209,8 @@ mod tests {
     #[test]
     fn a_creature_needs_no_take() {
         let shot = shot(
-            "[[guest]]\nwho = \"Rex\"\nmodel = 8570\nplace = [1, 2, 3]\nyaw = 90\nscale = 2\nmount = 5",
+            "[[guest]]\nwho = \"Rex\"\nmodel = 8570\nplace = [1, 2, 3]\nyaw = 90\nscale = 2\nmount = 5\n\
+             look = [1, 2, 3, 4, 5]",
         );
         let events = arrive(&shot).unwrap();
         let mut cast = Cast::default();
@@ -224,6 +231,10 @@ mod tests {
             (Some(8570), [1.0, 2.0, 3.0], 2.0)
         );
         assert_eq!(fields.unit_mount_display_id(), 5);
+        assert_eq!(
+            (fields.player_hair_style(), fields.player_facial_hair()),
+            (Some(3), Some(5))
+        );
     }
 
     #[test]

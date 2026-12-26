@@ -1,0 +1,27 @@
+[[step]]
+wait = 0.00
+gm = ".gm on"
+[[step]]
+wait = 0.00
+gm = ".gm visible off"
+[[step]]
+wait = 1.00
+gm = ".go xyz -5186 -2804 -2 1"
+[[step]]
+wait = 8.00
+mark = "dorn"
+[[step]]
+wait = 14.00
+gm = ".go xyz -4932 -1596 95 1"
+[[step]]
+wait = 8.00
+mark = "plank"
+[[step]]
+wait = 14.00
+gm = ".go xyz -5440 -2430 95 1"
+[[step]]
+wait = 8.00
+mark = "free"
+[[step]]
+wait = 14.00
+mark = "end"

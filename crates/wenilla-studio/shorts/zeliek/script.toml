@@ -1,0 +1,64 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "z0"
+voice = "teller"
+text = "There is a man in Naxxramas who begs you to run away. And then he attacks you."
+
+[[line]]
+id = "z1"
+voice = "teller"
+text = "His name is Sir Zeliek. And when he was alive, he was a paladin."
+
+[[line]]
+id = "z2"
+voice = "teller"
+text = "He died, like so many others. And Kel'Thuzad raised him, like so many others. He gave him a horse, and an order. Kill whoever comes in."
+
+[[line]]
+id = "z3"
+voice = "teller"
+text = "Death knights use shadow, and frost, and blood. But when Zeliek lifts his hand, something else comes out."
+
+[[line]]
+id = "z4"
+voice = "teller"
+text = "Holy light."
+
+[[line]]
+id = "z5"
+voice = "teller"
+text = "He believed so much, that even after he died, the Light kept answering him."
+
+[[line]]
+id = "z6"
+voice = "teller"
+text = "Think about what that means. Everybody else in that castle forgot who they were. He did not."
+
+[[line]]
+id = "z7"
+voice = "teller"
+text = "He knows what he is doing. He can see it. And he cannot stop his own hands."
+
+[[line]]
+id = "z8"
+voice = "teller"
+text = "So he does the only thing he has left. He warns you."
+
+[[line]]
+id = "z9"
+voice = "teller"
+text = "If he kills you, he says two words."
+
+[[line]]
+id = "z10"
+voice = "teller"
+text = "And if you kill him, he is not angry. He says this."
+
+[[line]]
+id = "z11"
+voice = "teller"
+text = "Four horsemen wait in Naxxramas. And one of them is on your side."

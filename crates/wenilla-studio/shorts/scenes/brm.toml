@@ -1,0 +1,232 @@
+[[bot]]
+name = "Grosh"
+class = "warrior"
+race = "orc"
+gender = "male"
+role = "dps"
+
+[[bot]]
+name = "Morticus"
+class = "priest"
+race = "undead"
+gender = "male"
+role = "healer"
+
+[[bot]]
+name = "Brakk"
+class = "warrior"
+race = "orc"
+gender = "male"
+role = "tank"
+
+[[bot]]
+name = "Tahomo"
+class = "warrior"
+race = "tauren"
+gender = "male"
+role = "tank"
+
+[[bot]]
+name = "Zulrek"
+class = "shaman"
+race = "troll"
+gender = "male"
+role = "healer"
+
+[[bot]]
+name = "Thrakka"
+class = "shaman"
+race = "orc"
+gender = "female"
+role = "dps"
+
+[[bot]]
+name = "Mulgrin"
+class = "druid"
+race = "tauren"
+gender = "male"
+role = "healer"
+
+[[bot]]
+name = "Velora"
+class = "rogue"
+race = "undead"
+gender = "female"
+role = "dps"
+
+[[bot]]
+name = "Skarn"
+class = "rogue"
+race = "orc"
+gender = "male"
+role = "dps"
+
+[[bot]]
+name = "Jinzala"
+class = "hunter"
+race = "troll"
+gender = "female"
+role = "dps"
+
+[[bot]]
+name = "Hornak"
+class = "hunter"
+race = "tauren"
+gender = "male"
+role = "dps"
+
+[[bot]]
+name = "Xanthis"
+class = "mage"
+race = "undead"
+gender = "male"
+role = "dps"
+
+[[bot]]
+name = "Zenjara"
+class = "mage"
+race = "troll"
+gender = "female"
+role = "dps"
+
+[[bot]]
+name = "Malgore"
+class = "warlock"
+race = "undead"
+gender = "male"
+role = "dps"
+
+[[bot]]
+name = "Druzha"
+class = "warlock"
+race = "orc"
+gender = "female"
+role = "dps"
+
+[[bot]]
+name = "Ashmere"
+class = "priest"
+race = "undead"
+gender = "female"
+role = "healer"
+
+[[bot]]
+name = "Ragdur"
+class = "warrior"
+race = "orc"
+gender = "male"
+role = "dps"
+
+[[bot]]
+name = "Tanoka"
+class = "shaman"
+race = "tauren"
+gender = "female"
+role = "healer"
+
+[[bot]]
+name = "Bixie"
+class = "mage"
+race = "gnome"
+gender = "female"
+role = "dps"
+
+[[step]]
+wait = 0.5
+to = "Bixie"
+order = "ue |cffa335ee|Hitem:16914:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.5
+to = "Grosh"
+order = "ue |cffa335ee|Hitem:12640:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.4
+to = "Bixie"
+order = "e |cffa335ee|Hitem:16912:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.4
+to = "Jinzala"
+order = "e |cffa335ee|Hitem:16935:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.4
+to = "Bixie"
+order = "e |cffa335ee|Hitem:16913:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.4
+to = "Jinzala"
+order = "e |cffa335ee|Hitem:16936:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.4
+to = "Bixie"
+order = "e |cffa335ee|Hitem:16914:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.4
+to = "Jinzala"
+order = "e |cffa335ee|Hitem:16937:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.4
+to = "Bixie"
+order = "e |cffa335ee|Hitem:16915:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.4
+to = "Jinzala"
+order = "e |cffa335ee|Hitem:16938:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.4
+to = "Bixie"
+order = "e |cffa335ee|Hitem:16916:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.4
+to = "Jinzala"
+order = "e |cffa335ee|Hitem:16939:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.4
+to = "Bixie"
+order = "e |cffa335ee|Hitem:16917:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.4
+to = "Jinzala"
+order = "e |cffa335ee|Hitem:16940:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.4
+to = "Bixie"
+order = "e |cffa335ee|Hitem:16918:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.4
+to = "Jinzala"
+order = "e |cffa335ee|Hitem:16941:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.4
+to = "Bixie"
+order = "e |cffa335ee|Hitem:16912:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.4
+to = "Jinzala"
+order = "e |cffa335ee|Hitem:16942:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.00
+gm = ".gm on"
+[[step]]
+wait = 0.00
+gm = ".gm visible off"
+[[step]]
+wait = 0.50
+gm = ".go xyz -7492 -1123.5 265.6 0"
+[[step]]
+wait = 2.00
+gm = ".groupgo Lens"
+[[step]]
+wait = 7.00
+gm = ".groupgo Lens"
+[[step]]
+wait = 1.00
+order = "nc -passive"
+[[step]]
+wait = 0.30
+order = "stay"
+[[step]]
+wait = 22.0
+mark = "here"
+[[step]]
+wait = 20.00
+mark = "end"

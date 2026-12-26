@@ -1,0 +1,63 @@
+[[step]]
+wait = 0.00
+gm = ".gm on"
+[[step]]
+wait = 0.00
+gm = ".gm visible off"
+[[step]]
+wait = 1.00
+gm = ".go xyz 3285 -3476 289 533"
+[[step]]
+wait = 10.00
+mark = "anub"
+[[step]]
+wait = 14.00
+gm = ".go xyz 3500 -3890 299 533"
+[[step]]
+wait = 9.00
+mark = "mother"
+[[step]]
+wait = 14.00
+gm = ".go xyz 2690 -3500 263 533"
+[[step]]
+wait = 9.00
+mark = "noth"
+[[step]]
+wait = 14.00
+gm = ".go xyz 2795 -3695 279 533"
+[[step]]
+wait = 9.00
+mark = "heigan"
+[[step]]
+wait = 14.00
+gm = ".go xyz 2909 -3985 276 533"
+[[step]]
+wait = 9.00
+mark = "loatheb"
+[[step]]
+wait = 14.00
+gm = ".go xyz 2765 -3098 269 533"
+[[step]]
+wait = 9.00
+mark = "teacher"
+[[step]]
+wait = 14.00
+gm = ".go xyz 3290 -3232 296 533"
+[[step]]
+wait = 9.00
+mark = "patch"
+[[step]]
+wait = 14.00
+gm = ".go xyz 3275 -3170 299 533"
+[[step]]
+wait = 9.00
+mark = "dog"
+[[step]]
+wait = 14.00
+gm = ".go xyz 3500 -2945 305 533"
+[[step]]
+wait = 9.00
+mark = "big"
+[[step]]
+wait = 14.00
+mark = "end"

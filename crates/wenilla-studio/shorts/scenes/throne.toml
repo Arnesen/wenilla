@@ -1,0 +1,22 @@
+[[step]]
+gm = ".gm visible off"
+[[step]]
+gm = ".go xyz -8445 334 123 0"
+[[step]]
+wait = 20.0
+mark = "throne"
+[[step]]
+wait = 40.0
+gm = ".go xyz -8971 554 106 0"
+[[step]]
+wait = 8.0
+gm = ".gobject add 179558 60"
+[[step]]
+wait = 8.0
+mark = "gate"
+[[step]]
+wait = 25.0
+gm = ".gobject near 20"
+[[step]]
+wait = 2.0
+mark = "end"

@@ -1,0 +1,69 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "j0"
+voice = "teller"
+text = "Molten Core is not a dungeon. It is somebody's house. And you killed the staff."
+
+[[line]]
+id = "j1"
+voice = "teller"
+text = "It started with a bad idea. Three hundred years ago, a dwarf was losing a war. So he called for help. And Ragnaros answered."
+
+[[line]]
+id = "j2"
+voice = "teller"
+text = "He did not help. He broke the mountain open. And then he moved in."
+
+[[line]]
+id = "j3"
+voice = "teller"
+text = "So this is his basement. And everybody down here has a job."
+
+[[line]]
+id = "j4"
+voice = "teller"
+text = "These are the flamewakers. Lucifron. Gehennas. Shazzrah. Sulfuron. They are his guards. And they have worked for him since the world was young."
+
+[[line]]
+id = "j5"
+voice = "teller"
+text = "Magmadar is the dog. And every hound in this place is one of his puppies."
+
+[[line]]
+id = "j6"
+voice = "teller"
+text = "Garr, and Baron Geddon. They once caught a prince. And they each kept half of him."
+
+[[line]]
+id = "j7"
+voice = "teller"
+text = "Golemagg is a giant, with two dogs. And the dogs will not die before he does."
+
+[[line]]
+id = "j8"
+voice = "teller"
+text = "And then there is Majordomo. The butler. He is the only smart one. When he is losing, he stops. And he says, I give up."
+
+[[line]]
+id = "j9"
+voice = "teller"
+text = "And then he takes you downstairs. And he wakes up the boss."
+
+[[line]]
+id = "j10"
+voice = "teller"
+text = "And Ragnaros opens his eyes, and he shouts, too soon! And he kills his own butler. In one hit."
+
+[[line]]
+id = "j11"
+voice = "teller"
+text = "So that was your first raid. You broke into a house. You killed the dog. And you got the butler fired."
+
+[[line]]
+id = "j12"
+voice = "teller"
+text = "And Ragnaros? You did not kill him. You cannot kill fire. You only sent him home."

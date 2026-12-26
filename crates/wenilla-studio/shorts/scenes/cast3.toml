@@ -1,0 +1,162 @@
+[[bot]]
+name = "Elarin"
+class = "druid"
+race = "nightelf"
+gender = "male"
+role = "dps"
+level = 8
+
+[[bot]]
+name = "Grosh"
+class = "warrior"
+race = "orc"
+gender = "male"
+role = "dps"
+
+[[step]]
+wait = 0.00
+gm = ".gm on"
+[[step]]
+wait = 0.00
+gm = ".gm visible off"
+[[step]]
+wait = 1.00
+gm = ".go xy -6200 -3900 1"
+[[step]]
+wait = 4.00
+mark = "begin"
+[[step]]
+wait = 0.00
+gm = ".groupgo Lens"
+[[step]]
+wait = 1.00
+order = "nc -passive"
+[[step]]
+wait = 0.30
+select = "Grosh"
+[[step]]
+wait = 0.08
+gm = ".additem 16682"
+[[step]]
+wait = 0.08
+gm = ".additem 16683"
+[[step]]
+wait = 0.08
+gm = ".additem 16684"
+[[step]]
+wait = 0.08
+gm = ".additem 16685"
+[[step]]
+wait = 0.08
+gm = ".additem 16686"
+[[step]]
+wait = 0.08
+gm = ".additem 16687"
+[[step]]
+wait = 0.08
+gm = ".additem 16688"
+[[step]]
+wait = 0.08
+gm = ".additem 16689"
+[[step]]
+wait = 0.08
+gm = ".additem 18842"
+[[step]]
+wait = 0.50
+gm = ".gm on"
+[[step]]
+wait = 0.20
+to = "Grosh"
+order = "e |cffa335ee|Hitem:16682:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.20
+to = "Grosh"
+order = "e |cffa335ee|Hitem:16683:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.20
+to = "Grosh"
+order = "e |cffa335ee|Hitem:16684:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.20
+to = "Grosh"
+order = "e |cffa335ee|Hitem:16685:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.20
+to = "Grosh"
+order = "e |cffa335ee|Hitem:16686:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.20
+to = "Grosh"
+order = "e |cffa335ee|Hitem:16687:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.20
+to = "Grosh"
+order = "e |cffa335ee|Hitem:16688:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.20
+to = "Grosh"
+order = "e |cffa335ee|Hitem:16689:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.20
+to = "Grosh"
+order = "e |cffa335ee|Hitem:18842:0:0:0|h[x]|h|r"
+[[step]]
+wait = 4.00
+mark = "zoo"
+[[step]]
+wait = 6.00
+mark = "end"
+[[step]]
+wait = 0.50
+gm = ".gm on"
+[[step]]
+wait = 0.20
+to = "Grosh"
+order = "e |cffa335ee|Hitem:12640:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.20
+to = "Grosh"
+order = "e |cffa335ee|Hitem:18404:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.20
+to = "Grosh"
+order = "e |cffa335ee|Hitem:19394:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.20
+to = "Grosh"
+order = "e |cffa335ee|Hitem:11726:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.20
+to = "Grosh"
+order = "e |cffa335ee|Hitem:19137:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.20
+to = "Grosh"
+order = "e |cffa335ee|Hitem:22385:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.20
+to = "Grosh"
+order = "e |cffa335ee|Hitem:19387:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.20
+to = "Grosh"
+order = "e |cffa335ee|Hitem:19146:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.20
+to = "Grosh"
+order = "e |cffa335ee|Hitem:19143:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.20
+to = "Grosh"
+order = "e |cffa335ee|Hitem:19436:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.20
+to = "Grosh"
+order = "e |cffa335ee|Hitem:17068:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.20
+to = "Grosh"
+order = "e |cffa335ee|Hitem:17075:0:0:0|h[x]|h|r"
+[[step]]
+wait = 2.00
+mark = "done"

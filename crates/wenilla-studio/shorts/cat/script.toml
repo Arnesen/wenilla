@@ -1,0 +1,69 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "c0"
+voice = "teller"
+text = "The last boss of Naxxramas has a cat."
+
+[[line]]
+id = "c1"
+voice = "teller"
+text = "Touch the cat, and the whole castle hears about it."
+
+[[line]]
+id = "c2"
+voice = "teller"
+text = "But he was a man once. Kel'Thuzad. A great wizard. Rich. Respected. He helped to rule Dalaran."
+
+[[line]]
+id = "c3"
+voice = "teller"
+text = "There was only one thing they would not let him study. Death."
+
+[[line]]
+id = "c4"
+voice = "teller"
+text = "Then, one night, he heard a voice. Calling him, from the far north."
+
+[[line]]
+id = "c5"
+voice = "teller"
+text = "So he sold everything he had. And he walked into the snow. Alone. For months."
+
+[[line]]
+id = "c6"
+voice = "teller"
+text = "He came to a black castle, full of dead men with swords. And they stepped aside, as if he was expected."
+
+[[line]]
+id = "c7"
+voice = "teller"
+text = "At the bottom of the ice sat the Lich King. And the great wizard got down on his knees."
+
+[[line]]
+id = "c8"
+voice = "teller"
+text = "His orders were simple. Go home. Start a church. And promise poor people that they will live forever."
+
+[[line]]
+id = "c9"
+voice = "teller"
+text = "They believed him. And then he gave them the plague."
+
+[[line]]
+id = "c10"
+voice = "teller"
+text = "Prince Arthas killed him for it. Later, Arthas dug him up again. Because now, they worked for the same master."
+
+[[line]]
+id = "c11"
+voice = "teller"
+text = "So he lost his fortune, his home, and all of his skin. And he got what he wanted. He cannot die."
+
+[[line]]
+id = "c12"
+voice = "teller"
+text = "But he kept the cat."

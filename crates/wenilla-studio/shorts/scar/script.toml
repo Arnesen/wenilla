@@ -1,0 +1,64 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "s0"
+voice = "teller"
+text = "The Scarlet Crusade works for a demon. They have no idea."
+
+[[line]]
+id = "s1"
+voice = "teller"
+text = "It began with good men. Paladins, in a dead kingdom, who would not leave. And one of them was Dathrohan. Everybody trusted him."
+
+[[line]]
+id = "s2"
+voice = "teller"
+text = "Then he went into Stratholme, to fight the dead. And something else was living there."
+
+[[line]]
+id = "s3"
+voice = "teller"
+text = "His name is Balnazzar. He is a lord of demons. And his own brother had just tried to kill him."
+
+[[line]]
+id = "s4"
+voice = "teller"
+text = "You know the brother. He stands next to Sylvanas, every day. Ask him about his family."
+
+[[line]]
+id = "s5"
+voice = "teller"
+text = "So the demon needed a place to hide. He killed the paladin. And he put him on, like a coat."
+
+[[line]]
+id = "s6"
+voice = "teller"
+text = "Then he walked home. They cheered. And they made him Grand Crusader."
+
+[[line]]
+id = "s7"
+voice = "teller"
+text = "He did not tell them to do evil. He only told them that they were right. And that anybody else could be sick."
+
+[[line]]
+id = "s8"
+voice = "teller"
+text = "So first, they stopped trusting the dwarves. Then the farmers. Then you."
+
+[[line]]
+id = "s9"
+voice = "teller"
+text = "At the end of Stratholme, he is waiting for you. You beat the old man. And he laughs. And he takes off the coat."
+
+[[line]]
+id = "s10"
+voice = "teller"
+text = "You have to carry the head home, because nobody will believe you."
+
+[[line]]
+id = "s11"
+voice = "teller"
+text = "They burned half a country, looking for the devil. And every morning, he gave them their orders."

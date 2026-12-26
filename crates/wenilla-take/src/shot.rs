@@ -98,6 +98,7 @@
 //! mount = 2404           # what they ride, a `CreatureDisplayInfo.dbc` row
 //! state = 10             # what they keep doing, an `Emotes.dbc` row: 10 dances
 //! without = [0, 15]      # equipment slots left empty: 0 the helmet, 15 to 17 the weapons
+//! look = [0, 1, 4, 2, 3] # a player's skin, face, hair, hair colour and beard, not their own
 //! ```
 
 use std::path::{Path, PathBuf};
@@ -173,6 +174,7 @@ pub struct Guest {
     pub state: u32,
     #[serde(default)]
     pub without: Vec<u8>,
+    pub look: Option<[u8; 5]>,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]

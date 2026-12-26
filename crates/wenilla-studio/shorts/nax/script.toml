@@ -1,0 +1,64 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "n0"
+voice = "teller"
+text = "Naxxramas is not a castle. It is a factory. And it makes four things."
+
+[[line]]
+id = "n1"
+voice = "teller"
+text = "One. Spiders. There was a kingdom of them, under the ice. The Lich King fought them for years, and he won. Now their dead lords work for him."
+
+[[line]]
+id = "n2"
+voice = "teller"
+text = "And at the end of the wing, sits the mother. She eats whatever is left."
+
+[[line]]
+id = "n3"
+voice = "teller"
+text = "Two. Plague. Noth makes it. Heigan put it in the fields, so that the bread would do the killing."
+
+[[line]]
+id = "n4"
+voice = "teller"
+text = "And Loatheb is what grows, when nobody cleans up after them."
+
+[[line]]
+id = "n5"
+voice = "teller"
+text = "Three. Soldiers. This is Razuvious. He is a teacher. All day, he shows young death knights how to kill. He practises on them."
+
+[[line]]
+id = "n6"
+voice = "teller"
+text = "And the four best, get a horse."
+
+[[line]]
+id = "n7"
+voice = "teller"
+text = "Four. Monsters. They are sewn together, from people who had names. Patchwerk came out well. The dog gets the leftovers."
+
+[[line]]
+id = "n8"
+voice = "teller"
+text = "And in the last room, there is a big one. If you stand still, you can hear screaming, all over Naxxramas. That is him. He was made from women, and children."
+
+[[line]]
+id = "n9"
+voice = "teller"
+text = "Shut down all four, and you may go up to the office."
+
+[[line]]
+id = "n10"
+voice = "teller"
+text = "A dragon guards the door. He used to be blue. Then Arthas killed him, and gave him the job."
+
+[[line]]
+id = "n11"
+voice = "teller"
+text = "And behind him, sits the manager. He has a cat."

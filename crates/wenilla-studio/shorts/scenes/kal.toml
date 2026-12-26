@@ -1,0 +1,33 @@
+[[step]]
+wait = 0.00
+gm = ".gm on"
+[[step]]
+wait = 0.00
+gm = ".gm visible off"
+[[step]]
+wait = 1.00
+gm = ".go xyz -8110 1525 6 1"
+[[step]]
+wait = 10.00
+mark = "wall"
+[[step]]
+wait = 14.00
+gm = ".go xyz 1636 -3079 87 1"
+[[step]]
+wait = 8.00
+mark = "grom"
+[[step]]
+wait = 14.00
+gm = ".go xyz 1567 -4400 8 1"
+[[step]]
+wait = 8.00
+mark = "org"
+[[step]]
+wait = 14.00
+gm = ".go xyz 1915 -4135 44 1"
+[[step]]
+wait = 8.00
+mark = "hold"
+[[step]]
+wait = 14.00
+mark = "end"

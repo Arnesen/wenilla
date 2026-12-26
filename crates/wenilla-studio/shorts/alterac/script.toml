@@ -1,0 +1,69 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "c0"
+voice = "teller"
+text = "There used to be seven human kingdoms. And one of them was deleted. By the other ones."
+
+[[line]]
+id = "c1"
+voice = "teller"
+text = "This is Alterac. It had a king, and a castle. Now, ogres live in it."
+
+[[line]]
+id = "c2"
+voice = "teller"
+text = "In the second war, the orcs were winning. And the road to the north went right through these mountains."
+
+[[line]]
+id = "c3"
+voice = "teller"
+text = "So King Perenolde looked at the orcs. And he looked at his own army. And he made a deal."
+
+[[line]]
+id = "c4"
+voice = "teller"
+text = "You can walk through. Just do not hurt us."
+
+[[line]]
+id = "c5"
+voice = "teller"
+text = "So they walked through. And they came out behind everybody. And the north burned."
+
+[[line]]
+id = "c6"
+voice = "teller"
+text = "And then the Alliance won anyway. And they turned around. And they looked at Alterac."
+
+[[line]]
+id = "c7"
+voice = "teller"
+text = "They marched in. Humans, against humans. And they took it apart."
+
+[[line]]
+id = "c8"
+voice = "teller"
+text = "Then a nice young lord showed up, and asked for the empty throne. He was very polite. He was also a dragon."
+
+[[line]]
+id = "c9"
+voice = "teller"
+text = "And the rich people of Alterac lost everything. So they put on masks, and started to steal. You know them. They are the Syndicate."
+
+[[line]]
+id = "c10"
+voice = "teller"
+text = "So every bandit you killed in Hillsbrad, used to be somebody."
+
+[[line]]
+id = "c11"
+voice = "teller"
+text = "And the valley? Everybody fights over Alterac Valley. Dwarves. Orcs. All day long. And not one of them is from Alterac."
+
+[[line]]
+id = "c12"
+voice = "teller"
+text = "They took his crown. They took his castle. And then they gave his name to a battleground."
