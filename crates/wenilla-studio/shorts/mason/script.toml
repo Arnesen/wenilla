@@ -1,0 +1,64 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "m0"
+voice = "teller"
+text = "The first villain you ever hunted... had a point."
+
+[[line]]
+id = "m1"
+voice = "teller"
+text = "Edwin VanCleef. Master of the Stonemasons."
+
+[[line]]
+id = "m2"
+voice = "teller"
+text = "When the orcs left Stormwind in ruins, his people built it again. The keep. The cathedral. Years of work."
+
+[[line]]
+id = "m3"
+voice = "teller"
+text = "Then they asked to be paid."
+
+[[line]]
+id = "m4"
+voice = "teller"
+text = "The kingdom was in debt. So the nobles kept the gold, and closed the guild."
+
+[[line]]
+id = "m5"
+voice = "teller"
+text = "He led his people out of the city he had built. And they put on red masks."
+
+[[line]]
+id = "m6"
+voice = "teller"
+text = "Under a barn in Moonbrook, they built one last thing. A warship. And it was meant for Stormwind."
+
+[[line]]
+id = "m7"
+voice = "teller"
+text = "Then five strangers came down the ramp."
+
+[[line]]
+id = "m8"
+voice = "teller"
+text = "You brought back his head. You were level twenty. You never asked why."
+
+[[line]]
+id = "m9"
+voice = "teller"
+text = "In his pocket, there was a letter. To a mason who had stayed behind."
+
+[[line]]
+id = "m10"
+voice = "teller"
+text = "He read it, and said: I am not sure I can blame him."
+
+[[line]]
+id = "m11"
+voice = "teller"
+text = "So look up, the next time you walk through Stormwind. He built that."

@@ -1,0 +1,65 @@
+[voice.mort]
+is = "Elderly undead male priest, thin raspy dry voice with a refined British accent. World-weary, sarcastic, deadpan, utterly exhausted by fools. Quiet, precise articulation, low energy, like a disappointed professor."
+sounds = "I have been healing this raid for eleven hours. I have seen things you people would not believe. Mostly you, standing in fire."
+shape = "highpass=f=130,treble=g=2:f=3500"
+effect = "room"
+[voice.grosh]
+is = "Male orc warrior from a fantasy world, age forty. Extremely deep, gravelly, booming chest voice, rough and hoarse, slow-witted but proud and warm-hearted. Speaks slowly with heavy pauses, like a big lovable brute in an animated comedy."
+sounds = "I am Grosh. I am the best warrior in the whole raid. Everybody says so. Mostly me."
+shape = "asetrate=48000*0.9,aresample=48000,atempo=1.11,bass=g=4:f=140"
+effect = "room"
+
+[[line]]
+id = "o1"
+voice = "mort"
+text = "Onyxia. In one minute. So simple, even Grosh can do it."
+
+[[line]]
+id = "g1"
+voice = "grosh"
+text = "Grosh can do it!"
+
+[[line]]
+id = "o2"
+voice = "mort"
+text = "Phase one. The tank holds her at the back wall. Nobody else stands in front. She breathes fire."
+
+[[line]]
+id = "o3"
+voice = "mort"
+text = "Never stand behind her. The tail will throw you into the eggs."
+
+[[line]]
+id = "o4"
+voice = "mort"
+text = "Stand at her sides. Here. And here."
+
+[[line]]
+id = "o5"
+voice = "mort"
+text = "At sixty five percent, she flies. Spread out, and kill the whelps. There will be many whelps."
+
+[[line]]
+id = "o6"
+voice = "mort"
+text = "When she takes a deep breath, get out of her line. Run to the side."
+
+[[line]]
+id = "o7"
+voice = "mort"
+text = "At forty percent, she lands, and fears the whole raid. Let the tank take her back. Then finish it."
+
+[[line]]
+id = "o8"
+voice = "mort"
+text = "Your reward. Two helmets. One very large bag. And her head."
+
+[[line]]
+id = "o9"
+voice = "mort"
+text = "Any questions?"
+
+[[line]]
+id = "g2"
+voice = "grosh"
+text = "What is a deep breath?"

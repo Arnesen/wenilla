@@ -1,0 +1,49 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "d0"
+voice = "teller"
+text = "Twenty years ago, there were four places in Azeroth that would not let you in."
+
+[[line]]
+id = "d1"
+voice = "teller"
+text = "Dalaran. The city of mages, under a purple dome. You could walk all the way around it. You could never walk in."
+
+[[line]]
+id = "d2"
+voice = "teller"
+text = "Old Ironforge. A door, right next to the king. It never opened."
+
+[[line]]
+id = "d3"
+voice = "teller"
+text = "Alcaz Island. A lonely keep in the sea, in a world with a missing king."
+
+[[line]]
+id = "d4"
+voice = "teller"
+text = "And Mount Hyjal. The World Tree itself, behind a gate that stayed shut."
+
+[[line]]
+id = "d5"
+voice = "teller"
+text = "So we climbed. We swam. We died on the wrong side of a wall, just to wake up on the other."
+
+[[line]]
+id = "d6"
+voice = "teller"
+text = "There was nothing there. No quests. No loot. We went anyway."
+
+[[line]]
+id = "d7"
+voice = "teller"
+text = "Today, in WoW Forever, all four are open."
+
+[[line]]
+id = "d8"
+voice = "teller"
+text = "Somewhere in there, a younger you is still looking for the way in."

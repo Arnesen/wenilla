@@ -1,0 +1,39 @@
+[[step]]
+wait = 0.00
+gm = ".gm on"
+[[step]]
+wait = 0.00
+gm = ".gm visible off"
+[[step]]
+wait = 1.00
+gm = ".go xyz -4926 -1212 505 0"
+[[step]]
+wait = 8.00
+mark = "d1"
+[[step]]
+wait = 14.00
+gm = ".go xyz -22 -972 60 0"
+[[step]]
+wait = 8.00
+mark = "d2"
+[[step]]
+wait = 14.00
+gm = ".go xyz -180 -340 62 0"
+[[step]]
+wait = 8.00
+mark = "d3"
+[[step]]
+wait = 14.00
+gm = ".go xyz -2365 -2505 82 0"
+[[step]]
+wait = 8.00
+mark = "span"
+[[step]]
+wait = 14.00
+gm = ".go xyz -2362 -2458 -14 0"
+[[step]]
+wait = 8.00
+mark = "letter"
+[[step]]
+wait = 14.00
+mark = "end"

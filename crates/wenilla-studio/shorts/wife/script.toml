@@ -1,0 +1,53 @@
+[voice.mort]
+is = "Elderly undead male priest, thin raspy dry voice with a refined British accent. World-weary, sarcastic, deadpan, utterly exhausted by fools. Quiet, precise articulation, low energy, like a disappointed professor."
+sounds = "I have been healing this raid for eleven hours. I have seen things you people would not believe. Mostly you, standing in fire."
+shape = "highpass=f=130,treble=g=2:f=3500"
+effect = "room"
+[voice.grosh]
+is = "Male orc warrior from a fantasy world, age forty. Extremely deep, gravelly, booming chest voice, rough and hoarse, slow-witted but proud and warm-hearted. Speaks slowly with heavy pauses, like a big lovable brute in an animated comedy."
+sounds = "I am Grosh. I am the best warrior in the whole raid. Everybody says so. Mostly me."
+shape = "asetrate=48000*0.9,aresample=48000,atempo=1.11,bass=g=4:f=140"
+effect = "room"
+
+[[line]]
+id = "m1"
+voice = "mort"
+text = "Twenty years. Twenty years of the same question in Barrens chat."
+[[line]]
+id = "m2"
+voice = "mort"
+text = "I will explain this once."
+[[line]]
+id = "m3"
+voice = "mort"
+text = "This is Mankrik. He is in the Crossroads. Take his quest. You must be level fourteen."
+[[line]]
+id = "m4"
+voice = "mort"
+text = "Now, walk south, on the Gold Road."
+[[line]]
+id = "m5"
+voice = "mort"
+text = "Keep walking. No, further. You do not have a mount."
+[[line]]
+id = "m6"
+voice = "mort"
+text = "Look for two small huts, on the right side of the road."
+[[line]]
+id = "m7"
+voice = "mort"
+text = "There. She is called Beaten Corpse. That is why you never found her."
+[[line]]
+id = "m8"
+voice = "mort"
+text = "Click her. Inspect the body. Then walk all the way back, and break his heart."
+[[line]]
+id = "m9"
+voice = "mort"
+text = "There. Nobody ever has to ask again."
+[[line]]
+id = "g1"
+voice = "grosh"
+text = "So... where is Mankrik's wife?"
+how = "Innocent, sincere and curious, he has understood nothing."
+takes = 8

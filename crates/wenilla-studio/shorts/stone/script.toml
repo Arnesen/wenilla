@@ -1,0 +1,64 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "s0"
+voice = "teller"
+text = "Every dwarf you ever met, is broken."
+
+[[line]]
+id = "s1"
+voice = "teller"
+text = "A long time ago, the Titans came to shape this world. And they needed workers. So they made some. Out of stone."
+
+[[line]]
+id = "s2"
+voice = "teller"
+text = "They were called the Earthen. Almost nothing could hurt them. And they carved the deep places of the world."
+
+[[line]]
+id = "s3"
+voice = "teller"
+text = "But there was something wrong with them. A mistake in the design. When the work got too hard, they started to change."
+
+[[line]]
+id = "s4"
+voice = "teller"
+text = "Some of them lost their minds. They forgot everything they had ever built. You have met them. You call them troggs."
+
+[[line]]
+id = "s5"
+voice = "teller"
+text = "And some of them just got soft. Their stone turned into skin. They got hungry. They got thirsty."
+
+[[line]]
+id = "s6"
+voice = "teller"
+text = "You have met them, too."
+
+[[line]]
+id = "s7"
+voice = "teller"
+text = "The dwarves had no idea. They only knew that they felt at home, inside a mountain. And they never knew why."
+
+[[line]]
+id = "s8"
+voice = "teller"
+text = "So they started to dig. That is what the Explorers' League is for. They are not looking for gold. They are looking for their parents."
+
+[[line]]
+id = "s9"
+voice = "teller"
+text = "And at the bottom of Uldaman, there is a machine that remembers. You ask it who the dwarves are. And it tells you."
+
+[[line]]
+id = "s10"
+voice = "teller"
+text = "It says that dwarves are a mistake. But a good one. One worth keeping."
+
+[[line]]
+id = "s11"
+voice = "teller"
+text = "So the next time a trogg runs at you... that is family."

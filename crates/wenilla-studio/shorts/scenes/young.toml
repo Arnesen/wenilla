@@ -1,0 +1,60 @@
+[[bot]]
+name = "Pippa"
+class = "warrior"
+race = "human"
+gender = "female"
+role = "dps"
+level = 1
+
+[[bot]]
+name = "Tomas"
+class = "paladin"
+race = "human"
+gender = "male"
+role = "dps"
+level = 1
+
+[[bot]]
+name = "Wren"
+class = "priest"
+race = "human"
+gender = "female"
+role = "healer"
+level = 12
+
+[[step]]
+wait = 0.00
+gm = ".gm on"
+[[step]]
+wait = 0.00
+gm = ".gm visible off"
+[[step]]
+wait = 1.00
+gm = ".go xyz -8949 -132 84 0"
+[[step]]
+wait = 5.00
+mark = "north"
+[[step]]
+wait = 0.00
+gm = ".groupgo Lens"
+[[step]]
+wait = 12.00
+gm = ".go xyz -9465 64 57 0"
+[[step]]
+wait = 8.00
+mark = "gold"
+[[step]]
+wait = 12.00
+gm = ".go xyz -9100 420 96 0"
+[[step]]
+wait = 8.00
+mark = "city"
+[[step]]
+wait = 12.00
+gm = ".go xyz -8833 625 95 0"
+[[step]]
+wait = 8.00
+mark = "inside"
+[[step]]
+wait = 12.00
+mark = "end"

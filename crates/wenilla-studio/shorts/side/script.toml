@@ -1,0 +1,85 @@
+[voice.mort]
+is = "Elderly undead male priest, thin raspy dry voice with a refined British accent. World-weary, sarcastic, deadpan, utterly exhausted by fools. Quiet, precise articulation, low energy, like a disappointed professor."
+sounds = "I have been healing this raid for eleven hours. I have seen things you people would not believe. Mostly you, standing in fire."
+shape = "highpass=f=130,treble=g=2:f=3500"
+effect = "room"
+[voice.grosh]
+is = "Male orc warrior from a fantasy world, age forty. Extremely deep, gravelly, booming chest voice, rough and hoarse, slow-witted but proud and warm-hearted. Speaks slowly with heavy pauses, like a big lovable brute in an animated comedy."
+sounds = "I am Grosh. I am the best warrior in the whole raid. Everybody says so. Mostly me."
+shape = "asetrate=48000*0.9,aresample=48000,atempo=1.11,bass=g=4:f=140"
+effect = "room"
+
+[[line]]
+id = "s0"
+voice = "mort"
+text = "Grosh. I have become a paladin."
+
+[[line]]
+id = "s1"
+voice = "grosh"
+text = "Paladins are Alliance."
+
+[[line]]
+id = "s2"
+voice = "mort"
+text = "Not anymore."
+
+[[line]]
+id = "s3"
+voice = "grosh"
+text = "But... holy light burns the undead."
+
+[[line]]
+id = "s4"
+voice = "mort"
+text = "Yes. Constantly."
+
+[[line]]
+id = "s5"
+voice = "mort"
+text = "It used to be simple. The Alliance had paladins. The Horde had shamans. Nobody shared."
+
+[[line]]
+id = "s6"
+voice = "mort"
+text = "They had the bubble. They used it to go home."
+
+[[line]]
+id = "s7"
+voice = "mort"
+text = "We had Windfury."
+
+[[line]]
+id = "s8"
+voice = "grosh"
+text = "Windfury! Grosh hit three times! Grosh hit very hard!"
+
+[[line]]
+id = "s9"
+voice = "mort"
+text = "And now, a dwarf can be a shaman."
+
+[[line]]
+id = "s10"
+voice = "grosh"
+text = "A dwarf?"
+
+[[line]]
+id = "s11"
+voice = "mort"
+text = "And an orc can be a mage."
+
+[[line]]
+id = "s12"
+voice = "grosh"
+text = "Orc... can be mage?"
+
+[[line]]
+id = "s13"
+voice = "mort"
+text = "Oh no."
+
+[[line]]
+id = "s14"
+voice = "grosh"
+text = "Grosh make water!"

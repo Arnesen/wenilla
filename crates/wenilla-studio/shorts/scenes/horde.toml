@@ -1,0 +1,27 @@
+[[step]]
+wait = 0.00
+gm = ".gm on"
+[[step]]
+wait = 0.00
+gm = ".gm visible off"
+[[step]]
+wait = 1.00
+gm = ".go xyz -478 -2655 104 1"
+[[step]]
+wait = 8.00
+mark = "cross"
+[[step]]
+wait = 14.00
+gm = ".go xyz -790 -2560 100 1"
+[[step]]
+wait = 8.00
+mark = "plains"
+[[step]]
+wait = 14.00
+gm = ".go xyz 1640 -4430 24 1"
+[[step]]
+wait = 8.00
+mark = "ginn"
+[[step]]
+wait = 14.00
+mark = "end"

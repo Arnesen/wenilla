@@ -1,0 +1,27 @@
+[[step]]
+wait = 0.00
+gm = ".gm on"
+[[step]]
+wait = 0.00
+gm = ".gm visible off"
+[[step]]
+wait = 1.00
+gm = ".go xyz -7484 -1035 410 469"
+[[step]]
+wait = 10.00
+mark = "vael"
+[[step]]
+wait = 14.00
+gm = ".go xyz -7575 -1250 478 469"
+[[step]]
+wait = 8.00
+mark = "throne"
+[[step]]
+wait = 14.00
+gm = ".go xyz -7515 -1040 478 469"
+[[step]]
+wait = 8.00
+mark = "hall"
+[[step]]
+wait = 14.00
+mark = "end"

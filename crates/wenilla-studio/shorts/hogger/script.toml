@@ -1,0 +1,60 @@
+[voice.elder]
+is = "An ancient male elf war veteran, very deep rough gravelly voice, haunted, slow and dramatic, like an old soldier telling of a terrible war in a documentary. Dead serious, long pauses, no humour in the voice at all."
+sounds = "You were not there. You did not see what I saw. Forty of us went into that swamp. I came out alone."
+effect = "room"
+
+[voice.lass]
+is = "A young cheerful female elf, bright, light, quick and friendly voice, innocent and curious, early twenties."
+sounds = "Oh, hello! I just learned to ride the boat. It is so easy, and the captain is really nice!"
+effect = "room"
+
+
+[[line]]
+id = "o0"
+voice = "elder"
+text = "I have seen dragons fall. I have seen gods bleed. And then... there was Hogger."
+
+[[line]]
+id = "o1"
+voice = "elder"
+text = "It starts with a poster, at Westbrook Garrison. Read it. It sounds easy."
+
+[[line]]
+id = "o2"
+voice = "elder"
+text = "Now walk south, to a small hill, by the river. You will know it, by the bodies."
+
+[[line]]
+id = "o3"
+voice = "lass"
+text = "But he is only level eleven!"
+
+[[line]]
+id = "o4"
+voice = "elder"
+text = "That is what they all said."
+
+[[line]]
+id = "o5"
+voice = "elder"
+text = "Rule one. Bring friends. Rule two. He brought friends, too."
+
+[[line]]
+id = "o6"
+voice = "elder"
+text = "So you stood there, at the bottom of the hill. And you asked strangers for help. And they came."
+
+[[line]]
+id = "o7"
+voice = "elder"
+text = "You never learned their names. But that was your first raid."
+
+[[line]]
+id = "o8"
+voice = "lass"
+text = "I am going in alone!"
+
+[[line]]
+id = "o9"
+voice = "elder"
+text = "They always do."

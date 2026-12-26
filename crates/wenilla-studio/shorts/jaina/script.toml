@@ -1,0 +1,74 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "b0"
+voice = "teller"
+text = "Jaina Proudmoore let her own father die. And everybody in this town knows it."
+
+[[line]]
+id = "b1"
+voice = "teller"
+text = "He was the greatest admiral in the world. Daelin Proudmoore. And in the war, the orcs took his son."
+
+[[line]]
+id = "b2"
+voice = "teller"
+text = "So he hated them. All of them. Forever."
+
+[[line]]
+id = "b3"
+voice = "teller"
+text = "But his daughter grew up. And she met an orc. And together, they saved the world."
+
+[[line]]
+id = "b4"
+voice = "teller"
+text = "And when it was over, they made a deal. He got the red land. She got a small island, in a swamp. And there was peace."
+
+[[line]]
+id = "b5"
+voice = "teller"
+text = "And then, a fleet came over the sea. It was dad."
+
+[[line]]
+id = "b6"
+voice = "teller"
+text = "He had been looking for her. And he found her, living next door to the orcs."
+
+[[line]]
+id = "b7"
+voice = "teller"
+text = "So he took over her town. And he started the war again."
+
+[[line]]
+id = "b8"
+voice = "teller"
+text = "And Thrall came to her, and he asked, did you do this? And she said, no."
+
+[[line]]
+id = "b9"
+voice = "teller"
+text = "And then she helped him. She only asked for one thing. Please, do not kill my people."
+
+[[line]]
+id = "b10"
+voice = "teller"
+text = "So the orcs went in. And her father fell, right there, on her island."
+
+[[line]]
+id = "b11"
+voice = "teller"
+text = "And Thrall could have burned the whole town. But he kept his word. And he walked away."
+
+[[line]]
+id = "b12"
+voice = "teller"
+text = "That is why Theramore is still standing. And that is why it is so quiet in there."
+
+[[line]]
+id = "b13"
+voice = "teller"
+text = "He was wrong about the orcs. But he was still her dad."

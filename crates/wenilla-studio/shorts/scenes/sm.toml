@@ -1,0 +1,15 @@
+[[step]]
+wait = 0.00
+gm = ".gm on"
+[[step]]
+wait = 0.00
+gm = ".gm visible off"
+[[step]]
+wait = 1.00
+gm = ".go xyz 1140 1398 32 189"
+[[step]]
+wait = 10.00
+mark = "cath"
+[[step]]
+wait = 14.00
+mark = "end"

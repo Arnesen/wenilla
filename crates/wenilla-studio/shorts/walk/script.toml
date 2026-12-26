@@ -1,0 +1,69 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "w0"
+voice = "teller"
+text = "The best quest in this game is a man, walking through a door."
+
+[[line]]
+id = "w1"
+voice = "teller"
+text = "His name is Reginald Windsor. He was a marshal of Stormwind. And he had found out something terrible."
+
+[[line]]
+id = "w2"
+voice = "teller"
+text = "The lady who stands next to the king, is a dragon."
+
+[[line]]
+id = "w3"
+voice = "teller"
+text = "He had the proof. Then the Dark Irons caught him, and took it. And they left him in a cell, deep under Blackrock Mountain."
+
+[[line]]
+id = "w4"
+voice = "teller"
+text = "You break him out. You get his papers back. And he says, meet me at the gates of Stormwind."
+
+[[line]]
+id = "w5"
+voice = "teller"
+text = "And there he is. One old soldier, alone. And the whole city guard is waiting to stop him."
+
+[[line]]
+id = "w6"
+voice = "teller"
+text = "He does not draw his sword. He just talks to them. And they step aside."
+
+[[line]]
+id = "w7"
+voice = "teller"
+text = "Then he walks. And all the way through the city, the guards salute him. One of them says, a living legend."
+
+[[line]]
+id = "w8"
+voice = "teller"
+text = "He walks right up to the throne. And he says, the masquerade is over."
+
+[[line]]
+id = "w9"
+voice = "teller"
+text = "He reads the proof out loud. And in front of everybody, the lady turns into a dragon."
+
+[[line]]
+id = "w10"
+voice = "teller"
+text = "She says, in your vision, did you survive? And she kills him."
+
+[[line]]
+id = "w11"
+voice = "teller"
+text = "And the last thing he does, is give his friend the medallion that breaks her spell."
+
+[[line]]
+id = "w12"
+voice = "teller"
+text = "And every time he walked, people in the street stopped to watch. They knew how it ended. They came anyway."

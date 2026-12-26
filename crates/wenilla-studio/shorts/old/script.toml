@@ -1,0 +1,64 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "o0"
+voice = "teller"
+text = "Ragnaros was never the final boss. He was a lieutenant."
+
+[[line]]
+id = "o1"
+voice = "teller"
+text = "Before there were people, there were five gods in this world. Nobody knows who invited them."
+
+[[line]]
+id = "o2"
+voice = "teller"
+text = "They had slaves. Fire. Stone. Wind. And water. And each of them had a lord. Ragnaros was only one of the four."
+
+[[line]]
+id = "o3"
+voice = "teller"
+text = "Then the Titans came. They were looking for worlds to put in order. And they did not like what they found."
+
+[[line]]
+id = "o4"
+voice = "teller"
+text = "There was a war. The Titans won. But they did not kill the gods. They put them in chains, far under the ground. And they locked the door, and left."
+
+[[line]]
+id = "o5"
+voice = "teller"
+text = "But the gods are not dead. They are asleep. And they talk in their sleep."
+
+[[line]]
+id = "o6"
+voice = "teller"
+text = "They talked to a dragon, who was supposed to look after the earth. You know him as Deathwing."
+
+[[line]]
+id = "o7"
+voice = "teller"
+text = "They talked to a drowning queen. She said yes. Now her people have fins."
+
+[[line]]
+id = "o8"
+voice = "teller"
+text = "They talked to a clan of orcs, called the Twilight's Hammer. And they talked to the bugs, under the sand."
+
+[[line]]
+id = "o9"
+voice = "teller"
+text = "Every time somebody in this world goes mad for no reason... look down."
+
+[[line]]
+id = "o10"
+voice = "teller"
+text = "You have met one of them. He had a very big eye. And it took forty of you."
+
+[[line]]
+id = "o11"
+voice = "teller"
+text = "That was one. There are five."

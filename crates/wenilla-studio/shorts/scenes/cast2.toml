@@ -1,0 +1,647 @@
+[[bot]]
+name = "Elaran"
+class = "warrior"
+race = "nightelf"
+gender = "male"
+role = "dps"
+level = 60
+
+[[bot]]
+name = "Lyssa"
+class = "druid"
+race = "nightelf"
+gender = "female"
+role = "dps"
+level = 8
+
+[[bot]]
+name = "Mortimer"
+class = "warrior"
+race = "undead"
+gender = "male"
+role = "tank"
+level = 60
+
+[[bot]]
+name = "Brommar"
+class = "hunter"
+race = "dwarf"
+gender = "male"
+role = "dps"
+level = 60
+
+[[bot]]
+name = "Morgan"
+class = "warrior"
+race = "human"
+gender = "male"
+role = "tank"
+level = 60
+
+[[step]]
+wait = 0.00
+gm = ".gm on"
+[[step]]
+wait = 0.00
+gm = ".gm visible off"
+[[step]]
+wait = 1.00
+gm = ".go xy -6200 -3900 1"
+[[step]]
+wait = 4.00
+mark = "begin"
+[[step]]
+wait = 0.00
+gm = ".groupgo Lens"
+[[step]]
+wait = 1.00
+order = "nc -passive"
+[[step]]
+wait = 0.20
+select = "Mortimer"
+[[step]]
+wait = 0.06
+gm = ".additem 16722"
+[[step]]
+wait = 0.06
+gm = ".additem 16723"
+[[step]]
+wait = 0.06
+gm = ".additem 16724"
+[[step]]
+wait = 0.06
+gm = ".additem 16725"
+[[step]]
+wait = 0.06
+gm = ".additem 16726"
+[[step]]
+wait = 0.06
+gm = ".additem 16727"
+[[step]]
+wait = 0.06
+gm = ".additem 16728"
+[[step]]
+wait = 0.06
+gm = ".additem 16729"
+[[step]]
+wait = 0.06
+gm = ".additem 810"
+[[step]]
+wait = 0.06
+gm = ".additem 13243"
+[[step]]
+wait = 0.50
+gm = ".gm on"
+[[step]]
+wait = 0.15
+to = "Mortimer"
+order = "e |cffa335ee|Hitem:16722:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Mortimer"
+order = "e |cffa335ee|Hitem:16723:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Mortimer"
+order = "e |cffa335ee|Hitem:16724:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Mortimer"
+order = "e |cffa335ee|Hitem:16725:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Mortimer"
+order = "e |cffa335ee|Hitem:16726:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Mortimer"
+order = "e |cffa335ee|Hitem:16727:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Mortimer"
+order = "e |cffa335ee|Hitem:16728:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Mortimer"
+order = "e |cffa335ee|Hitem:16729:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Mortimer"
+order = "e |cffa335ee|Hitem:810:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Mortimer"
+order = "e |cffa335ee|Hitem:13243:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.20
+select = "Brommar"
+[[step]]
+wait = 0.06
+gm = ".additem 16666"
+[[step]]
+wait = 0.06
+gm = ".additem 16667"
+[[step]]
+wait = 0.06
+gm = ".additem 16668"
+[[step]]
+wait = 0.06
+gm = ".additem 16669"
+[[step]]
+wait = 0.06
+gm = ".additem 16670"
+[[step]]
+wait = 0.06
+gm = ".additem 16671"
+[[step]]
+wait = 0.06
+gm = ".additem 16672"
+[[step]]
+wait = 0.06
+gm = ".additem 16673"
+[[step]]
+wait = 0.50
+gm = ".gm on"
+[[step]]
+wait = 0.15
+to = "Brommar"
+order = "e |cffa335ee|Hitem:16666:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Brommar"
+order = "e |cffa335ee|Hitem:16667:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Brommar"
+order = "e |cffa335ee|Hitem:16668:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Brommar"
+order = "e |cffa335ee|Hitem:16669:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Brommar"
+order = "e |cffa335ee|Hitem:16670:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Brommar"
+order = "e |cffa335ee|Hitem:16671:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Brommar"
+order = "e |cffa335ee|Hitem:16672:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Brommar"
+order = "e |cffa335ee|Hitem:16673:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.20
+select = "Morgan"
+[[step]]
+wait = 0.06
+gm = ".additem 16722"
+[[step]]
+wait = 0.06
+gm = ".additem 16723"
+[[step]]
+wait = 0.06
+gm = ".additem 16724"
+[[step]]
+wait = 0.06
+gm = ".additem 16725"
+[[step]]
+wait = 0.06
+gm = ".additem 16726"
+[[step]]
+wait = 0.06
+gm = ".additem 16728"
+[[step]]
+wait = 0.06
+gm = ".additem 16729"
+[[step]]
+wait = 0.06
+gm = ".additem 2000"
+[[step]]
+wait = 0.50
+gm = ".gm on"
+[[step]]
+wait = 0.15
+to = "Morgan"
+order = "e |cffa335ee|Hitem:16722:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Morgan"
+order = "e |cffa335ee|Hitem:16723:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Morgan"
+order = "e |cffa335ee|Hitem:16724:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Morgan"
+order = "e |cffa335ee|Hitem:16725:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Morgan"
+order = "e |cffa335ee|Hitem:16726:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Morgan"
+order = "e |cffa335ee|Hitem:16728:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Morgan"
+order = "e |cffa335ee|Hitem:16729:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Morgan"
+order = "e |cffa335ee|Hitem:2000:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.30
+gm = ".go xy -6200 -3880 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 639 300000"
+[[step]]
+wait = 0.50
+every = 639
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6182 -3880 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 646 300000"
+[[step]]
+wait = 0.50
+every = 646
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6164 -3880 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 522 300000"
+[[step]]
+wait = 0.50
+every = 522
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6146 -3880 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 576 300000"
+[[step]]
+wait = 0.50
+every = 576
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6128 -3880 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 264 300000"
+[[step]]
+wait = 0.50
+every = 264
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6110 -3880 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 8737 300000"
+[[step]]
+wait = 0.50
+every = 8737
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6092 -3880 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 9119 300000"
+[[step]]
+wait = 0.50
+every = 9119
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6200 -3864 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 9118 300000"
+[[step]]
+wait = 0.50
+every = 9118
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6182 -3864 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 715 300000"
+[[step]]
+wait = 0.50
+every = 715
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6164 -3864 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 717 300000"
+[[step]]
+wait = 0.50
+every = 717
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6146 -3864 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 1646 300000"
+[[step]]
+wait = 0.50
+every = 1646
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6128 -3864 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 332 300000"
+[[step]]
+wait = 0.50
+every = 332
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6110 -3864 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 234 300000"
+[[step]]
+wait = 0.50
+every = 234
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6092 -3864 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 657 300000"
+[[step]]
+wait = 0.50
+every = 657
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6200 -3848 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 634 300000"
+[[step]]
+wait = 0.50
+every = 634
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6182 -3848 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 504 300000"
+[[step]]
+wait = 0.50
+every = 504
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6164 -3848 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 622 300000"
+[[step]]
+wait = 0.50
+every = 622
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6146 -3848 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 1034 300000"
+[[step]]
+wait = 0.50
+every = 1034
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6128 -3848 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 2102 300000"
+[[step]]
+wait = 0.50
+every = 2102
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6110 -3848 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 1417 300000"
+[[step]]
+wait = 0.50
+every = 1417
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6092 -3848 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 1400 300000"
+[[step]]
+wait = 0.50
+every = 1400
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6200 -3832 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 1024 300000"
+[[step]]
+wait = 0.50
+every = 1024
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6182 -3832 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 6509 300000"
+[[step]]
+wait = 0.50
+every = 6509
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6164 -3832 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 68 300000"
+[[step]]
+wait = 0.50
+every = 68
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6146 -3832 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 2285 300000"
+[[step]]
+wait = 0.50
+every = 2285
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6128 -3832 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 2784 300000"
+[[step]]
+wait = 0.50
+every = 2784
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6110 -3832 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 3344 300000"
+[[step]]
+wait = 0.50
+every = 3344
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6092 -3832 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 928 300000"
+[[step]]
+wait = 0.50
+every = 928
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6200 -3816 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 289 300000"
+[[step]]
+wait = 0.50
+every = 289
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6182 -3816 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 1731 300000"
+[[step]]
+wait = 0.50
+every = 1731
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6164 -3816 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 1732 300000"
+[[step]]
+wait = 0.50
+every = 1732
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6146 -3816 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 598 300000"
+[[step]]
+wait = 0.50
+every = 598
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6128 -3816 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 6491 300000"
+[[step]]
+wait = 0.50
+every = 6491
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6110 -3816 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 1415 300000"
+[[step]]
+wait = 0.50
+every = 1415
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6092 -3816 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 2533 300000"
+[[step]]
+wait = 0.50
+every = 2533
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6200 -3800 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 2532 300000"
+[[step]]
+wait = 0.50
+every = 2532
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6182 -3800 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 14496 300000"
+[[step]]
+wait = 0.50
+every = 14496
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6164 -3800 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 1725 300000"
+[[step]]
+wait = 0.50
+every = 1725
+gm = ".modify faction 35"
+[[step]]
+wait = 1.00
+gm = ".go xy -6150 -3850 1"
+[[step]]
+wait = 6.00
+mark = "zoo"
+[[step]]
+wait = 8.00
+mark = "end"

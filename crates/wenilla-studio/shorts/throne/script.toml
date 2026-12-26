@@ -1,0 +1,69 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "t0"
+voice = "teller"
+text = "Every trip to the Undercity starts in a murder scene."
+
+[[line]]
+id = "t1"
+voice = "teller"
+text = "This empty hall was the throne room of Lordaeron. And its prince was called Arthas."
+
+[[line]]
+id = "t2"
+voice = "teller"
+text = "He was a paladin. He was brave. And his people loved him."
+
+[[line]]
+id = "t3"
+voice = "teller"
+text = "Then came the plague. It did not only kill you. It made you get up again."
+
+[[line]]
+id = "t4"
+voice = "teller"
+text = "In a city called Stratholme, the people had already eaten the grain. They were not dead yet."
+
+[[line]]
+id = "t5"
+voice = "teller"
+text = "Arthas gave the order to kill them all."
+
+[[line]]
+id = "t6"
+voice = "teller"
+text = "His teacher, Uther, refused. So Arthas went on without him."
+
+[[line]]
+id = "t7"
+voice = "teller"
+text = "He followed the plague to the frozen north. There, he found a sword. It said that it would take a price. It took his soul."
+
+[[line]]
+id = "t8"
+voice = "teller"
+text = "When he came home, they rang the bells. They threw roses."
+
+[[line]]
+id = "t9"
+voice = "teller"
+text = "He walked down this hall. He knelt. And he killed his father on the throne."
+
+[[line]]
+id = "t10"
+voice = "teller"
+text = "Everything dead beneath your feet began right there."
+
+[[line]]
+id = "t11"
+voice = "teller"
+text = "The king is still here. There is a stone. It says, may the father lie blameless, for the deeds of the son."
+
+[[line]]
+id = "t12"
+voice = "teller"
+text = "Next time, before you take the elevator... stop, and read it."

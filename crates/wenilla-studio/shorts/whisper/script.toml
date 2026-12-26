@@ -1,0 +1,59 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "w0"
+voice = "teller"
+text = "There is a raid under the desert, where somebody whispers to you."
+
+[[line]]
+id = "w1"
+voice = "teller"
+text = "Not to the raid. Only to you."
+
+[[line]]
+id = "w2"
+voice = "teller"
+text = "You are walking down an empty hallway. And you hear this."
+
+[[line]]
+id = "w3"
+voice = "teller"
+text = "You ask the others. Did you hear that? And nobody heard anything."
+
+[[line]]
+id = "w4"
+voice = "teller"
+text = "Then it happens to somebody else. But they hear something different."
+
+[[line]]
+id = "w5"
+voice = "teller"
+text = "His name is C'Thun. He is older than the elves. Older than the dragons. When the world was young, his kind ruled all of it."
+
+[[line]]
+id = "w6"
+voice = "teller"
+text = "Then the Titans came. They beat him. But they did not kill him. They chained him up, deep under the world."
+
+[[line]]
+id = "w7"
+voice = "teller"
+text = "But you can not lock up a voice. He whispered to the insects, and they became an army."
+
+[[line]]
+id = "w8"
+voice = "teller"
+text = "He does not need to be strong. He just needs you to be alone."
+
+[[line]]
+id = "w9"
+voice = "teller"
+text = "Forty people walked in together. And he talks to them, one at a time. Until there are forty people, walking in alone."
+
+[[line]]
+id = "w10"
+voice = "teller"
+text = "So if you ever hear him... say it out loud. Tell your friends. That is how you beat him."

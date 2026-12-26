@@ -1,0 +1,470 @@
+[[bot]]
+name = "Brannoc"
+class = "warrior"
+race = "human"
+gender = "male"
+role = "tank"
+
+[[bot]]
+name = "Haldric"
+class = "warrior"
+race = "dwarf"
+gender = "male"
+role = "tank"
+
+[[bot]]
+name = "Thessaly"
+class = "warrior"
+race = "nightelf"
+gender = "female"
+role = "tank"
+
+[[bot]]
+name = "Wulfgard"
+class = "warrior"
+race = "human"
+gender = "male"
+role = "tank"
+
+[[bot]]
+name = "Hildred"
+class = "priest"
+race = "dwarf"
+gender = "female"
+role = "healer"
+
+[[bot]]
+name = "Orsolya"
+class = "priest"
+race = "human"
+gender = "female"
+role = "healer"
+
+[[bot]]
+name = "Lunareth"
+class = "priest"
+race = "nightelf"
+gender = "female"
+role = "healer"
+
+[[bot]]
+name = "Edmunde"
+class = "priest"
+race = "human"
+gender = "male"
+role = "healer"
+
+[[bot]]
+name = "Aldwyna"
+class = "paladin"
+race = "human"
+gender = "female"
+role = "healer"
+
+[[bot]]
+name = "Baldrun"
+class = "paladin"
+race = "dwarf"
+gender = "male"
+role = "healer"
+
+[[bot]]
+name = "Fernwyn"
+class = "druid"
+race = "nightelf"
+gender = "female"
+role = "healer"
+
+[[bot]]
+name = "Mossbeard"
+class = "druid"
+race = "nightelf"
+gender = "male"
+role = "healer"
+
+[[bot]]
+name = "Corwick"
+class = "warrior"
+race = "dwarf"
+gender = "male"
+role = "dps"
+
+[[bot]]
+name = "Pipkin"
+class = "warrior"
+race = "gnome"
+gender = "male"
+role = "dps"
+
+[[bot]]
+name = "Ravenna"
+class = "warrior"
+race = "human"
+gender = "female"
+role = "dps"
+
+[[bot]]
+name = "Stonejaw"
+class = "warrior"
+race = "dwarf"
+gender = "male"
+role = "dps"
+
+[[bot]]
+name = "Jorunna"
+class = "warrior"
+race = "human"
+gender = "female"
+role = "dps"
+
+[[bot]]
+name = "Sylvane"
+class = "rogue"
+race = "nightelf"
+gender = "female"
+role = "dps"
+
+[[bot]]
+name = "Nimblet"
+class = "rogue"
+race = "gnome"
+gender = "female"
+role = "dps"
+
+[[bot]]
+name = "Dirkwell"
+class = "rogue"
+race = "human"
+gender = "male"
+role = "dps"
+
+[[bot]]
+name = "Shadrick"
+class = "rogue"
+race = "dwarf"
+gender = "male"
+role = "dps"
+
+[[bot]]
+name = "Vexley"
+class = "rogue"
+race = "human"
+gender = "female"
+role = "dps"
+
+[[bot]]
+name = "Fizzwick"
+class = "mage"
+race = "gnome"
+gender = "male"
+role = "dps"
+
+[[bot]]
+name = "Maelisa"
+class = "mage"
+race = "human"
+gender = "female"
+role = "dps"
+
+[[bot]]
+name = "Tinkette"
+class = "mage"
+race = "gnome"
+gender = "female"
+role = "dps"
+
+[[bot]]
+name = "Archibald"
+class = "mage"
+race = "human"
+gender = "male"
+role = "dps"
+
+[[bot]]
+name = "Emberlyn"
+class = "mage"
+race = "human"
+gender = "female"
+role = "dps"
+
+[[bot]]
+name = "Cinderella"
+class = "mage"
+race = "gnome"
+gender = "female"
+role = "dps"
+
+[[bot]]
+name = "Torvund"
+class = "hunter"
+race = "dwarf"
+gender = "male"
+role = "dps"
+
+[[bot]]
+name = "Arrowyn"
+class = "hunter"
+race = "nightelf"
+gender = "female"
+role = "dps"
+
+[[bot]]
+name = "Boomer"
+class = "hunter"
+race = "dwarf"
+gender = "male"
+role = "dps"
+
+[[bot]]
+name = "Swiftleaf"
+class = "hunter"
+race = "nightelf"
+gender = "male"
+role = "dps"
+
+[[bot]]
+name = "Hawkeyes"
+class = "hunter"
+race = "nightelf"
+gender = "female"
+role = "dps"
+
+[[bot]]
+name = "Grizelda"
+class = "warlock"
+race = "gnome"
+gender = "female"
+role = "dps"
+
+[[bot]]
+name = "Mortimer"
+class = "warlock"
+race = "human"
+gender = "male"
+role = "dps"
+
+[[bot]]
+name = "Vilewick"
+class = "warlock"
+race = "gnome"
+gender = "male"
+role = "dps"
+
+[[bot]]
+name = "Hexandra"
+class = "warlock"
+race = "human"
+gender = "female"
+role = "dps"
+
+[[bot]]
+name = "Grosh"
+class = "warrior"
+race = "orc"
+gender = "male"
+role = "dps"
+
+[[bot]]
+name = "Morticus"
+class = "priest"
+race = "undead"
+gender = "male"
+role = "healer"
+
+[[step]]
+wait = 0.00
+gm = ".gm on"
+[[step]]
+wait = 0.00
+gm = ".gm visible off"
+[[step]]
+wait = 1.00
+gm = ".go xyz -75 -214 -84 249"
+[[step]]
+wait = 4.00
+every = 10184
+gm = ".modify faction 35"
+[[step]]
+wait = 0.50
+console = "revive Brannoc"
+[[step]]
+wait = 0.00
+console = "revive Haldric"
+[[step]]
+wait = 0.00
+console = "revive Thessaly"
+[[step]]
+wait = 0.00
+console = "revive Wulfgard"
+[[step]]
+wait = 0.00
+console = "revive Hildred"
+[[step]]
+wait = 0.00
+console = "revive Orsolya"
+[[step]]
+wait = 0.00
+console = "revive Lunareth"
+[[step]]
+wait = 0.00
+console = "revive Edmunde"
+[[step]]
+wait = 0.00
+console = "revive Aldwyna"
+[[step]]
+wait = 0.00
+console = "revive Baldrun"
+[[step]]
+wait = 0.00
+console = "revive Fernwyn"
+[[step]]
+wait = 0.00
+console = "revive Mossbeard"
+[[step]]
+wait = 0.00
+console = "revive Corwick"
+[[step]]
+wait = 0.00
+console = "revive Pipkin"
+[[step]]
+wait = 0.00
+console = "revive Ravenna"
+[[step]]
+wait = 0.00
+console = "revive Stonejaw"
+[[step]]
+wait = 0.00
+console = "revive Jorunna"
+[[step]]
+wait = 0.00
+console = "revive Sylvane"
+[[step]]
+wait = 0.00
+console = "revive Nimblet"
+[[step]]
+wait = 0.00
+console = "revive Dirkwell"
+[[step]]
+wait = 0.00
+console = "revive Shadrick"
+[[step]]
+wait = 0.00
+console = "revive Vexley"
+[[step]]
+wait = 0.00
+console = "revive Fizzwick"
+[[step]]
+wait = 0.00
+console = "revive Maelisa"
+[[step]]
+wait = 0.00
+console = "revive Tinkette"
+[[step]]
+wait = 0.00
+console = "revive Archibald"
+[[step]]
+wait = 0.00
+console = "revive Emberlyn"
+[[step]]
+wait = 0.00
+console = "revive Cinderella"
+[[step]]
+wait = 0.00
+console = "revive Torvund"
+[[step]]
+wait = 0.00
+console = "revive Arrowyn"
+[[step]]
+wait = 0.00
+console = "revive Boomer"
+[[step]]
+wait = 0.00
+console = "revive Swiftleaf"
+[[step]]
+wait = 0.00
+console = "revive Hawkeyes"
+[[step]]
+wait = 0.00
+console = "revive Grizelda"
+[[step]]
+wait = 0.00
+console = "revive Mortimer"
+[[step]]
+wait = 0.00
+console = "revive Vilewick"
+[[step]]
+wait = 0.00
+console = "revive Hexandra"
+[[step]]
+wait = 0.00
+console = "revive Grosh"
+[[step]]
+wait = 0.00
+console = "revive Morticus"
+[[step]]
+wait = 1.00
+gm = ".groupgo Lens"
+[[step]]
+wait = 6.00
+order = "reset ai"
+[[step]]
+wait = 0.50
+order = "nc -passive"
+[[step]]
+wait = 0.30
+order = "formation line"
+[[step]]
+wait = 0.30
+order = "follow"
+[[step]]
+wait = 10.00
+order = "stay"
+[[step]]
+wait = 2.00
+mark = "line"
+[[step]]
+wait = 0.00
+order = "emote point"
+[[step]]
+wait = 8.00
+mark = "cheer"
+[[step]]
+wait = 0.00
+order = "emote cheer"
+[[step]]
+wait = 8.00
+mark = "pull"
+[[step]]
+wait = 0.00
+every = 10184
+gm = ".modify faction 103"
+[[step]]
+wait = 0.30
+target = 10184
+[[step]]
+wait = 0.10
+order = "attack"
+[[step]]
+wait = 40.00
+mark = "air"
+[[step]]
+wait = 0.00
+every = 10184
+gm = ".modify hp 700000"
+[[step]]
+wait = 75.00
+mark = "land"
+[[step]]
+wait = 0.00
+every = 10184
+gm = ".modify hp 425000"
+[[step]]
+wait = 45.00
+mark = "kill"
+[[step]]
+wait = 0.00
+every = 10184
+gm = ".modify hp 9000"
+[[step]]
+wait = 15.00
+mark = "end"

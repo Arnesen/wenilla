@@ -1,0 +1,64 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "q0"
+voice = "teller"
+text = "Every naga you ever killed, used to be a night elf."
+
+[[line]]
+id = "q1"
+voice = "teller"
+text = "This is their queen. Azshara. Everybody loved her. She thought that was the least they could do."
+
+[[line]]
+id = "q2"
+voice = "teller"
+text = "She had a palace, by a lake full of magic. And her favorite people were allowed to play with it. All day. For years."
+
+[[line]]
+id = "q3"
+voice = "teller"
+text = "And far away, in the dark, something saw the light. He was the lord of all demons. And he told the queen that she was perfect."
+
+[[line]]
+id = "q4"
+voice = "teller"
+text = "She agreed."
+
+[[line]]
+id = "q5"
+voice = "teller"
+text = "So she opened the door for him. And while her people died in the streets, she fixed her hair, and she waited."
+
+[[line]]
+id = "q6"
+voice = "teller"
+text = "He never came. The lake fell in on itself. And the ground went with it. This is where she lived. Look at the middle of the map."
+
+[[line]]
+id = "q7"
+voice = "teller"
+text = "That hole was the center of the world."
+
+[[line]]
+id = "q8"
+voice = "teller"
+text = "The sea came in. And the queen went down with her palace. And at the bottom, in the dark, somebody made her an offer."
+
+[[line]]
+id = "q9"
+voice = "teller"
+text = "You can live. You will only look a little different."
+
+[[line]]
+id = "q10"
+voice = "teller"
+text = "So the next time you are on a beach, killing them for their scales... they are not monsters. They are the richest people who ever lived."
+
+[[line]]
+id = "q11"
+voice = "teller"
+text = "And the queen? She is still down there. And she still thinks that she is perfect."

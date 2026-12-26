@@ -1,0 +1,64 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "m0"
+voice = "teller"
+text = "One man opened the Dark Portal. And he was on our side."
+
+[[line]]
+id = "m1"
+voice = "teller"
+text = "His name was Medivh. He was the strongest wizard in the world. And he was the best friend of the king."
+
+[[line]]
+id = "m2"
+voice = "teller"
+text = "But there was something living inside him. Since before he was born."
+
+[[line]]
+id = "m3"
+voice = "teller"
+text = "Long ago, his mother fought the lord of all demons. And she won. That is what she thought. But he was hiding in her. And then, he was hiding in her son."
+
+[[line]]
+id = "m4"
+voice = "teller"
+text = "So Medivh grew up. And he moved into this tower. Karazhan. All alone, in a dead valley. And at night, the thing inside him talked to an orc, on another world."
+
+[[line]]
+id = "m5"
+voice = "teller"
+text = "It said, I have a door. And you have an army."
+
+[[line]]
+id = "m6"
+voice = "teller"
+text = "So the door opened. And the orcs burned everything that Medivh had ever loved."
+
+[[line]]
+id = "m7"
+voice = "teller"
+text = "Two people understood it. Khadgar, his student. And Lothar, his oldest friend. They climbed the tower. And they put a sword through his heart."
+
+[[line]]
+id = "m8"
+voice = "teller"
+text = "Years later, a stranger came to a young orc, and to a young wizard. He told them both the same thing. Take your people. And go west."
+
+[[line]]
+id = "m9"
+voice = "teller"
+text = "Nobody knew his name. He turned into a bird, and he flew away."
+
+[[line]]
+id = "m10"
+voice = "teller"
+text = "It was him. His mother had brought him back. He had one chance to fix it. And he did. The world was saved, by the man who broke it."
+
+[[line]]
+id = "m11"
+voice = "teller"
+text = "And the door? It is still standing there, in the Blasted Lands. Somebody should really keep an eye on it."

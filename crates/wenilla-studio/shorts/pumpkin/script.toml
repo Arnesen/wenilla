@@ -1,0 +1,76 @@
+[voice.mort]
+is = "Elderly undead male priest, thin raspy dry voice with a refined British accent. World-weary, sarcastic, deadpan, utterly exhausted by fools. Quiet, precise articulation, low energy, like a disappointed professor."
+sounds = "I have been healing this raid for eleven hours. I have seen things you people would not believe. Mostly you, standing in fire."
+shape = "highpass=f=130,treble=g=2:f=3500"
+effect = "room"
+[voice.grosh]
+is = "Male orc warrior from a fantasy world, age forty. Extremely deep, gravelly, booming chest voice, rough and hoarse, slow-witted but proud and warm-hearted. Speaks slowly with heavy pauses, like a big lovable brute in an animated comedy."
+sounds = "I am Grosh. I am the best warrior in the whole raid. Everybody says so. Mostly me."
+shape = "asetrate=48000*0.9,aresample=48000,atempo=1.11,bass=g=4:f=140"
+effect = "room"
+
+
+[[line]]
+id = "p0"
+voice = "grosh"
+text = "Grosh found a quest! Ten pumpkins!"
+
+[[line]]
+id = "p1"
+voice = "mort"
+text = "Yes. And nobody ever asks what they are for."
+
+[[line]]
+id = "p2"
+voice = "mort"
+text = "This is Deathguard Simmer. He sends you to the farm, north of Deathknell. You take ten pumpkins."
+
+[[line]]
+id = "p3"
+voice = "grosh"
+text = "For pie?"
+
+[[line]]
+id = "p4"
+voice = "mort"
+text = "No."
+
+[[line]]
+id = "p5"
+voice = "mort"
+text = "You bring them to Apothecary Johaan, in Brill. He puts something in one of them. And he gives it back."
+
+[[line]]
+id = "p6"
+voice = "grosh"
+text = "Secret spice?"
+
+[[line]]
+id = "p7"
+voice = "mort"
+text = "No."
+
+[[line]]
+id = "p8"
+voice = "mort"
+text = "Now go to the inn. Down the stairs, to the cellar. There is a prisoner. And he is so hungry."
+
+[[line]]
+id = "p9"
+voice = "mort"
+text = "He is afraid of you. He prays. And then, he sees the pumpkin. And he thanks the Light."
+
+[[line]]
+id = "p10"
+voice = "mort"
+text = "And you stand there, and watch what it does to him."
+
+[[line]]
+id = "p11"
+voice = "mort"
+text = "You were level seven. And you never asked what it was for."
+
+[[line]]
+id = "p12"
+voice = "grosh"
+text = "Grosh is not hungry anymore."

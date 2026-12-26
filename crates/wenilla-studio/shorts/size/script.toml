@@ -1,0 +1,35 @@
+[voice.mort]
+is = "Elderly undead male priest, thin raspy dry voice with a refined British accent. World-weary, sarcastic, deadpan, utterly exhausted by fools. Quiet, precise articulation, low energy, like a disappointed professor."
+sounds = "I have been healing this raid for eleven hours. I have seen things you people would not believe. Mostly you, standing in fire."
+shape = "highpass=f=130,treble=g=2:f=3500"
+effect = "room"
+[voice.grosh]
+is = "Male orc warrior from a fantasy world, age forty. Extremely deep, gravelly, booming chest voice, rough and hoarse, slow-witted but proud and warm-hearted. Speaks slowly with heavy pauses, like a big lovable brute in an animated comedy."
+sounds = "I am Grosh. I am the best warrior in the whole raid. Everybody says so. Mostly me."
+shape = "asetrate=48000*0.9,aresample=48000,atempo=1.11,bass=g=4:f=140"
+effect = "room"
+
+[[line]]
+id = "z1"
+voice = "mort"
+text = "How big are they, really? I measured everything. In Grosh."
+
+[[line]]
+id = "g1"
+voice = "grosh"
+text = "Grosh is one Grosh!"
+
+[[line]]
+id = "z2"
+voice = "mort"
+text = "And the biggest thing in the whole world..."
+
+[[line]]
+id = "g2"
+voice = "grosh"
+text = "Grosh is the biggest!"
+
+[[line]]
+id = "z3"
+voice = "mort"
+text = "...is his ego."

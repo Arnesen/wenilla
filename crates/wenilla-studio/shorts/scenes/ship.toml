@@ -1,0 +1,27 @@
+[[step]]
+wait = 0.00
+gm = ".gm on"
+[[step]]
+wait = 0.00
+gm = ".gm visible off"
+[[step]]
+wait = 1.00
+gm = ".go xyz -87 -820 41 36"
+[[step]]
+wait = 10.00
+mark = "deck"
+[[step]]
+wait = 14.00
+gm = ".go xyz -20 -790 12 36"
+[[step]]
+wait = 8.00
+mark = "dock"
+[[step]]
+wait = 14.00
+gm = ".go xyz -100 -668 12 36"
+[[step]]
+wait = 8.00
+mark = "cave"
+[[step]]
+wait = 12.00
+mark = "end"

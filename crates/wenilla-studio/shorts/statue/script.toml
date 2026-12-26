@@ -1,0 +1,74 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "a0"
+voice = "teller"
+text = "There are five statues outside Stormwind. And you have run past them a hundred times."
+
+[[line]]
+id = "a1"
+voice = "teller"
+text = "Those five people saved the world. And nobody ever saw them come home."
+
+[[line]]
+id = "a2"
+voice = "teller"
+text = "The war was over. The orcs had lost. And the Dark Portal was broken."
+
+[[line]]
+id = "a3"
+voice = "teller"
+text = "But on the other side, the orcs were building new doors. To more worlds."
+
+[[line]]
+id = "a4"
+voice = "teller"
+text = "So the Alliance sent an army through, to stop them. And these five were in charge."
+
+[[line]]
+id = "a5"
+voice = "teller"
+text = "Turalyon, a paladin. In the last war, his hero died in front of him. And he won it with a broken sword."
+
+[[line]]
+id = "a6"
+voice = "teller"
+text = "Alleria, a ranger. The orcs had killed her family. But she still had a sister. You know her. She is the queen of the Undercity."
+
+[[line]]
+id = "a7"
+voice = "teller"
+text = "Khadgar, the wizard. He had to kill his own teacher. Kurdran, who rode a gryphon. And Danath, the soldier."
+
+[[line]]
+id = "a8"
+voice = "teller"
+text = "And they were too late. The doors opened. All of them, at once. And that world started to break."
+
+[[line]]
+id = "a9"
+voice = "teller"
+text = "And it was going to take our world with it. So somebody had to close the door. From the inside."
+
+[[line]]
+id = "a10"
+voice = "teller"
+text = "And they did. Nobody made them. They stood on the wrong side, and they closed it."
+
+[[line]]
+id = "a11"
+voice = "teller"
+text = "So the city built five statues. Because there was nobody to bury."
+
+[[line]]
+id = "a12"
+voice = "teller"
+text = "And in this version of the world, nobody knows if they are still alive."
+
+[[line]]
+id = "a13"
+voice = "teller"
+text = "So the next time you ride into Stormwind, slow down. And say hello. They could still be waiting."

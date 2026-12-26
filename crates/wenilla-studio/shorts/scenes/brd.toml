@@ -1,0 +1,21 @@
+[[step]]
+wait = 0.00
+gm = ".gm on"
+[[step]]
+wait = 0.00
+gm = ".gm visible off"
+[[step]]
+wait = 1.00
+gm = ".go xyz 1376 -800 -91 230"
+[[step]]
+wait = 10.00
+mark = "throne"
+[[step]]
+wait = 14.00
+gm = ".go xyz 895 -240 -45 230"
+[[step]]
+wait = 8.00
+mark = "city"
+[[step]]
+wait = 14.00
+mark = "end"

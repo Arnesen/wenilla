@@ -1,0 +1,56 @@
+[voice.mort]
+is = "Elderly undead male priest, thin raspy dry voice with a refined British accent. World-weary, sarcastic, deadpan, utterly exhausted by fools. Quiet, precise articulation, low energy, like a disappointed professor."
+sounds = "I have been healing this raid for eleven hours. I have seen things you people would not believe. Mostly you, standing in fire."
+shape = "highpass=f=130,treble=g=2:f=3500"
+effect = "room"
+[voice.grosh]
+is = "Male orc warrior from a fantasy world, age forty. Extremely deep, gravelly, booming chest voice, rough and hoarse, slow-witted but proud and warm-hearted. Speaks slowly with heavy pauses, like a big lovable brute in an animated comedy."
+sounds = "I am Grosh. I am the best warrior in the whole raid. Everybody says so. Mostly me."
+shape = "asetrate=48000*0.9,aresample=48000,atempo=1.11,bass=g=4:f=140"
+effect = "room"
+
+[[line]]
+id = "s0"
+voice = "mort"
+text = "Every raid has these five people."
+
+[[line]]
+id = "s1"
+voice = "mort"
+text = "Number one. He is away. He said two minutes. That was in two thousand and five."
+
+[[line]]
+id = "s2"
+voice = "mort"
+text = "Number two. The hunter. Everything is a hunter weapon."
+
+[[line]]
+id = "s3"
+voice = "mort"
+text = "Number three. The mage. To you, he is not a person. He is a vending machine."
+
+[[line]]
+id = "s4"
+voice = "mort"
+text = "Number four. She pulled. She will say it was the pet."
+
+[[line]]
+id = "s5"
+voice = "mort"
+text = "And number five. The leader. He is completely calm."
+
+[[line]]
+id = "g1"
+voice = "grosh"
+text = "More dots! More dots! Now stop dots!"
+how = "Screaming at the top of his lungs, furious, losing control, like a raging drill sergeant."
+
+[[line]]
+id = "s6"
+voice = "mort"
+text = "Now, if you do not know who this is in your guild..."
+
+[[line]]
+id = "s7"
+voice = "mort"
+text = "It is you."

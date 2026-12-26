@@ -1,0 +1,69 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "p0"
+voice = "teller"
+text = "There is a little girl in the Plaguelands, who is waiting for her dad."
+
+[[line]]
+id = "p1"
+voice = "teller"
+text = "Her name is Pamela. She asks you to find her doll."
+
+[[line]]
+id = "p2"
+voice = "teller"
+text = "She does not know that she is dead."
+
+[[line]]
+id = "p3"
+voice = "teller"
+text = "Her father was Joseph Redpath. The bravest man in the whole world, she says. He went out to fight, and told her to stay inside."
+
+[[line]]
+id = "p4"
+voice = "teller"
+text = "What nobody wants to tell her is what happened next."
+
+[[line]]
+id = "p5"
+voice = "teller"
+text = "The dead did not kill him. They turned him. And he led them back, into his own village."
+
+[[line]]
+id = "p6"
+voice = "teller"
+text = "So he never came home. And she has been good, and stayed inside, for years."
+
+[[line]]
+id = "p7"
+voice = "teller"
+text = "But there is a gnome in a ruined inn who knows about time. And she says the past can be changed. A little."
+
+[[line]]
+id = "p8"
+voice = "teller"
+text = "You go back to that night. You cannot save the village. You cannot save him."
+
+[[line]]
+id = "p9"
+voice = "teller"
+text = "You have to let him fall. And then, you have to stop him yourself."
+
+[[line]]
+id = "p10"
+voice = "teller"
+text = "And that is all it takes, to set him free."
+
+[[line]]
+id = "p11"
+voice = "teller"
+text = "When you come back, the girl is smiling. I heard my daddy, she says. He says he's coming home."
+
+[[line]]
+id = "p12"
+voice = "teller"
+text = "And she made you some tea. She hopes you like lots of sugar."

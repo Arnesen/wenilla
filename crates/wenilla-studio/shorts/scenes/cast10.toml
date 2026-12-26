@@ -1,0 +1,471 @@
+[[bot]]
+name = "Arthen"
+class = "paladin"
+race = "human"
+gender = "male"
+role = "dps"
+level = 60
+
+[[bot]]
+name = "Belmar"
+class = "paladin"
+race = "human"
+gender = "male"
+role = "dps"
+level = 60
+
+[[bot]]
+name = "Corvin"
+class = "paladin"
+race = "human"
+gender = "male"
+role = "dps"
+level = 60
+
+[[bot]]
+name = "Dravek"
+class = "paladin"
+race = "human"
+gender = "male"
+role = "dps"
+level = 60
+
+[[bot]]
+name = "Gorrak"
+class = "warrior"
+race = "orc"
+gender = "male"
+role = "dps"
+level = 60
+
+[[bot]]
+name = "Hurgan"
+class = "warrior"
+race = "orc"
+gender = "male"
+role = "dps"
+level = 60
+
+[[bot]]
+name = "Mogar"
+class = "warrior"
+race = "orc"
+gender = "male"
+role = "dps"
+level = 60
+
+[[step]]
+wait = 0.00
+gm = ".gm on"
+[[step]]
+wait = 0.00
+gm = ".gm visible off"
+[[step]]
+wait = 1.00
+gm = ".go xy -6200 -3900 1"
+[[step]]
+wait = 4.00
+mark = "begin"
+[[step]]
+wait = 0.00
+gm = ".groupgo Lens"
+[[step]]
+wait = 1.00
+order = "nc -passive"
+[[step]]
+wait = 0.20
+select = "Arthen"
+[[step]]
+wait = 0.06
+gm = ".additem 16722"
+[[step]]
+wait = 0.06
+gm = ".additem 16723"
+[[step]]
+wait = 0.06
+gm = ".additem 16724"
+[[step]]
+wait = 0.06
+gm = ".additem 16725"
+[[step]]
+wait = 0.06
+gm = ".additem 16726"
+[[step]]
+wait = 0.06
+gm = ".additem 16728"
+[[step]]
+wait = 0.06
+gm = ".additem 16729"
+[[step]]
+wait = 0.06
+gm = ".additem 19323"
+[[step]]
+wait = 0.50
+gm = ".gm on"
+[[step]]
+wait = 0.15
+to = "Arthen"
+order = "e |cffa335ee|Hitem:16722:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Arthen"
+order = "e |cffa335ee|Hitem:16723:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Arthen"
+order = "e |cffa335ee|Hitem:16724:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Arthen"
+order = "e |cffa335ee|Hitem:16725:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Arthen"
+order = "e |cffa335ee|Hitem:16726:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Arthen"
+order = "e |cffa335ee|Hitem:16728:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Arthen"
+order = "e |cffa335ee|Hitem:16729:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Arthen"
+order = "e |cffa335ee|Hitem:19323:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.20
+select = "Belmar"
+[[step]]
+wait = 0.06
+gm = ".additem 16722"
+[[step]]
+wait = 0.06
+gm = ".additem 16723"
+[[step]]
+wait = 0.06
+gm = ".additem 16724"
+[[step]]
+wait = 0.06
+gm = ".additem 16725"
+[[step]]
+wait = 0.06
+gm = ".additem 16726"
+[[step]]
+wait = 0.06
+gm = ".additem 16728"
+[[step]]
+wait = 0.06
+gm = ".additem 16729"
+[[step]]
+wait = 0.06
+gm = ".additem 19323"
+[[step]]
+wait = 0.50
+gm = ".gm on"
+[[step]]
+wait = 0.15
+to = "Belmar"
+order = "e |cffa335ee|Hitem:16722:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Belmar"
+order = "e |cffa335ee|Hitem:16723:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Belmar"
+order = "e |cffa335ee|Hitem:16724:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Belmar"
+order = "e |cffa335ee|Hitem:16725:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Belmar"
+order = "e |cffa335ee|Hitem:16726:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Belmar"
+order = "e |cffa335ee|Hitem:16728:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Belmar"
+order = "e |cffa335ee|Hitem:16729:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Belmar"
+order = "e |cffa335ee|Hitem:19323:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.20
+select = "Corvin"
+[[step]]
+wait = 0.06
+gm = ".additem 16722"
+[[step]]
+wait = 0.06
+gm = ".additem 16723"
+[[step]]
+wait = 0.06
+gm = ".additem 16724"
+[[step]]
+wait = 0.06
+gm = ".additem 16725"
+[[step]]
+wait = 0.06
+gm = ".additem 16726"
+[[step]]
+wait = 0.06
+gm = ".additem 16728"
+[[step]]
+wait = 0.06
+gm = ".additem 16729"
+[[step]]
+wait = 0.06
+gm = ".additem 13262"
+[[step]]
+wait = 0.50
+gm = ".gm on"
+[[step]]
+wait = 0.15
+to = "Corvin"
+order = "e |cffa335ee|Hitem:16722:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Corvin"
+order = "e |cffa335ee|Hitem:16723:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Corvin"
+order = "e |cffa335ee|Hitem:16724:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Corvin"
+order = "e |cffa335ee|Hitem:16725:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Corvin"
+order = "e |cffa335ee|Hitem:16726:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Corvin"
+order = "e |cffa335ee|Hitem:16728:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Corvin"
+order = "e |cffa335ee|Hitem:16729:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Corvin"
+order = "e |cffa335ee|Hitem:13262:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.20
+select = "Dravek"
+[[step]]
+wait = 0.06
+gm = ".additem 16722"
+[[step]]
+wait = 0.06
+gm = ".additem 16723"
+[[step]]
+wait = 0.06
+gm = ".additem 16724"
+[[step]]
+wait = 0.06
+gm = ".additem 16725"
+[[step]]
+wait = 0.06
+gm = ".additem 16726"
+[[step]]
+wait = 0.06
+gm = ".additem 16728"
+[[step]]
+wait = 0.06
+gm = ".additem 16729"
+[[step]]
+wait = 0.06
+gm = ".additem 13505"
+[[step]]
+wait = 0.50
+gm = ".gm on"
+[[step]]
+wait = 0.15
+to = "Dravek"
+order = "e |cffa335ee|Hitem:16722:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Dravek"
+order = "e |cffa335ee|Hitem:16723:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Dravek"
+order = "e |cffa335ee|Hitem:16724:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Dravek"
+order = "e |cffa335ee|Hitem:16725:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Dravek"
+order = "e |cffa335ee|Hitem:16726:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Dravek"
+order = "e |cffa335ee|Hitem:16728:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Dravek"
+order = "e |cffa335ee|Hitem:16729:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Dravek"
+order = "e |cffa335ee|Hitem:13505:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.20
+select = "Gorrak"
+[[step]]
+wait = 0.06
+gm = ".additem 15062"
+[[step]]
+wait = 0.06
+gm = ".additem 12784"
+[[step]]
+wait = 0.50
+gm = ".gm on"
+[[step]]
+wait = 0.15
+to = "Gorrak"
+order = "e |cffa335ee|Hitem:15062:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Gorrak"
+order = "e |cffa335ee|Hitem:12784:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.20
+select = "Hurgan"
+[[step]]
+wait = 0.06
+gm = ".additem 15062"
+[[step]]
+wait = 0.06
+gm = ".additem 12784"
+[[step]]
+wait = 0.50
+gm = ".gm on"
+[[step]]
+wait = 0.15
+to = "Hurgan"
+order = "e |cffa335ee|Hitem:15062:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Hurgan"
+order = "e |cffa335ee|Hitem:12784:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.20
+select = "Mogar"
+[[step]]
+wait = 0.06
+gm = ".additem 15062"
+[[step]]
+wait = 0.06
+gm = ".additem 12784"
+[[step]]
+wait = 0.50
+gm = ".gm on"
+[[step]]
+wait = 0.15
+to = "Mogar"
+order = "e |cffa335ee|Hitem:15062:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.15
+to = "Mogar"
+order = "e |cffa335ee|Hitem:12784:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.30
+gm = ".go xy -6200 -3880 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 16440 300000"
+[[step]]
+wait = 0.40
+every = 16440
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6182 -3880 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 16775 300000"
+[[step]]
+wait = 0.40
+every = 16775
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6164 -3880 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 16361 300000"
+[[step]]
+wait = 0.40
+every = 16361
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6146 -3880 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 15976 300000"
+[[step]]
+wait = 0.40
+every = 15976
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6128 -3880 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 1854 300000"
+[[step]]
+wait = 0.40
+every = 1854
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6110 -3880 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 4061 300000"
+[[step]]
+wait = 0.40
+every = 4061
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6092 -3880 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 5682 300000"
+[[step]]
+wait = 0.40
+every = 5682
+gm = ".modify faction 35"
+[[step]]
+wait = 0.30
+gm = ".go xy -6074 -3880 1"
+[[step]]
+wait = 0.50
+gm = ".npc tempspawn 466 300000"
+[[step]]
+wait = 0.40
+every = 466
+gm = ".modify faction 35"
+[[step]]
+wait = 1.00
+gm = ".go xy -6140 -3840 1"
+[[step]]
+wait = 6.00
+mark = "zoo"
+[[step]]
+wait = 8.00
+mark = "end"

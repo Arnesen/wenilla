@@ -1,0 +1,74 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "b0"
+voice = "teller"
+text = "In two thousand and five, one raid boss killed thousands of people who had never even met him."
+
+[[line]]
+id = "b1"
+voice = "teller"
+text = "His name is Hakkar. The Soulflayer. A blood god of the trolls."
+
+[[line]]
+id = "b2"
+voice = "teller"
+text = "Long ago, the jungle trolls were starving. So they asked the darkest god they knew for help. And he said yes."
+
+[[line]]
+id = "b3"
+voice = "teller"
+text = "He made them strong. And all he wanted was souls. Every single day."
+
+[[line]]
+id = "b4"
+voice = "teller"
+text = "So his own people rose up, and threw him out of the world. And it broke their empire."
+
+[[line]]
+id = "b5"
+voice = "teller"
+text = "But his priests never stopped praying. And in Zul'Gurub, they brought him back."
+
+[[line]]
+id = "b6"
+voice = "teller"
+text = "When you fight him, he puts a curse in your blood. And it jumps to whoever is standing next to you."
+
+[[line]]
+id = "b7"
+voice = "teller"
+text = "It was never supposed to leave the raid. But a curse can hide in a pet. And somebody took that pet home."
+
+[[line]]
+id = "b8"
+voice = "teller"
+text = "The guards caught it. They could not die. So they gave it to everybody."
+
+[[line]]
+id = "b9"
+voice = "teller"
+text = "Low level players dropped dead in seconds. The streets of Ironforge and Orgrimmar were white with bones."
+
+[[line]]
+id = "b10"
+voice = "teller"
+text = "Some people ran for the hills. Some stayed, to heal strangers. And some spread it on purpose."
+
+[[line]]
+id = "b11"
+voice = "teller"
+text = "Real scientists wrote papers about it. Because that is what people do in a real plague."
+
+[[line]]
+id = "b12"
+voice = "teller"
+text = "In the end, Blizzard had to turn the whole world off and on again."
+
+[[line]]
+id = "b13"
+voice = "teller"
+text = "So if you ever meet Hakkar... please. Put your pet away."

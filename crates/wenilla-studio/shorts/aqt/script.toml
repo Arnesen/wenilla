@@ -1,0 +1,64 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "y0"
+voice = "teller"
+text = "There is a god in this basement. And everybody on the way down is praying to him."
+
+[[line]]
+id = "y1"
+voice = "teller"
+text = "This is the temple of Ahn'Qiraj. It was closed for a thousand years. And they were all still inside."
+
+[[line]]
+id = "y2"
+voice = "teller"
+text = "First, you meet the prophet. Skeram. He wrote the holy book. It says that his god will wake up, and that everybody will die. He cannot wait."
+
+[[line]]
+id = "y3"
+voice = "teller"
+text = "Then, the royal family. Three big bugs. And when you kill one, the other two eat it."
+
+[[line]]
+id = "y4"
+voice = "teller"
+text = "Then a room full of soldiers. And a worm, that brings more worms."
+
+[[line]]
+id = "y5"
+voice = "teller"
+text = "In a corner, there is a green slime. Nobody knows who made it. You cannot stab it. You have to freeze it, and then break it, like a glass."
+
+[[line]]
+id = "y6"
+voice = "teller"
+text = "Then two brothers. The twin emperors. One of them only fears magic. And the other one only fears steel."
+
+[[line]]
+id = "y7"
+voice = "teller"
+text = "And when they stand next to each other, they heal. Because in this place, even love is a boss mechanic."
+
+[[line]]
+id = "y8"
+voice = "teller"
+text = "And then, there is only one door left. And behind it, there is an eye."
+
+[[line]]
+id = "y9"
+voice = "teller"
+text = "His name is C'Thun. Everything you just killed was made for him. The bugs. The soldiers. The kings."
+
+[[line]]
+id = "y10"
+voice = "teller"
+text = "And if you stand too close, he eats you. And you wake up in his stomach. With all of your friends."
+
+[[line]]
+id = "y11"
+voice = "teller"
+text = "And you beat him. You really did. But that was only the part, that was sticking out of the floor."

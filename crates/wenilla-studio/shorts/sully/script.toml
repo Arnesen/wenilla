@@ -1,0 +1,75 @@
+[voice.elder]
+is = "An ancient male elf war veteran, very deep rough gravelly voice, haunted, slow and dramatic, like an old soldier telling of a terrible war in a documentary. Dead serious, long pauses, no humour in the voice at all."
+sounds = "You were not there. You did not see what I saw. Forty of us went into that swamp. I came out alone."
+effect = "room"
+
+[voice.lass]
+is = "A young cheerful female elf, bright, light, quick and friendly voice, innocent and curious, early twenties."
+sounds = "Oh, hello! I just learned to ride the boat. It is so easy, and the captain is really nice!"
+effect = "room"
+
+
+[[line]]
+id = "y0"
+voice = "elder"
+text = "The Horde has Mankrik's wife. The Alliance has this."
+
+[[line]]
+id = "y1"
+voice = "elder"
+text = "Go to the Thandol Span. It is the broken bridge, at the top of the Wetlands."
+
+[[line]]
+id = "y2"
+voice = "elder"
+text = "Now, jump off it."
+
+[[line]]
+id = "y3"
+voice = "lass"
+text = "Jump?"
+
+[[line]]
+id = "y4"
+voice = "elder"
+text = "There is water down there. Probably."
+
+[[line]]
+id = "y5"
+voice = "elder"
+text = "Swim to the bottom. Under the stones, there is a skeleton. And next to his hand, there is a letter."
+
+[[line]]
+id = "y6"
+voice = "elder"
+text = "His name was Sully Balloo. And the letter is for his wife."
+
+[[line]]
+id = "y7"
+voice = "elder"
+text = "She lives in Ironforge. She does not know. So you have to walk up to her, and tell her."
+
+[[line]]
+id = "y8"
+voice = "elder"
+text = "The king hears about it. And he pays for a memorial. For one dead soldier."
+
+[[line]]
+id = "y9"
+voice = "elder"
+text = "But this is the part nobody told you. He was real."
+
+[[line]]
+id = "y10"
+voice = "elder"
+text = "Sullivan Ballou. A soldier in the American Civil War. He wrote one last letter to his wife, Sarah. One week later, he fought his last battle."
+
+[[line]]
+id = "y11"
+voice = "lass"
+text = "Can I just mail it to her?"
+
+[[line]]
+id = "y12"
+voice = "elder"
+text = "No. You walk."

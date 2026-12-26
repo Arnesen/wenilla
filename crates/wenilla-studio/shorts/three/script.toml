@@ -1,0 +1,64 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "t0"
+voice = "teller"
+text = "Every war in Warcraft began with three friends."
+
+[[line]]
+id = "t1"
+voice = "teller"
+text = "Llane, a prince. Lothar, a knight. And Medivh, a magician. They grew up together, and got into trouble together."
+
+[[line]]
+id = "t2"
+voice = "teller"
+text = "But something was hiding inside Medivh. It had been there since before he was born. A demon. The worst of them all."
+
+[[line]]
+id = "t3"
+voice = "teller"
+text = "It took him slowly. And from his tower at Karazhan, he helped to open a door."
+
+[[line]]
+id = "t4"
+voice = "teller"
+text = "You can still stand in front of it. The Dark Portal. And the orcs came through."
+
+[[line]]
+id = "t5"
+voice = "teller"
+text = "Lothar rode to the tower, and put his own friend to the sword."
+
+[[line]]
+id = "t6"
+voice = "teller"
+text = "But while he was gone, the orcs reached Stormwind."
+
+[[line]]
+id = "t7"
+voice = "teller"
+text = "The king was killed in his own keep. Not by an army. By one assassin. Garona."
+
+[[line]]
+id = "t8"
+voice = "teller"
+text = "Lothar came home to smoke. So he put his people on ships, and sailed north to beg for help."
+
+[[line]]
+id = "t9"
+voice = "teller"
+text = "What he brought back was called the Alliance."
+
+[[line]]
+id = "t10"
+voice = "teller"
+text = "He chased the Horde all the way to Blackrock Mountain. And he fell there, one step from winning."
+
+[[line]]
+id = "t11"
+voice = "teller"
+text = "Three friends. One possessed. One murdered. And one turned to stone, still pointing the way."

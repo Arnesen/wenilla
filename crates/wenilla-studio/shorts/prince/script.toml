@@ -1,0 +1,64 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "p0"
+voice = "teller"
+text = "There is a prince in Dire Maul who lived forever. Look at what it cost."
+
+[[line]]
+id = "p1"
+voice = "teller"
+text = "A long time ago, his people had a magic well, and it kept them young. Then the world broke in half, and the well was gone."
+
+[[line]]
+id = "p2"
+voice = "teller"
+text = "But one prince had a plan. His name is Tortheldrin. And he found a demon."
+
+[[line]]
+id = "p3"
+voice = "teller"
+text = "He locked it up in the middle of his city, and he drank from it. Every day. For thousands of years."
+
+[[line]]
+id = "p4"
+voice = "teller"
+text = "And it worked. His people stayed young. They stayed powerful. And they never had to go outside."
+
+[[line]]
+id = "p5"
+voice = "teller"
+text = "But a demon is always hungry. Every year, it took more to hold him. And every year, it gave a little less."
+
+[[line]]
+id = "p6"
+voice = "teller"
+text = "There was not enough for everyone. So the prince had to choose."
+
+[[line]]
+id = "p7"
+voice = "teller"
+text = "He started killing his own people. So that there would be more left for him."
+
+[[line]]
+id = "p8"
+voice = "teller"
+text = "He killed them, until there was almost nobody left to rule."
+
+[[line]]
+id = "p9"
+voice = "teller"
+text = "You can still meet them. The ghosts in the halls. They are not guarding the city. They are the ones he did not need."
+
+[[line]]
+id = "p10"
+voice = "teller"
+text = "And one of them asks you for help. She says, the age of the immortals is over. End this."
+
+[[line]]
+id = "p11"
+voice = "teller"
+text = "So you kill the demon. And then you find the prince. Standing in a library. He wanted to live forever. And there was nobody left to live with."

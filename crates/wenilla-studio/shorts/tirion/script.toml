@@ -1,0 +1,74 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "t0"
+voice = "teller"
+text = "The saddest quest in the old world starts with an old man, asking you to kill some dogs."
+
+[[line]]
+id = "t1"
+voice = "teller"
+text = "He lives by the river, in the Plaguelands. He shares his supper. He never says who he is."
+
+[[line]]
+id = "t2"
+voice = "teller"
+text = "Then, one day, he tells you. Tirion Fordring. Once a lord, and a paladin."
+
+[[line]]
+id = "t3"
+voice = "teller"
+text = "An orc had saved his life. So Tirion saved the orc. And for that, they took everything."
+
+[[line]]
+id = "t4"
+voice = "teller"
+text = "His name. His home. And his little boy."
+
+[[line]]
+id = "t5"
+voice = "teller"
+text = "They told the boy that his father was dead. He put his toy hammer in the grave, and grew up alone."
+
+[[line]]
+id = "t6"
+voice = "teller"
+text = "You dig it up. And you bring it back to him."
+
+[[line]]
+id = "t7"
+voice = "teller"
+text = "The boy is grown now. Taelan. He leads the Scarlet Crusade. And he hates everything his father loved."
+
+[[line]]
+id = "t8"
+voice = "teller"
+text = "So you walk in, wearing their colours. And you put the little hammer in his hand."
+
+[[line]]
+id = "t9"
+voice = "teller"
+text = "He falls to one knee. I have dreams, he says, where my father is with me. I want not to dream anymore. Take me to him."
+
+[[line]]
+id = "t10"
+voice = "teller"
+text = "And you almost make it."
+
+[[line]]
+id = "t11"
+voice = "teller"
+text = "On the road to the river, his own men cut him down."
+
+[[line]]
+id = "t12"
+voice = "teller"
+text = "The old man comes running. He is too late."
+
+[[line]]
+id = "t13"
+voice = "teller"
+text = "He takes up his hammer again that day. And if you ask who started it... it was you."

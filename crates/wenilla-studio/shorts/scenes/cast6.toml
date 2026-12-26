@@ -1,0 +1,73 @@
+[[bot]]
+name = "Kaelthir"
+class = "warrior"
+race = "nightelf"
+gender = "male"
+role = "dps"
+level = 8
+
+[[bot]]
+name = "Nysseth"
+class = "warrior"
+race = "nightelf"
+gender = "female"
+role = "dps"
+level = 9
+
+[[bot]]
+name = "Faelan"
+class = "druid"
+race = "nightelf"
+gender = "male"
+role = "dps"
+level = 8
+
+[[bot]]
+name = "Lysara"
+class = "druid"
+race = "nightelf"
+gender = "female"
+role = "dps"
+level = 9
+
+[[step]]
+wait = 0.00
+gm = ".gm on"
+[[step]]
+wait = 0.00
+gm = ".gm visible off"
+[[step]]
+wait = 1.00
+gm = ".go xy -6200 -3900 1"
+[[step]]
+wait = 4.00
+mark = "begin"
+[[step]]
+wait = 0.00
+gm = ".groupgo Lens"
+[[step]]
+wait = 1.00
+order = "nc -passive"
+[[step]]
+wait = 0.30
+select = "Faelan"
+[[step]]
+wait = 0.10
+gm = ".additem 2495"
+[[step]]
+wait = 0.40
+gm = ".gm on"
+[[step]]
+wait = 0.50
+to = "Faelan"
+order = "e |cffa335ee|Hitem:2495:0:0:0|h[x]|h|r"
+[[step]]
+wait = 0.50
+to = "Faelan"
+order = "e |cffa335ee|Hitem:2495:0:0:0|h[x]|h|r"
+[[step]]
+wait = 4.00
+mark = "zoo"
+[[step]]
+wait = 8.00
+mark = "end"

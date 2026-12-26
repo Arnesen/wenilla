@@ -1,0 +1,64 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "m0"
+voice = "teller"
+text = "The final boss of the Molten Core... was a mistake."
+
+[[line]]
+id = "m1"
+voice = "teller"
+text = "Long ago, the dwarves fought each other for Ironforge. Three clans. One mountain."
+
+[[line]]
+id = "m2"
+voice = "teller"
+text = "The Dark Irons lost. So they came back with an army of sorcerers. And they lost again."
+
+[[line]]
+id = "m3"
+voice = "teller"
+text = "Now their king was cornered. His name was Thaurissan. And he had one spell left."
+
+[[line]]
+id = "m4"
+voice = "teller"
+text = "He reached down, under the world, and called for a servant."
+
+[[line]]
+id = "m5"
+voice = "teller"
+text = "What came up was Ragnaros. The Firelord. Locked away since the world was young."
+
+[[line]]
+id = "m6"
+voice = "teller"
+text = "The mountains broke. The king burned. And where they had stood, there was a volcano. You call it Blackrock Mountain."
+
+[[line]]
+id = "m7"
+voice = "teller"
+text = "His city is still there. You ride through it, in the Burning Steppes."
+
+[[line]]
+id = "m8"
+voice = "teller"
+text = "And his people became slaves. They have been digging for Ragnaros ever since."
+
+[[line]]
+id = "m9"
+voice = "teller"
+text = "That was three hundred years ago. He has been asleep for most of it."
+
+[[line]]
+id = "m10"
+voice = "teller"
+text = "So when his servant wakes him up, and he screams, too soon..."
+
+[[line]]
+id = "m11"
+voice = "teller"
+text = "Remember that he never asked to be here."

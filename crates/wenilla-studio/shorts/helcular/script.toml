@@ -1,0 +1,76 @@
+[voice.mort]
+is = "Elderly undead male priest, thin raspy dry voice with a refined British accent. World-weary, sarcastic, deadpan, utterly exhausted by fools. Quiet, precise articulation, low energy, like a disappointed professor."
+sounds = "I have been healing this raid for eleven hours. I have seen things you people would not believe. Mostly you, standing in fire."
+shape = "highpass=f=130,treble=g=2:f=3500"
+effect = "room"
+[voice.grosh]
+is = "Male orc warrior from a fantasy world, age forty. Extremely deep, gravelly, booming chest voice, rough and hoarse, slow-witted but proud and warm-hearted. Speaks slowly with heavy pauses, like a big lovable brute in an animated comedy."
+sounds = "I am Grosh. I am the best warrior in the whole raid. Everybody says so. Mostly me."
+shape = "asetrate=48000*0.9,aresample=48000,atempo=1.11,bass=g=4:f=140"
+effect = "room"
+
+
+[[line]]
+id = "h0"
+voice = "mort"
+text = "Every day, somebody in Southshore asks the same question. Who is that skeleton?"
+
+[[line]]
+id = "h1"
+voice = "mort"
+text = "It was you."
+
+[[line]]
+id = "h2"
+voice = "mort"
+text = "This is Novice Thaivand, in Tarren Mill. The people of Southshore killed his master. He would like him back."
+
+[[line]]
+id = "h3"
+voice = "mort"
+text = "First, you need the master's rod. A yeti has it."
+
+[[line]]
+id = "h4"
+voice = "mort"
+text = "Not this yeti."
+
+[[line]]
+id = "h5"
+voice = "mort"
+text = "Not this one, either."
+
+[[line]]
+id = "h6"
+voice = "mort"
+text = "Good. Now hold it in three magic fires, in the yeti cave. And then... walk into Southshore."
+
+[[line]]
+id = "h7"
+voice = "grosh"
+text = "But Southshore is full of guards."
+
+[[line]]
+id = "h8"
+voice = "mort"
+text = "Yes."
+
+[[line]]
+id = "h9"
+voice = "mort"
+text = "Behind the town, there is a small graveyard. Put the rod in the ground. And step back."
+
+[[line]]
+id = "h10"
+voice = "mort"
+text = "His name is Helcular. He was almost a lich. And he remembers everyone."
+
+[[line]]
+id = "h11"
+voice = "mort"
+text = "Twenty years of screaming. And all you wanted, was the experience."
+
+[[line]]
+id = "h12"
+voice = "grosh"
+text = "So... who is that skeleton?"

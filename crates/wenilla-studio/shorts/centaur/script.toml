@@ -1,0 +1,64 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "c0"
+voice = "teller"
+text = "The centaurs of Desolace have a god for a grandfather. And they murdered their own father."
+
+[[line]]
+id = "c1"
+voice = "teller"
+text = "The god is Cenarius. Lord of the forest. He had two sons. Remulos, who did everything right. And Zaetar, who was jealous of him."
+
+[[line]]
+id = "c2"
+voice = "teller"
+text = "Then Zaetar fell in love. With a princess, made of stone. Her name is Theradras."
+
+[[line]]
+id = "c3"
+voice = "teller"
+text = "His brother begged him to stop. He told him, nothing good can come from this."
+
+[[line]]
+id = "c4"
+voice = "teller"
+text = "He did not listen. And they had children. Half forest, half rock. Twisted. And full of hate."
+
+[[line]]
+id = "c5"
+voice = "teller"
+text = "Those were the first centaurs. And the first thing they did in this world was to kill him."
+
+[[line]]
+id = "c6"
+voice = "teller"
+text = "Theradras took his body down into the dark, and she would not let it go."
+
+[[line]]
+id = "c7"
+voice = "teller"
+text = "And around his grave, things started to grow. Trees. Water. Flowers. In the deadest land in the world."
+
+[[line]]
+id = "c8"
+voice = "teller"
+text = "That is why the most beautiful place in Desolace is at the bottom of a cave. It is called Maraudon."
+
+[[line]]
+id = "c9"
+voice = "teller"
+text = "And the centaurs? They made it their holy temple. They pray to the father they killed."
+
+[[line]]
+id = "c10"
+voice = "teller"
+text = "So you go down there, and you kill the princess, and you set him free. And his ghost looks at you, and he is not angry."
+
+[[line]]
+id = "c11"
+voice = "teller"
+text = "He says, my children still need their father. And he stays."

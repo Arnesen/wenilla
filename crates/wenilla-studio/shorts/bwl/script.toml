@@ -1,0 +1,64 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "b0"
+voice = "teller"
+text = "Blackwing Lair is not a fortress. It is an experiment."
+
+[[line]]
+id = "b1"
+voice = "teller"
+text = "There are five kinds of dragon in this world. Red. Blue. Green. Bronze. And black. Nefarian wants one that is all of them."
+
+[[line]]
+id = "b2"
+voice = "teller"
+text = "His father tried it first. It did not work. So, this is the second attempt."
+
+[[line]]
+id = "b3"
+voice = "teller"
+text = "Room one. The eggs. And the dragon who guards them does not want to be here. Somebody is steering him, with that orb."
+
+[[line]]
+id = "b4"
+voice = "teller"
+text = "Room two. The one who came to stop it. He is a red dragon, and a friend. And now he has to kill you. He says he is sorry."
+
+[[line]]
+id = "b5"
+voice = "teller"
+text = "Then a very long hallway. This is where they hatch. And they keep hatching."
+
+[[line]]
+id = "b6"
+voice = "teller"
+text = "Then the three brothers. Firemaw. Ebonroc. Flamegor. Nobody has ever been able to tell them apart."
+
+[[line]]
+id = "b7"
+voice = "teller"
+text = "And then, behind a gate, the first one that worked. Two heads. All five colors. And something new wrong with him every week."
+
+[[line]]
+id = "b8"
+voice = "teller"
+text = "And at the end, there is a man in a chair. He is polite. He talks a lot. And then he stops being a man."
+
+[[line]]
+id = "b9"
+voice = "teller"
+text = "He knows what you are. He will make fun of your class. All nine of them."
+
+[[line]]
+id = "b10"
+voice = "teller"
+text = "And if you had come a little later, there would have been a thousand of the thing behind the gate. And nothing in the world could have stopped them."
+
+[[line]]
+id = "b11"
+voice = "teller"
+text = "So that is what you did, on a Wednesday."

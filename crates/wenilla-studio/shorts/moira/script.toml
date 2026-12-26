@@ -1,0 +1,69 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "m0"
+voice = "teller"
+text = "This was a rescue mission. And you ruined everything."
+
+[[line]]
+id = "m1"
+voice = "teller"
+text = "The King of Ironforge has one daughter. Moira. And she has been taken."
+
+[[line]]
+id = "m2"
+voice = "teller"
+text = "By the Emperor of the Dark Irons. Under a spell, they say. A prisoner, deep in Blackrock."
+
+[[line]]
+id = "m3"
+voice = "teller"
+text = "So the king sends you to kill the emperor. And bring his little girl home."
+
+[[line]]
+id = "m4"
+voice = "teller"
+text = "And you do it. You fight through the whole mountain. You kill him, on his throne."
+
+[[line]]
+id = "m5"
+voice = "teller"
+text = "And she runs to his body."
+
+[[line]]
+id = "m6"
+voice = "teller"
+text = "What have you done, she screams. You have slain my husband."
+
+[[line]]
+id = "m7"
+voice = "teller"
+text = "She was not chained. She was the queen. She was married. And she was carrying his child."
+
+[[line]]
+id = "m8"
+voice = "teller"
+text = "That child will be born without a father. And it is the heir to Ironforge."
+
+[[line]]
+id = "m9"
+voice = "teller"
+text = "Think about that. The Dark Irons went to war for that throne, and lost. You just gave it to them."
+
+[[line]]
+id = "m10"
+voice = "teller"
+text = "You go back and tell the king. And he says... even in death, he has won."
+
+[[line]]
+id = "m11"
+voice = "teller"
+text = "So was she ever under a spell? The old game never tells you."
+
+[[line]]
+id = "m12"
+voice = "teller"
+text = "Ask her. She is still sitting there."

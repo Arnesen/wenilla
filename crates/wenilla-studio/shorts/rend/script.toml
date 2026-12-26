@@ -1,0 +1,79 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "e0"
+voice = "teller"
+text = "There are two Warchiefs. And one of them really wants you to know that he is the real one."
+
+[[line]]
+id = "e1"
+voice = "teller"
+text = "This is Rend Blackhand. He lives on top of Blackrock Mountain."
+
+[[line]]
+id = "e2"
+voice = "teller"
+text = "His father was the first Warchief there ever was. He led the orcs through the Dark Portal."
+
+[[line]]
+id = "e3"
+voice = "teller"
+text = "And then, his own second in command killed him. And took the job. Orgrim Doomhammer."
+
+[[line]]
+id = "e4"
+voice = "teller"
+text = "And years later, Doomhammer gave it to Thrall. So when Rend looks at Thrall, he sees a thief."
+
+[[line]]
+id = "e5"
+voice = "teller"
+text = "And when the orcs lost the war, and went to the camps, Rend did not. He hid in this mountain. And he started his own Horde."
+
+[[line]]
+id = "e6"
+voice = "teller"
+text = "With trolls. And ogres. And the old red armor."
+
+[[line]]
+id = "e7"
+voice = "teller"
+text = "He never gave up. He never said sorry. He thinks that Thrall is soft."
+
+[[line]]
+id = "e8"
+voice = "teller"
+text = "But he was losing. And then, somebody upstairs made him an offer."
+
+[[line]]
+id = "e9"
+voice = "teller"
+text = "Nefarian. A black dragon. He gave Rend soldiers. He even gave him a dragon to ride."
+
+[[line]]
+id = "e10"
+voice = "teller"
+text = "And now, the real Warchief takes his orders from upstairs."
+
+[[line]]
+id = "e11"
+voice = "teller"
+text = "So Thrall sends you, to settle it. Bring me his head."
+
+[[line]]
+id = "e12"
+voice = "teller"
+text = "And you do. And Thrall stands up, and tells the whole city."
+
+[[line]]
+id = "e13"
+voice = "teller"
+text = "Rend was wrong about a lot of things. But he was right about one. His father was first."
+
+[[line]]
+id = "e14"
+voice = "teller"
+text = "There were two Warchiefs. Now, there is one."

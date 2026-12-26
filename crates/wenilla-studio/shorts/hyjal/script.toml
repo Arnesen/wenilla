@@ -1,0 +1,69 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "h0"
+voice = "teller"
+text = "The biggest battle in the history of Azeroth was won by these."
+
+[[line]]
+id = "h1"
+voice = "teller"
+text = "His name was Archimonde. A demon lord. When he came to our world, he knocked down a whole city with one spell."
+
+[[line]]
+id = "h2"
+voice = "teller"
+text = "Then he started to climb Mount Hyjal. At the top stood the World Tree. If he took it, the world would end."
+
+[[line]]
+id = "h3"
+voice = "teller"
+text = "Three armies stood in his way. Humans. Orcs. And night elves. Not long before, they were killing each other."
+
+[[line]]
+id = "h4"
+voice = "teller"
+text = "Nobody could beat him. So they made a plan. They did not have to win. They only had to be slow."
+
+[[line]]
+id = "h5"
+voice = "teller"
+text = "First, Jaina and the humans held the road. Until they could not."
+
+[[line]]
+id = "h6"
+voice = "teller"
+text = "Then Thrall, and the orcs. Until they could not."
+
+[[line]]
+id = "h7"
+voice = "teller"
+text = "Then the night elves. And he walked right through them, and he put his hands on the tree."
+
+[[line]]
+id = "h8"
+voice = "teller"
+text = "And behind him, a druid blew a horn."
+
+[[line]]
+id = "h9"
+voice = "teller"
+text = "And they came. Every wisp in the forest. Thousands of them. And they say every wisp is the soul of a dead night elf."
+
+[[line]]
+id = "h10"
+voice = "teller"
+text = "They did not fight him. They held on to him. And then, all at once, they let go."
+
+[[line]]
+id = "h11"
+voice = "teller"
+text = "It killed him. It burned the tree. And the elves who did it gave up living forever."
+
+[[line]]
+id = "h12"
+voice = "teller"
+text = "In Forever, you can climb that mountain. So when you meet a wisp up there... say thank you."

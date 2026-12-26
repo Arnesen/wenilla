@@ -1,0 +1,47 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "n1"
+voice = "teller"
+text = "You have walked past this woman a hundred times."
+[[line]]
+id = "n2"
+voice = "teller"
+text = "Lady Katrana Prestor. Royal advisor. Always one step from the throne of Stormwind."
+[[line]]
+id = "n3"
+voice = "teller"
+text = "The king had vanished. His crown went to a child."
+[[line]]
+id = "n4"
+voice = "teller"
+text = "And the child had... her."
+[[line]]
+id = "n5"
+voice = "teller"
+text = "The roads were unsafe. The army never came. Did you ever wonder why?"
+[[line]]
+id = "n6"
+voice = "teller"
+text = "One man did. Marshal Windsor walked into this room, and said her real name."
+[[line]]
+id = "n7"
+voice = "teller"
+text = "Onyxia."
+how = "Slow, dark and quiet, a dreadful revelation, with a long pause of breath before it."
+takes = 8
+[[line]]
+id = "n8"
+voice = "teller"
+text = "Broodmother of the black dragons. Daughter of Deathwing. She had been ruling you all along."
+[[line]]
+id = "n9"
+voice = "teller"
+text = "So forty of you went to her lair."
+[[line]]
+id = "n10"
+voice = "teller"
+text = "And you hung her head on the gates of the city she almost stole."

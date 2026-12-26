@@ -64,6 +64,9 @@ line said moves the clock on:
 | `sheet.py` | a video's cuts on one picture, to check it or to scout places for the camera |
 | `how-big/` | a whole one: 34 seconds, made from `scenes/zoo.toml` |
 
+`shorts/` is the working folder of the videos made so far, 71 storyboards with what they share, and how to set
+up a new machine for them: [shorts/README.md](shorts/README.md).
+
 What saves the most time:
 
 - **Guests.** A shot can stand anyone from any take, or any creature by its model, anywhere on the

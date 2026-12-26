@@ -1,0 +1,45 @@
+[[step]]
+wait = 0.00
+gm = ".gm on"
+[[step]]
+wait = 0.00
+gm = ".gm visible off"
+[[step]]
+wait = 1.00
+gm = ".go xyz -9853 918 38 0"
+[[step]]
+wait = 8.00
+mark = "blanchy"
+[[step]]
+wait = 14.00
+gm = ".go xyz -9750 1195 48 0"
+[[step]]
+wait = 8.00
+mark = "oats"
+[[step]]
+wait = 14.00
+gm = ".go xyz 2202 1187 40 0"
+[[step]]
+wait = 8.00
+mark = "simmer"
+[[step]]
+wait = 14.00
+gm = ".go xyz 2330 1410 42 0"
+[[step]]
+wait = 8.00
+mark = "pump"
+[[step]]
+wait = 14.00
+gm = ".go xyz 2255 340 42 0"
+[[step]]
+wait = 8.00
+mark = "brill"
+[[step]]
+wait = 14.00
+gm = ".go xyz 2292 238 31 0"
+[[step]]
+wait = 8.00
+mark = "cellar"
+[[step]]
+wait = 14.00
+mark = "end"

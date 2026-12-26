@@ -1,0 +1,64 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "e0"
+voice = "teller"
+text = "The Lich King was an orc."
+
+[[line]]
+id = "e1"
+voice = "teller"
+text = "Not the man in the helmet. The voice inside it."
+
+[[line]]
+id = "e2"
+voice = "teller"
+text = "His name was Ner'zhul. He was a shaman, on a red world called Draenor. He was old, and he was kind. And he missed his wife."
+
+[[line]]
+id = "e3"
+voice = "teller"
+text = "One night, she came to him in a dream. She said, the strangers on this world want to kill us all. So the orcs went to war."
+
+[[line]]
+id = "e4"
+voice = "teller"
+text = "But it was not his wife. It was a demon, who used her face."
+
+[[line]]
+id = "e5"
+voice = "teller"
+text = "When he found out, he said no. So the demon went to his student instead. The student was called Gul'dan. And he said yes."
+
+[[line]]
+id = "e6"
+voice = "teller"
+text = "Years later, the world was falling apart. Ner'zhul opened a door, and ran. And on the other side, the demon was waiting."
+
+[[line]]
+id = "e7"
+voice = "teller"
+text = "He took the old man's body apart. Very slowly. But he kept the soul. He froze it in a block of ice, and he threw it at our world."
+
+[[line]]
+id = "e8"
+voice = "teller"
+text = "It landed in Northrend. And in the ice, something woke up. It could not move. But it could think inside the dead. All of them, at once."
+
+[[line]]
+id = "e9"
+voice = "teller"
+text = "So it called for help. First, a wizard, with a cat. And then, a prince."
+
+[[line]]
+id = "e10"
+voice = "teller"
+text = "The prince walked all the way to the ice. He broke it. He put on the helmet. And the two of them became one."
+
+[[line]]
+id = "e11"
+voice = "teller"
+text = "Every ghoul you ever fought. Every plague. Every empty town. It all began with an old orc, who missed his wife."

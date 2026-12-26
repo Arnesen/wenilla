@@ -1,0 +1,70 @@
+[voice.elder]
+is = "An ancient male elf war veteran, very deep rough gravelly voice, haunted, slow and dramatic, like an old soldier telling of a terrible war in a documentary. Dead serious, long pauses, no humour in the voice at all."
+sounds = "You were not there. You did not see what I saw. Forty of us went into that swamp. I came out alone."
+effect = "room"
+
+[voice.lass]
+is = "A young cheerful female elf, bright, light, quick and friendly voice, innocent and curious, early twenties."
+sounds = "Oh, hello! I just learned to ride the boat. It is so easy, and the captain is really nice!"
+effect = "room"
+
+
+[[line]]
+id = "b0"
+voice = "elder"
+text = "There is a hungry horse, on the road to Westfall. And everybody stopped for her."
+
+[[line]]
+id = "b1"
+voice = "elder"
+text = "Her name is Old Blanchy. The machines took the farm. Then the wagon broke. She is all they have left."
+
+[[line]]
+id = "b2"
+voice = "elder"
+text = "They ask you for eight handfuls of oats. That is all."
+
+[[line]]
+id = "b3"
+voice = "elder"
+text = "So you search every farm in Westfall. Every fence. Every barn. Little brown sacks."
+
+[[line]]
+id = "b4"
+voice = "lass"
+text = "This is taking forever!"
+
+[[line]]
+id = "b5"
+voice = "elder"
+text = "It is for the horse."
+
+[[line]]
+id = "b6"
+voice = "elder"
+text = "You fight three machines, for one bag of oats. And you do not complain."
+
+[[line]]
+id = "b7"
+voice = "elder"
+text = "Then you bring them back. And the horse... does nothing. She just stands there."
+
+[[line]]
+id = "b8"
+voice = "elder"
+text = "Years later, the world was changed. And somebody found that wagon. And the horse, beside it. She was gone."
+
+[[line]]
+id = "b9"
+voice = "elder"
+text = "But here, in the old world, she is still waiting by the road. So go and feed the horse."
+
+[[line]]
+id = "b10"
+voice = "lass"
+text = "I already did that quest."
+
+[[line]]
+id = "b11"
+voice = "elder"
+text = "Feed the horse."

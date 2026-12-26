@@ -1,0 +1,59 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "w0"
+voice = "teller"
+text = "There is a prince inside this sword. He did not want to be there."
+
+[[line]]
+id = "w1"
+voice = "teller"
+text = "His name is Thunderaan. The Prince of Air. He is older than anything you have ever met."
+
+[[line]]
+id = "w2"
+voice = "teller"
+text = "When the world was young, fire and air were at war. And Ragnaros was hungry."
+
+[[line]]
+id = "w3"
+voice = "teller"
+text = "So he sent his two lieutenants. Garr. And Baron Geddon. They set a trap. And the prince walked into it."
+
+[[line]]
+id = "w4"
+voice = "teller"
+text = "One blow, from the hammer of Ragnaros. And then, the Firelord ate him."
+
+[[line]]
+id = "w5"
+voice = "teller"
+text = "But he could not finish. There was a little bit left. So he locked it in a talisman. And he broke the talisman in two. One half for Garr. And one half for Geddon."
+
+[[line]]
+id = "w6"
+voice = "teller"
+text = "Now you know what you were looking for, in Molten Core. Every week. For two years."
+
+[[line]]
+id = "w7"
+voice = "teller"
+text = "And in the desert of Silithus, one last servant was waiting. He never gave up. He says, bring me the two halves. And the heart of the Firelord."
+
+[[line]]
+id = "w8"
+voice = "teller"
+text = "So forty of you kill Ragnaros. You bring it all back. And the old servant falls to his knees. And he says, rise, my master. Break from your bonds."
+
+[[line]]
+id = "w9"
+voice = "teller"
+text = "And the prince of air is free. After all this time. He looks up at the sky."
+
+[[line]]
+id = "w10"
+voice = "teller"
+text = "And you kill him. Because you wanted the sword."

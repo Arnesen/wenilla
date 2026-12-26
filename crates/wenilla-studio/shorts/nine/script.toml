@@ -1,0 +1,64 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "n0"
+voice = "teller"
+text = "Nine classes. Nine legends. Who is yours?"
+
+[[line]]
+id = "n1"
+voice = "teller"
+text = "Warrior. Anduin Lothar. He lost his home, built the Alliance, and died with a sword in his hand."
+
+[[line]]
+id = "n2"
+voice = "teller"
+text = "Paladin. Uther. The very first of them. Killed by the student he loved most."
+
+[[line]]
+id = "n3"
+voice = "teller"
+text = "Hunter. Rexxar. Half orc, half ogre. He needs no city. He has a bear."
+
+[[line]]
+id = "n4"
+voice = "teller"
+text = "Rogue. Garona. One knife. One king. And a whole kingdom fell."
+
+[[line]]
+id = "n5"
+voice = "teller"
+text = "Shaman. Thrall. Born a slave. Now he is Warchief of the Horde."
+
+[[line]]
+id = "n6"
+voice = "teller"
+text = "Priest. Tyrande. Ten thousand years of prayer. And her goddess still answers."
+
+[[line]]
+id = "n7"
+voice = "teller"
+text = "Druid. Malfurion. The first of all druids. He is asleep. And nobody can wake him."
+
+[[line]]
+id = "n8"
+voice = "teller"
+text = "Mage. Medivh. The last Guardian. He opened the Dark Portal, and let the war in."
+
+[[line]]
+id = "n9"
+voice = "teller"
+text = "Warlock. Gul dan. The most powerful warlock in history. He sold his own people, for the chance to be a god."
+
+[[line]]
+id = "n10"
+voice = "teller"
+text = "And every one of them had a first day."
+
+[[line]]
+id = "n11"
+voice = "teller"
+text = "So. Who did I get wrong?"

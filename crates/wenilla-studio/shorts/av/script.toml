@@ -1,0 +1,79 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "f0"
+voice = "teller"
+text = "You have been fighting in Alterac Valley for twenty years. Do you even know why?"
+
+[[line]]
+id = "f1"
+voice = "teller"
+text = "It started with one word. No."
+
+[[line]]
+id = "f2"
+voice = "teller"
+text = "Long ago, every orc was told to drink the blood of a demon. And one clan said no. The Frostwolves."
+
+[[line]]
+id = "f3"
+voice = "teller"
+text = "So they were sent away. To the coldest place that anybody could find. This one."
+
+[[line]]
+id = "f4"
+voice = "teller"
+text = "And they liked it. They had wolves, and snow, and nobody to tell them what to do."
+
+[[line]]
+id = "f5"
+voice = "teller"
+text = "And then, the dwarves came. The Stormpikes. They were looking for old stones. Dwarves are always looking for old stones."
+
+[[line]]
+id = "f6"
+voice = "teller"
+text = "And the best stones were under somebody's house."
+
+[[line]]
+id = "f7"
+voice = "teller"
+text = "So the orcs said, please leave. And the dwarves said, no. And that is it. That is the whole war."
+
+[[line]]
+id = "f8"
+voice = "teller"
+text = "Forty of you. Forty of them. In the old days, one battle could last until the next morning."
+
+[[line]]
+id = "f9"
+voice = "teller"
+text = "And at one end of the valley, there is an old man. He is blind. His name is Drek'Thar."
+
+[[line]]
+id = "f10"
+voice = "teller"
+text = "He is the one who raised the shamans. He told Thrall his real name. And you have killed him a thousand times."
+
+[[line]]
+id = "f11"
+voice = "teller"
+text = "And at the other end, there is a dwarf, who only wanted to dig."
+
+[[line]]
+id = "f12"
+voice = "teller"
+text = "And there are trolls in that valley too. And nobody ever asked them."
+
+[[line]]
+id = "f13"
+voice = "teller"
+text = "So nobody is the bad guy. It is just two neighbours, who never talked."
+
+[[line]]
+id = "f14"
+voice = "teller"
+text = "So the next time you ride past everybody, to kill an old blind man. Say sorry first."

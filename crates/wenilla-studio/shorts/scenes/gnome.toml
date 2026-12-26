@@ -1,0 +1,33 @@
+[[step]]
+wait = 0.00
+gm = ".gm on"
+[[step]]
+wait = 0.00
+gm = ".gm visible off"
+[[step]]
+wait = 1.00
+gm = ".go xyz -531 660 -324 90"
+[[step]]
+wait = 10.00
+mark = "boss"
+[[step]]
+wait = 14.00
+gm = ".go xyz -558 497 -251 90"
+[[step]]
+wait = 8.00
+mark = "gear"
+[[step]]
+wait = 14.00
+gm = ".go xyz -634 416 -253 90"
+[[step]]
+wait = 8.00
+mark = "tech"
+[[step]]
+wait = 14.00
+gm = ".go xyz -526 199 -193 90"
+[[step]]
+wait = 8.00
+mark = "clean"
+[[step]]
+wait = 14.00
+mark = "end"

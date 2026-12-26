@@ -1,0 +1,64 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "g0"
+voice = "teller"
+text = "There is a wall in Silithus, with no way in. It was built to keep something from getting out."
+
+[[line]]
+id = "g1"
+voice = "teller"
+text = "A thousand years ago, the insects of Ahn Kirahj came up out of the sand. And nobody could stop them."
+
+[[line]]
+id = "g2"
+voice = "teller"
+text = "The night elves sent Fandral Staghelm. And his son, Valstann, who fought at his side."
+
+[[line]]
+id = "g3"
+voice = "teller"
+text = "They were winning. So when a small village called for help, Fandral let his boy go alone."
+
+[[line]]
+id = "g4"
+voice = "teller"
+text = "It was a trap."
+
+[[line]]
+id = "g5"
+voice = "teller"
+text = "They carried Valstann to the front line. And they killed him there, so his father could see."
+
+[[line]]
+id = "g6"
+voice = "teller"
+text = "After that, the elves lost everything. So Fandral begged the dragons. Bronze. Red. Green. And blue."
+
+[[line]]
+id = "g7"
+voice = "teller"
+text = "Three dragons flew into that city, to hold the swarm back. They never came out."
+
+[[line]]
+id = "g8"
+voice = "teller"
+text = "Behind them, he raised the wall. And the dragons gave him the only key."
+
+[[line]]
+id = "g9"
+voice = "teller"
+text = "He broke it. My son's soul, he said, will find no comfort in this hollow victory."
+
+[[line]]
+id = "g10"
+voice = "teller"
+text = "So the wall still stands. The gong is still there. And something very old is awake behind it."
+
+[[line]]
+id = "g11"
+voice = "teller"
+text = "One day, somebody will put that key back together. And it might be you."

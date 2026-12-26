@@ -1,0 +1,64 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "h0"
+voice = "teller"
+text = "Every elf in this world used to be a troll."
+
+[[line]]
+id = "h1"
+voice = "teller"
+text = "A long time ago, there were no elves. There were only trolls. They were here first. And they owned everything."
+
+[[line]]
+id = "h2"
+voice = "teller"
+text = "Then one tribe walked away, into the dark. And they found a lake. It was glowing."
+
+[[line]]
+id = "h3"
+voice = "teller"
+text = "So they stayed. They drank from it. They slept next to it. And slowly, they changed. They got taller. And smarter. And a lot less fun."
+
+[[line]]
+id = "h4"
+voice = "teller"
+text = "And one day, they looked into the water, and there was no troll looking back. That is how we got the night elves."
+
+[[line]]
+id = "h5"
+voice = "teller"
+text = "But they could not stop playing with the magic in that lake. And the magic brought the demons. And the world broke in half."
+
+[[line]]
+id = "h6"
+voice = "teller"
+text = "Some of them fell into the sea. They are the naga now."
+
+[[line]]
+id = "h7"
+voice = "teller"
+text = "Some of them made a deal with the demons. They got horns, and hooves. Those are the satyrs."
+
+[[line]]
+id = "h8"
+voice = "teller"
+text = "And some of them just could not quit. So they were sent away, on a boat. They lost the purple skin. And they got blond hair. Those are the high elves."
+
+[[line]]
+id = "h9"
+voice = "teller"
+text = "And when they landed, guess who was already living there. Trolls."
+
+[[line]]
+id = "h10"
+voice = "teller"
+text = "They have been fighting each other for thousands of years. And nobody told them, that it is a family fight."
+
+[[line]]
+id = "h11"
+voice = "teller"
+text = "So the next time a night elf looks down on a troll, be polite. That is no way to talk to your grandmother."

@@ -1,0 +1,74 @@
+[voice.teller]
+is = "A male storyteller of old legends, around fifty, deep warm velvety baritone, intimate and mysterious, like a fantasy audiobook read by a fireside. Clear and unhurried, with weight on the last word."
+sounds = "There are stories this kingdom would rather forget. This one begins in the throne room, in plain sight."
+effect = "room"
+
+[[line]]
+id = "g0"
+voice = "teller"
+text = "One orc doomed his whole people. Then he came back, and paid for it."
+
+[[line]]
+id = "g1"
+voice = "teller"
+text = "Grom Hellscream. Chieftain of the Warsong."
+
+[[line]]
+id = "g2"
+voice = "teller"
+text = "A demon offered the orcs his own blood. Power, for anyone who dared. And Grom drank first."
+
+[[line]]
+id = "g3"
+voice = "teller"
+text = "From that day, they could not stop fighting. They burned their world. Then they came for ours. And they thought it was their own idea."
+
+[[line]]
+id = "g4"
+voice = "teller"
+text = "They lost the war. They were locked in camps. Until a slave named Thrall broke the gates, and led them over the sea."
+
+[[line]]
+id = "g5"
+voice = "teller"
+text = "A new land. A clean start. And then Grom went to cut wood in Ashenvale."
+
+[[line]]
+id = "g6"
+voice = "teller"
+text = "The forest had a guardian. A demigod. And Grom's warriors were dying."
+
+[[line]]
+id = "g7"
+voice = "teller"
+text = "But there was a pool in the woods. And the water was red. He knew exactly what it was."
+
+[[line]]
+id = "g8"
+voice = "teller"
+text = "He drank again."
+
+[[line]]
+id = "g9"
+voice = "teller"
+text = "The demon's name was Mannoroth. And he came to collect what was his."
+
+[[line]]
+id = "g10"
+voice = "teller"
+text = "Thrall found his friend, and pulled him back. They went to face the demon together. And Thrall fell."
+
+[[line]]
+id = "g11"
+voice = "teller"
+text = "So Grom stood alone. He buried his axe in the heart of the thing that owned them. And it burned him alive."
+
+[[line]]
+id = "g12"
+voice = "teller"
+text = "There is a stone there now. It says, he won our freedom with his blood."
+
+[[line]]
+id = "g13"
+voice = "teller"
+text = "Lok tar ogar, big brother."
